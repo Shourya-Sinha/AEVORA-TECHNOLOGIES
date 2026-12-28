@@ -29,6 +29,21 @@ body {
 .font-heading { font-family: var(--font-sora), system-ui, sans-serif; }
 .font-mono-code { font-family: var(--font-jetbrains), ui-monospace, monospace; }
 
+/* Light glowing horizontal & vertical grid lines across full viewport */
+.glow-lines-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 6, 43, 0.085) 1px, transparent 1px);
+  background-size: 96px 96px;
+  opacity: 0.7;
+  animation: glowLinesPulse 8s ease-in-out infinite;
+}
+
+@keyframes glowLinesPulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.85; }
+}
+
 /* ============================================================
    FULL-BACKGROUND SQUARE DOTS + 3D PERSPECTIVE FLOOR + SCANLINE
    ============================================================ */

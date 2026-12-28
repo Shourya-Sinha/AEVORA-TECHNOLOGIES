@@ -21,6 +21,9 @@ export default function BackgroundFX() {
       <div className="absolute -bottom-44 -right-40 h-[600px] w-[600px] rounded-full bg-[#ff062b]/22 blur-[130px] animate-pulse-slow" />
       <div className="absolute left-1/2 top-1/3 h-[340px] w-[340px] -translate-x-1/2 rounded-full bg-[#8f0016]/20 blur-[110px]" />
 
+      {/* Full-background light glowing horizontal & vertical grid lines */}
+      <div className="glow-lines-bg absolute inset-0" />
+
       {/* Full-background animated SQUARE DOT matrix */}
       <div className="square-dots-bg absolute inset-0" />
 

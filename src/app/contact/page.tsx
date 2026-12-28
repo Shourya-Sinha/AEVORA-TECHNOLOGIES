@@ -39,15 +39,27 @@ export default async function ContactPage({
 
               <ul className="mt-8 divide-y divide-white/10 text-sm">
                 <li className="py-4">
-                  <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Email</span>
-                  <a href={`mailto:${content.brand.email}`} className="text-white hover:text-[#ff062b]">
-                    {content.brand.email}
+                  <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Email (Enquiries &amp; Support)</span>
+                  <a href="mailto:support@anantainfratechsolutions.com" className="text-white hover:text-[#ff062b]">
+                    support@anantainfratechsolutions.com
                   </a>
                 </li>
                 <li className="py-4">
-                  <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Parent Company</span>
-                  <a href={content.brand.parentUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:text-[#ff062b]">
-                    {content.brand.parentCompany} ↗
+                  <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Mobile &amp; Phone</span>
+                  <div className="mt-1 flex flex-wrap gap-4">
+                    <a href="tel:+917488348576" className="text-white hover:text-[#ff062b]">
+                      +91 7488348576
+                    </a>
+                    <span className="text-zinc-600">|</span>
+                    <a href="tel:06122331998" className="text-white hover:text-[#ff062b]">
+                      0612-2331998
+                    </a>
+                  </div>
+                </li>
+                <li className="py-4">
+                  <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Parent Company Website</span>
+                  <a href="https://anantainfratechsolutions.com/" target="_blank" rel="noopener noreferrer" className="text-white hover:text-[#ff062b]">
+                    https://anantainfratechsolutions.com/ ↗
                   </a>
                 </li>
                 <li className="py-4">

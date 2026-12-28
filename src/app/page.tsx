@@ -128,10 +128,10 @@ export default async function HomePage() {
                   More about AEVORA <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/admin"
+                  href="/process"
                   className="inline-flex items-center gap-2 rounded-full border border-[#ff062b]/35 bg-[#ff062b]/10 px-6 py-3 text-sm font-semibold text-[#ff4764] transition hover:bg-[#ff062b]/20"
                 >
-                  Open Admin CMS
+                  See Our Process
                 </Link>
               </div>
             </div>

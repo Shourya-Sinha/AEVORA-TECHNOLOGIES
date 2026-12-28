@@ -6,10 +6,10 @@ export const defaultSiteContent: SiteContent = {
     tagline: "Technologies",
     parentCompany: "Ananta Infratech Solutions",
     parentUrl: "https://anantainfratechsolutions.com/",
-    email: "hello@aevora.tech",
+    email: "support@anantainfratechsolutions.com",
     parentEmail: "support@anantainfratechsolutions.com",
-    location: "Mumbai, Maharashtra, India",
-    phone: "+91 22 0000 0000",
+    location: "Patna, Bihar & Mumbai, India",
+    phone: "+917488348576 | 0612-2331998",
     accentColor: "#ff062b",
   },
   hero: {
