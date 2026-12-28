@@ -6,11 +6,11 @@
   --surface: #111116;
   --surface-2: #17171e;
   --border: rgba(255, 255, 255, 0.08);
-  --border-red: rgba(255, 6, 43, 0.38);
+  --border-red: rgba(255, 6, 43, 0.42);
   --red: #ff062b;
   --red-bright: #ff2a4a;
   --red-deep: #b8001d;
-  --red-glow: rgba(255, 6, 43, 0.42);
+  --red-glow: rgba(255, 6, 43, 0.48);
 }
 
 html {
@@ -26,72 +26,227 @@ body {
   overflow-x: hidden;
 }
 
-.font-heading {
-  font-family: var(--font-sora), system-ui, sans-serif;
-}
+.font-heading { font-family: var(--font-sora), system-ui, sans-serif; }
+.font-mono-code { font-family: var(--font-jetbrains), ui-monospace, monospace; }
 
-.font-mono-code {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-}
-
-/* Logo-matched ambient obsidian + crimson mesh */
-.aevora-mesh {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(950px 580px at 0% 0%, rgba(185, 0, 26, 0.28), transparent 60%),
-    radial-gradient(980px 620px at 100% 100%, rgba(165, 0, 24, 0.24), transparent 62%),
-    radial-gradient(620px 420px at 80% 16%, rgba(255, 6, 43, 0.08), transparent 60%),
-    #050507;
-}
-
-.aevora-grid {
-  position: absolute;
-  inset: 0;
+/* ============================================================
+   FULL-BACKGROUND SQUARE DOTS + 3D PERSPECTIVE FLOOR + SCANLINE
+   ============================================================ */
+.square-dots-bg {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
-  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+    linear-gradient(rgba(255, 6, 43, 0.28) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 6, 43, 0.28) 2px, transparent 2px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+  /* Mask into crisp 2x2 square dots instead of continuous lines */
+  -webkit-mask-image:
+    repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 28px),
+    repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 28px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 28px),
+    repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 28px);
+  mask-composite: intersect;
+  opacity: 0.72;
+  animation: dotPulse 6s ease-in-out infinite;
 }
 
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+
+.perspective-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -6%;
+  height: 58vh;
+  perspective: 520px;
+  overflow: hidden;
+  opacity: 0.5;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 55%, transparent 100%);
+}
+
+.perspective-grid-plane {
+  width: 100%;
+  height: 200%;
+  background-image:
+    linear-gradient(to right, rgba(255, 6, 43, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: rotateX(68deg);
+  transform-origin: center top;
+  animation: gridMove 14s linear infinite;
+}
+
+@keyframes gridMove {
+  from { background-position: 0 0; }
+  to { background-position: 0 56px; }
+}
+
+.scanline-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 160px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(255, 6, 43, 0.055) 50%,
+    transparent
+  );
+  animation: scanSweep 9s ease-in-out infinite;
+}
+
+@keyframes scanSweep {
+  0% { transform: translateY(-20vh); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+
+/* ============================================================
+   3D WIREFRAME CUBE & ORBIT RINGS (Hero)
+   ============================================================ */
+.cube-scene {
+  width: 92px;
+  height: 92px;
+  perspective: 500px;
+  z-index: 20;
+}
+
+.cube-3d {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: spin3D 16s linear infinite;
+}
+
+.cube-face {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border: 1.5px solid rgba(255, 6, 43, 0.72);
+  background: rgba(255, 6, 43, 0.06);
+  box-shadow: inset 0 0 22px rgba(255, 6, 43, 0.22);
+  border-radius: 6px;
+}
+
+.face-front  { transform: rotateY(0deg) translateZ(46px); }
+.face-back   { transform: rotateY(180deg) translateZ(46px); }
+.face-right  { transform: rotateY(90deg) translateZ(46px); }
+.face-left   { transform: rotateY(-90deg) translateZ(46px); }
+.face-top    { transform: rotateX(90deg) translateZ(46px); }
+.face-bottom { transform: rotateX(-90deg) translateZ(46px); }
+
+@keyframes spin3D {
+  from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  to   { transform: rotateX(360deg) rotateY(360deg) rotateZ(120deg); }
+}
+
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px dashed rgba(255, 6, 43, 0.26);
+}
+.orbit-ring-1 {
+  width: 390px;
+  height: 390px;
+  transform: rotateX(65deg) rotateY(12deg);
+  animation: ringSpin 22s linear infinite;
+}
+.orbit-ring-2 {
+  width: 470px;
+  height: 470px;
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: rotateX(72deg) rotateY(-18deg);
+  animation: ringSpin 30s linear infinite reverse;
+}
+
+@keyframes ringSpin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+/* ============================================================
+   BUTTONS & ADVANCED GLOSSY 3D CARDS
+   ============================================================ */
 .btn-crimson {
-  background: linear-gradient(120deg, #ff062b 0%, #d40022 55%, #ff3352 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, #ff062b 0%, #d40022 50%, #ff3352 100%);
+  background-size: 180% 180%;
   color: #ffffff;
-  box-shadow: 0 10px 30px -10px rgba(255, 6, 43, 0.55);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  box-shadow: 0 12px 34px -10px rgba(255, 6, 43, 0.65);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background-position 0.4s ease;
 }
 .btn-crimson:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 42px -10px rgba(255, 6, 43, 0.72);
+  transform: translateY(-3px) scale(1.02);
+  background-position: 100% 0;
+  box-shadow: 0 20px 48px -10px rgba(255, 6, 43, 0.85);
 }
 
 .card-glass {
-  background: linear-gradient(160deg, rgba(23, 23, 30, 0.9), rgba(14, 14, 19, 0.92));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(24, 24, 32, 0.86), rgba(11, 11, 15, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+.card-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 30%,
+    rgba(255, 6, 43, 0.12) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 .card-glass:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 6, 43, 0.65);
-  box-shadow: 0 22px 50px -22px rgba(255, 6, 43, 0.45);
+  transform: translateY(-6px) scale(1.01);
+  border-color: rgba(255, 6, 43, 0.75);
+  box-shadow:
+    0 26px 56px -22px rgba(255, 6, 43, 0.55),
+    0 0 0 1px rgba(255, 6, 43, 0.25);
+}
+.card-glass:hover::after {
+  transform: translateX(120%);
 }
 
+/* ============================================================
+   UTILITY ANIMATIONS
+   ============================================================ */
 @keyframes marqueeX {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.animate-marquee {
-  animation: marqueeX 36s linear infinite;
-}
+.animate-marquee { animation: marqueeX 34s linear infinite; }
 
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-12px); }
 }
-.animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
+.animate-float-slow { animation: floatSlow 5.5s ease-in-out infinite; }
+.animate-float-slow-delay { animation: floatSlow 6.5s ease-in-out infinite -2.5s; }
+
+@keyframes pulseSlow {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.animate-pulse-slow { animation: pulseSlow 10s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-3d, .orbit-ring, .perspective-grid-plane, .scanline-beam, .square-dots-bg, .animate-marquee, .animate-float-slow, .animate-float-slow-delay, .animate-pulse-slow {
+    animation: none !important;
+  }
 }

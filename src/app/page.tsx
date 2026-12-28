@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Hero3DVisual from "@/components/Hero3DVisual";
 import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -75,61 +76,11 @@ export default async function HomePage() {
               </ul>
             </div>
 
-            {/* Hero Code Visual */}
-            <div className="relative flex min-h-[380px] items-center">
-              <div className="w-full rounded-2xl border border-[#ff062b]/25 bg-gradient-to-br from-[#18181f]/95 to-[#0b0b0f]/95 p-6 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.9),0_0_65px_-26px_rgba(255,6,43,0.4)]">
-                <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff062b]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                  <span className="font-mono-code ml-2 text-xs text-zinc-500">aevora-core · production</span>
-                </div>
-                <div className="font-mono-code space-y-1.5 text-xs leading-7 text-zinc-300 sm:text-[13px]">
-                  <p className="text-zinc-500">// {content.brand.parentCompany} — Digital Division</p>
-                  <p>
-                    <span className="font-medium text-[#ff2e4d]">import</span> {"{ engineer, deploy }"}{" "}
-                    <span className="font-medium text-[#ff2e4d]">from</span>{" "}
-                    <span className="text-white">&apos;@aevora/stack&apos;</span>;
-                  </p>
-                  <p>
-                    <span className="font-medium text-[#ff2e4d]">const</span> platform = engineer({"{"}
-                  </p>
-                  <p className="pl-5">
-                    web: <span className="text-white">&apos;nextjs-ts&apos;</span>, db:{" "}
-                    <span className="text-white">&apos;mongodb&apos;</span>,
-                  </p>
-                  <p className="pl-5">
-                    services: <span className="text-[#ff2e4d]">{content.services.length}</span>, admin:{" "}
-                    <span className="text-white">&apos;live-cms&apos;</span>,
-                  </p>
-                  <p className="pl-5">
-                    security: <span className="text-white">&apos;iso-aligned&apos;</span>
-                  </p>
-                  <p>{"});"}</p>
-                  <p>deploy(platform).verify();</p>
-                </div>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <span className="font-mono-code rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-400">
-                    nextjs 15 ✓
-                  </span>
-                  <span className="font-mono-code rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-400">
-                    mongodb ✓
-                  </span>
-                  <span className="font-mono-code rounded-full border border-[#ff062b]/45 bg-[#ff062b]/10 px-3 py-1 text-[10px] text-[#ff4764]">
-                    live ◉
-                  </span>
-                </div>
-              </div>
-
-              <div className="animate-float-slow absolute -top-4 right-2 hidden rounded-xl border border-white/15 bg-[#121217]/95 px-4 py-3 shadow-2xl sm:block">
-                <p className="font-heading text-2xl font-extrabold text-[#ff062b]">{content.services.length}+</p>
-                <p className="text-[11px] text-zinc-400">IT &amp; software services</p>
-              </div>
-              <div className="animate-float-slow absolute -bottom-4 left-4 hidden rounded-xl border border-white/15 bg-[#121217]/95 px-4 py-3 shadow-2xl sm:block">
-                <p className="font-heading text-2xl font-extrabold text-[#ff062b]">99.9%</p>
-                <p className="text-[11px] text-zinc-400">managed uptime SLA</p>
-              </div>
-            </div>
+            {/* Hero 3D Visual */}
+            <Hero3DVisual
+              parentCompany={content.brand.parentCompany}
+              serviceCount={content.services.length}
+            />
           </div>
 
           {/* MARQUEE */}
