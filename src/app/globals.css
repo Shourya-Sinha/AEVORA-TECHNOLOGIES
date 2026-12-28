@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #050507;
+  --bg-2: #0a0a0d;
+  --surface: #111116;
+  --surface-2: #17171e;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-red: rgba(255, 6, 43, 0.38);
+  --red: #ff062b;
+  --red-bright: #ff2a4a;
+  --red-deep: #b8001d;
+  --red-glow: rgba(255, 6, 43, 0.42);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+}
+
+body {
+  background-color: var(--bg);
+  color: #f5f5f7;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-heading {
+  font-family: var(--font-sora), system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/* Logo-matched ambient obsidian + crimson mesh */
+.aevora-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(950px 580px at 0% 0%, rgba(185, 0, 26, 0.28), transparent 60%),
+    radial-gradient(980px 620px at 100% 100%, rgba(165, 0, 24, 0.24), transparent 62%),
+    radial-gradient(620px 420px at 80% 16%, rgba(255, 6, 43, 0.08), transparent 60%),
+    #050507;
+}
+
+.aevora-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+}
+
+.btn-crimson {
+  background: linear-gradient(120deg, #ff062b 0%, #d40022 55%, #ff3352 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 30px -10px rgba(255, 6, 43, 0.55);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.btn-crimson:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 42px -10px rgba(255, 6, 43, 0.72);
+}
+
+.card-glass {
+  background: linear-gradient(160deg, rgba(23, 23, 30, 0.9), rgba(14, 14, 19, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+.card-glass:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 6, 43, 0.65);
+  box-shadow: 0 22px 50px -22px rgba(255, 6, 43, 0.45);
+}
+
+@keyframes marqueeX {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marqueeX 36s linear infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}

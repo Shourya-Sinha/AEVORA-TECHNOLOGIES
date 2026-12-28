@@ -1,0 +1,656 @@
+{
+  "content": {
+    "brand": {
+      "name": "AEVORA",
+      "tagline": "Technologies",
+      "parentCompany": "Ananta Infratech Solutions",
+      "parentUrl": "https://anantainfratechsolutions.com/",
+      "email": "hello@aevora.tech",
+      "parentEmail": "support@anantainfratechsolutions.com",
+      "location": "Mumbai, Maharashtra, India",
+      "phone": "+91 22 0000 0000",
+      "accentColor": "#ff062b"
+    },
+    "hero": {
+      "badge": "A subdivision of Ananta Infratech Solutions",
+      "titleStart": "Engineering",
+      "titleHighlight": "digital systems",
+      "titleEnd": "built for scale.",
+      "subtitle": "AEVORA Technologies is the software, cloud and AI subdivision of Ananta Infratech Solutions. We deliver 24+ end-to-end IT services — from custom software, web & mobile apps to ERP/CRM, cybersecurity, AI automation and managed infrastructure.",
+      "primaryCta": "Explore 24+ services",
+      "secondaryCta": "Book a consultation",
+      "points": [
+        "24+ specialized IT services",
+        "Two-week sprint demos",
+        "99.9% managed uptime SLA"
+      ]
+    },
+    "stats": [
+      {
+        "value": "24+",
+        "label": "Core IT & software services"
+      },
+      {
+        "value": "99.9%",
+        "label": "Uptime target on managed systems"
+      },
+      {
+        "value": "480+",
+        "label": "Group workforce under Ananta"
+      },
+      {
+        "value": "9 yrs",
+        "label": "Parent company engineering heritage"
+      }
+    ],
+    "about": {
+      "eyebrow": "Who we are",
+      "heading": "One accountable partner for both physical and digital infrastructure.",
+      "paragraph1": "Ananta Infratech Solutions was founded in 2016 as a hands-on engineering and contracting company. Nine years later, with 1.9M sq. ft. delivered and 4.2M safe man-hours across India, we operate with one standard: own the outcome, say the difficult thing early, and build it once to last.",
+      "paragraph2": "AEVORA Technologies is our dedicated software and IT subdivision — built to engineer the websites, apps, ERP platforms, cloud systems and AI workflows that run inside modern enterprises.",
+      "highlights": [
+        {
+          "tag": "01 / HERITAGE",
+          "title": "Backed by Ananta",
+          "desc": "Financial stability and operational discipline of an established Indian infrastructure group."
+        },
+        {
+          "tag": "02 / ENGINEERING",
+          "title": "Code like construction",
+          "desc": "Architecture blueprints, automated QA, clear milestones and zero undocumented shortcuts."
+        },
+        {
+          "tag": "03 / SECURITY",
+          "title": "Secure by design",
+          "desc": "Encrypted data pipelines, role-based access, regular audits and resilient cloud backups."
+        },
+        {
+          "tag": "04 / SCALE",
+          "title": "Full lifecycle ownership",
+          "desc": "From discovery and MVP launch to 24/7 monitoring, AMC and continuous feature growth."
+        }
+      ]
+    },
+    "services": [
+      {
+        "id": "srv-01",
+        "number": "01",
+        "title": "Custom Software Development",
+        "category": "Software",
+        "description": "Tailored software engineered from scratch to automate workflows, solve domain problems and scale cleanly.",
+        "features": [
+          "Architecture & SRS",
+          "Web & desktop systems",
+          "Full source-code ownership"
+        ],
+        "price": "From ₹1,50,000"
+      },
+      {
+        "id": "srv-02",
+        "number": "02",
+        "title": "Web Development & Portals",
+        "category": "Software",
+        "description": "Ultra-fast corporate websites, customer portals and interactive web apps built with React & Next.js.",
+        "features": [
+          "Responsive & SEO-ready",
+          "Core Web Vitals tuned",
+          "CMS integration"
+        ],
+        "price": "From ₹35,000"
+      },
+      {
+        "id": "srv-03",
+        "number": "03",
+        "title": "SaaS Product Engineering",
+        "category": "Software",
+        "description": "Multi-tenant SaaS platforms with subscriptions, role-based access, metering and analytics dashboards.",
+        "features": [
+          "MVP to Series-A scale",
+          "Stripe / Razorpay billing",
+          "Tenant isolation"
+        ],
+        "price": "From ₹2,00,000"
+      },
+      {
+        "id": "srv-04",
+        "number": "04",
+        "title": "E-Commerce Platforms",
+        "category": "Software",
+        "description": "High-converting B2B & D2C online stores with inventory sync, GST invoicing and payment gateways.",
+        "features": [
+          "Custom / Shopify / Headless",
+          "Order & shipping APIs",
+          "Mobile checkout UX"
+        ],
+        "price": "From ₹65,000"
+      },
+      {
+        "id": "srv-05",
+        "number": "05",
+        "title": "API & Microservices",
+        "category": "Software",
+        "description": "Secure REST & GraphQL APIs, third-party integrations, webhooks and event-driven microservice backends.",
+        "features": [
+          "OpenAPI documentation",
+          "Rate limiting & OAuth2",
+          "Legacy system bridges"
+        ],
+        "price": "From ₹45,000"
+      },
+      {
+        "id": "srv-06",
+        "number": "06",
+        "title": "Content Management (CMS)",
+        "category": "Software",
+        "description": "Custom & headless CMS builds that empower your team to publish pages, blogs and media in seconds.",
+        "features": [
+          "Editorial workflows",
+          "MongoDB / Sanity / Custom",
+          "Multi-language ready"
+        ],
+        "price": "From ₹45,000"
+      },
+      {
+        "id": "srv-07",
+        "number": "07",
+        "title": "Android & iOS Mobile Apps",
+        "category": "Mobile",
+        "description": "Native-feel consumer and enterprise mobile apps built with React Native, Expo and Flutter.",
+        "features": [
+          "Play Store & App Store launch",
+          "Push notifications & offline",
+          "Biometric auth"
+        ],
+        "price": "From ₹75,000"
+      },
+      {
+        "id": "srv-08",
+        "number": "08",
+        "title": "Field Force & Site Ops Apps",
+        "category": "Mobile",
+        "description": "GPS-enabled mobile tools for construction sites, logistics fleets and sales teams with live reporting.",
+        "features": [
+          "Offline photo & form sync",
+          "Attendance & geo-fencing",
+          "Instant WhatsApp alerts"
+        ],
+        "price": "From ₹85,000"
+      },
+      {
+        "id": "srv-09",
+        "number": "09",
+        "title": "ERP & CRM Systems",
+        "category": "Enterprise",
+        "description": "Custom ERP, CRM, procurement, billing and inventory systems giving you one reliable source of truth.",
+        "features": [
+          "Role-based dashboards",
+          "GST & accounting sync",
+          "Lead-to-cash pipelines"
+        ],
+        "price": "From ₹1,20,000"
+      },
+      {
+        "id": "srv-10",
+        "number": "10",
+        "title": "Client Chat & Support Desk",
+        "category": "Enterprise",
+        "description": "Unified omnichannel chat connecting your website, mobile app, email and WhatsApp Business inbox.",
+        "features": [
+          "Shared team inbox",
+          "Ticket SLAs & routing",
+          "File sharing & approvals"
+        ],
+        "price": "From ₹60,000"
+      },
+      {
+        "id": "srv-11",
+        "number": "11",
+        "title": "HRMS & Payroll Automation",
+        "category": "Enterprise",
+        "description": "Employee lifecycle platforms covering onboarding, attendance, leave, shifts, appraisals and payroll.",
+        "features": [
+          "PF / ESIC / TDS exports",
+          "Self-service mobile portal",
+          "Biometric integration"
+        ],
+        "price": "From ₹95,000"
+      },
+      {
+        "id": "srv-12",
+        "number": "12",
+        "title": "Legacy Modernization",
+        "category": "Enterprise",
+        "description": "Migrate monolithic or outdated software to modern cloud-native architectures without business downtime.",
+        "features": [
+          "Code & DB migration",
+          "UI/UX overhaul",
+          "Performance uplift"
+        ],
+        "price": "Custom quote"
+      },
+      {
+        "id": "srv-13",
+        "number": "13",
+        "title": "AI Agents & LLM Automation",
+        "category": "AI & Data",
+        "description": "Custom AI copilots, RAG knowledge assistants and autonomous workflow agents tailored to your data.",
+        "features": [
+          "Private document Q&A",
+          "OCR & invoice extraction",
+          "Tool-calling automation"
+        ],
+        "price": "From ₹90,000"
+      },
+      {
+        "id": "srv-14",
+        "number": "14",
+        "title": "Business Intelligence & Analytics",
+        "category": "AI & Data",
+        "description": "Executive dashboards, KPI tracking and automated reporting built on Power BI, Metabase or custom UIs.",
+        "features": [
+          "Real-time data pipelines",
+          "Multi-branch rollups",
+          "Scheduled PDF/email alerts"
+        ],
+        "price": "From ₹55,000"
+      },
+      {
+        "id": "srv-15",
+        "number": "15",
+        "title": "Data Engineering & Warehousing",
+        "category": "AI & Data",
+        "description": "ETL/ELT pipelines, data lakes and clean warehousing to turn raw operational logs into decision assets.",
+        "features": [
+          "MongoDB / PostgreSQL / BigQuery",
+          "Automated validation",
+          "Schema governance"
+        ],
+        "price": "From ₹75,000"
+      },
+      {
+        "id": "srv-16",
+        "number": "16",
+        "title": "Cloud Architecture & Migration",
+        "category": "Cloud",
+        "description": "Zero-downtime migration and scalable architecture design on AWS, Google Cloud and Microsoft Azure.",
+        "features": [
+          "FinOps cost optimization",
+          "Multi-region failover",
+          "Serverless & containers"
+        ],
+        "price": "From ₹40,000"
+      },
+      {
+        "id": "srv-17",
+        "number": "17",
+        "title": "DevOps, CI/CD & Kubernetes",
+        "category": "Cloud",
+        "description": "Automated build, test and deployment pipelines with Docker, Kubernetes, Terraform and GitHub Actions.",
+        "features": [
+          "Infrastructure as Code",
+          "Blue/green deployments",
+          "Observability & alerts"
+        ],
+        "price": "From ₹35,000"
+      },
+      {
+        "id": "srv-18",
+        "number": "18",
+        "title": "QA & Test Automation",
+        "category": "Cloud",
+        "description": "Comprehensive manual, automated E2E, API and load testing so releases ship bug-free and fast.",
+        "features": [
+          "Playwright / Cypress suites",
+          "JMeter load testing",
+          "Regression reporting"
+        ],
+        "price": "From ₹28,000"
+      },
+      {
+        "id": "srv-19",
+        "number": "19",
+        "title": "Cybersecurity & VAPT",
+        "category": "Security",
+        "description": "Web, mobile and network penetration testing with actionable remediation reports to close attack paths.",
+        "features": [
+          "OWASP Top 10 audits",
+          "API & cloud security",
+          "Retest certification"
+        ],
+        "price": "From ₹50,000"
+      },
+      {
+        "id": "srv-20",
+        "number": "20",
+        "title": "Backup, DR & Compliance",
+        "category": "Security",
+        "description": "Automated encrypted backups, disaster recovery drills and readiness for ISO 27001, SOC 2 and DPDP.",
+        "features": [
+          "RTO / RPO guarantees",
+          "Immutable cloud snapshots",
+          "Access audit trails"
+        ],
+        "price": "From ₹25,000 / mo"
+      },
+      {
+        "id": "srv-21",
+        "number": "21",
+        "title": "UI / UX & Design Systems",
+        "category": "Design & Growth",
+        "description": "User research, interactive Figma prototypes and reusable component libraries engineered for clarity.",
+        "features": [
+          "Wireframes & user flows",
+          "Design tokens & kits",
+          "Usability testing"
+        ],
+        "price": "From ₹30,000"
+      },
+      {
+        "id": "srv-22",
+        "number": "22",
+        "title": "SEO & Performance Growth",
+        "category": "Design & Growth",
+        "description": "Technical SEO, local search optimization and content strategy focused on compounding organic leads.",
+        "features": [
+          "Schema & site audits",
+          "Keyword & content plan",
+          "Monthly rank reporting"
+        ],
+        "price": "From ₹18,000 / mo"
+      },
+      {
+        "id": "srv-23",
+        "number": "23",
+        "title": "Managed IT Support & AMC",
+        "category": "Managed IT",
+        "description": "Annual maintenance contracts, SLA helpdesk, uptime monitoring, bug fixes and device/email support.",
+        "features": [
+          "99.9% uptime monitoring",
+          "Security patching",
+          "Priority ticket response"
+        ],
+        "price": "From ₹8,000 / mo"
+      },
+      {
+        "id": "srv-24",
+        "number": "24",
+        "title": "Dedicated Engineering Teams",
+        "category": "Managed IT",
+        "description": "Extend your in-house team with vetted full-stack, mobile, DevOps and QA engineers managed by AEVORA.",
+        "features": [
+          "Flexible monthly retainers",
+          "Direct Slack / Jira access",
+          "Rapid scaling up or down"
+        ],
+        "price": "Custom retainer"
+      }
+    ],
+    "projects": [
+      {
+        "id": "prj-1",
+        "title": "Ananta Client Project Desk",
+        "category": "Web & Portals",
+        "badge": "CHAT & PORTAL",
+        "metric": "< 5 min",
+        "description": "Unified client chat, file approvals and WhatsApp alerts connecting website, mobile app and field teams into one searchable thread.",
+        "stack": "Next.js · Node.js · MongoDB · WhatsApp API"
+      },
+      {
+        "id": "prj-2",
+        "title": "Field Site Inspection App",
+        "category": "Mobile Apps",
+        "badge": "MOBILE OPS",
+        "metric": "480+ users",
+        "description": "Offline-first Android & iOS app with geo-tagged photo logs, safety checklists, risk registers and automated daily reports.",
+        "stack": "React Native · Expo · PostgreSQL"
+      },
+      {
+        "id": "prj-3",
+        "title": "Enterprise Operations ERP",
+        "category": "ERP & CRM",
+        "badge": "ERP / CRM",
+        "metric": "3.4× faster",
+        "description": "Custom procurement, inventory, GST billing and vendor workflow platform replacing 18 disconnected spreadsheets.",
+        "stack": "Next.js · NestJS · MongoDB · AWS"
+      },
+      {
+        "id": "prj-4",
+        "title": "Multi-Brand Headless CMS",
+        "category": "Web & Portals",
+        "badge": "CMS & SEO",
+        "metric": "99 Lighthouse",
+        "description": "High-speed editorial platform with structured content models, automated sitemaps and role-based publishing workflows.",
+        "stack": "Next.js · TypeScript · MongoDB"
+      },
+      {
+        "id": "prj-5",
+        "title": "Document & Tender AI Copilot",
+        "category": "AI & Cloud",
+        "badge": "AI AGENT",
+        "metric": "72% saved",
+        "description": "Private RAG assistant that parses PDFs, BOQs and vendor quotes to extract structured summaries and compliance flags.",
+        "stack": "Python · FastAPI · RAG / LLM"
+      },
+      {
+        "id": "prj-6",
+        "title": "Zero-Downtime Cloud Migration",
+        "category": "AI & Cloud",
+        "badge": "CLOUD & DEVOPS",
+        "metric": "99.98% SLA",
+        "description": "Containerized microservices migration to AWS with Terraform IaC, automated CI/CD, SIEM alerts and encrypted DR backups.",
+        "stack": "AWS · Docker · Kubernetes · Terraform"
+      }
+    ],
+    "industries": [
+      {
+        "id": "ind-1",
+        "title": "Construction & Infrastructure",
+        "description": "Built on Ananta's core DNA — digital twins, site tracking, BOQ automation and contractor portals.",
+        "solutions": [
+          "Field Inspection Apps",
+          "Procurement ERP",
+          "Safety & HSE Dashboards"
+        ]
+      },
+      {
+        "id": "ind-2",
+        "title": "Real Estate & Townships",
+        "description": "End-to-end digital journeys from lead capture and virtual tours to buyer portals and facility management.",
+        "solutions": [
+          "CRM & Lead Pipelines",
+          "Customer Handover Portals",
+          "Property Listing Sites"
+        ]
+      },
+      {
+        "id": "ind-3",
+        "title": "Manufacturing & EPC",
+        "description": "Production visibility, inventory optimization, quality control logs and automated vendor billing.",
+        "solutions": [
+          "Custom ERP",
+          "IoT Telemetry",
+          "Supply Chain Analytics"
+        ]
+      },
+      {
+        "id": "ind-4",
+        "title": "Logistics & Warehousing",
+        "description": "Real-time fleet visibility, warehouse management and automated proof-of-delivery apps.",
+        "solutions": [
+          "Fleet Tracking Apps",
+          "WMS Dashboards",
+          "API Integrations"
+        ]
+      },
+      {
+        "id": "ind-5",
+        "title": "Healthcare & Hospitals",
+        "description": "Secure patient portals, appointment systems, diagnostics workflows and compliance-ready records.",
+        "solutions": [
+          "Patient Web/Mobile Apps",
+          "Helpdesk Chat",
+          "HIPAA/DPDP Hardening"
+        ]
+      },
+      {
+        "id": "ind-6",
+        "title": "Retail & E-Commerce",
+        "description": "Fast omnichannel storefronts, loyalty programs, GST-ready billing and inventory sync.",
+        "solutions": [
+          "Headless E-Commerce",
+          "POS Integrations",
+          "SEO & Growth"
+        ]
+      },
+      {
+        "id": "ind-7",
+        "title": "FinTech & Professional Services",
+        "description": "Encrypted client portals, automated onboarding, KYC workflows and real-time reporting.",
+        "solutions": [
+          "SaaS Platforms",
+          "VAPT Audits",
+          "AI Document Parsing"
+        ]
+      },
+      {
+        "id": "ind-8",
+        "title": "Education & EdTech",
+        "description": "Scalable LMS platforms, student mobile apps, live classes and automated fee management.",
+        "solutions": [
+          "Custom LMS",
+          "Mobile Apps",
+          "Cloud Auto-scaling"
+        ]
+      }
+    ],
+    "careers": [
+      {
+        "id": "job-1",
+        "title": "Senior Full-Stack Engineer (Next.js / Node)",
+        "department": "Engineering",
+        "location": "Mumbai / Hybrid",
+        "type": "Full-time",
+        "summary": "Architect and ship scalable React, Next.js, TypeScript and MongoDB applications across client and internal products."
+      },
+      {
+        "id": "job-2",
+        "title": "Mobile App Developer (React Native / Flutter)",
+        "department": "Mobile",
+        "location": "Mumbai / Remote",
+        "type": "Full-time",
+        "summary": "Build offline-first Android and iOS field operations and consumer apps with smooth native animations."
+      },
+      {
+        "id": "job-3",
+        "title": "Cloud & DevOps Engineer (AWS / K8s)",
+        "department": "Infrastructure",
+        "location": "Mumbai / Hybrid",
+        "type": "Full-time",
+        "summary": "Own CI/CD pipelines, Terraform IaC, Docker/Kubernetes clusters, observability and security hardening."
+      },
+      {
+        "id": "job-4",
+        "title": "AI / ML Engineer (RAG & Automation)",
+        "department": "AI & Data",
+        "location": "Remote",
+        "type": "Full-time",
+        "summary": "Design private LLM agents, document extraction pipelines and intelligent business workflow automations."
+      },
+      {
+        "id": "job-5",
+        "title": "UI / UX Product Designer",
+        "department": "Design",
+        "location": "Mumbai / Hybrid",
+        "type": "Full-time",
+        "summary": "Craft modern, accessible design systems, Figma prototypes and dark-mode enterprise interfaces."
+      }
+    ],
+    "blog": [
+      {
+        "id": "blg-1",
+        "title": "Why Construction-Grade Accountability Belongs in Software",
+        "category": "Engineering",
+        "date": "14 Dec 2026",
+        "readTime": "5 min read",
+        "excerpt": "How we brought Ananta Infratech Solutions' baseline scheduling, risk registers and transparent weekly reporting into agile software sprints.",
+        "author": "AEVORA Engineering Desk"
+      },
+      {
+        "id": "blg-2",
+        "title": "Choosing Between Monolith and Microservices in 2026",
+        "category": "Architecture",
+        "date": "02 Dec 2026",
+        "readTime": "6 min read",
+        "excerpt": "A practical guide for founders and CTOs on keeping infrastructure costs low while preserving the ability to scale fast.",
+        "author": "Systems Architecture Team"
+      },
+      {
+        "id": "blg-3",
+        "title": "How Private RAG Copilots Cut Tender Review Time by 70%",
+        "category": "AI & Data",
+        "date": "19 Nov 2026",
+        "readTime": "4 min read",
+        "excerpt": "Inside our document automation pipeline for parsing BOQs, PDF contracts and compliance clauses securely on private cloud.",
+        "author": "AI Practice Lead"
+      },
+      {
+        "id": "blg-4",
+        "title": "Replacing 18 Spreadsheets with One Custom ERP",
+        "category": "Enterprise",
+        "date": "04 Nov 2026",
+        "readTime": "5 min read",
+        "excerpt": "Lessons learned from migrating a multi-site procurement and billing operation with zero downtime and instant adoption.",
+        "author": "Enterprise Delivery Team"
+      }
+    ],
+    "testimonials": [
+      {
+        "id": "tst-1",
+        "quote": "The weekly staging demo tells us the exact truth. Every milestone was shipped on schedule, and the handover documentation was the cleanest our IT team has ever received.",
+        "role": "Operations Head",
+        "company": "Commercial Real Estate Group, Mumbai"
+      },
+      {
+        "id": "tst-2",
+        "quote": "Replacing our manual spreadsheets with AEVORA's custom ERP cut billing reconciliation from four days to under two hours with zero data loss during migration.",
+        "role": "Finance Director",
+        "company": "Industrial Logistics Partner, Navi Mumbai"
+      },
+      {
+        "id": "tst-3",
+        "quote": "Having one accountable team handle our website, mobile app, WhatsApp support desk and cloud hosting removed the finger-pointing between vendors.",
+        "role": "Founder & MD",
+        "company": "Healthcare Services Network, Pune"
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-1",
+        "question": "How is AEVORA connected to Ananta Infratech Solutions?",
+        "answer": "AEVORA Technologies is the dedicated software, cloud and AI subdivision operating under Ananta Infratech Solutions, bringing the parent group's nine-year standard of accountable delivery into IT."
+      },
+      {
+        "id": "faq-2",
+        "question": "How fast can we see a working prototype?",
+        "answer": "For most web, mobile and custom software projects, we deliver a clickable Figma prototype or working staging build within two weeks of kickoff."
+      },
+      {
+        "id": "faq-3",
+        "question": "Do we own the source code and intellectual property?",
+        "answer": "Yes. Upon milestone completion and settlement, you receive full ownership of the custom source code, repositories, design assets and deployment documentation."
+      },
+      {
+        "id": "faq-4",
+        "question": "Can we edit all website content from the Admin Panel?",
+        "answer": "Yes! Visit /admin to update brand details, hero text, stats, services, case studies, testimonials, FAQs and review incoming enquiries with live preview."
+      },
+      {
+        "id": "faq-5",
+        "question": "Do you offer ongoing maintenance and AMC after launch?",
+        "answer": "Yes — our Managed IT & AMC retainers start from ₹8,000/month and cover 24/7 uptime monitoring, security patching, backups and priority bug fixes."
+      }
+    ],
+    "updatedAt": "2026-12-28T15:32:48.037Z"
+  },
+  "enquiries": []
+}
