@@ -1,0 +1,345 @@
+import React from "react";
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { getSiteContent } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const { content } = await getSiteContent();
+  const featuredServices = content.services.slice(0, 8);
+  const featuredWork = content.projects.slice(0, 3);
+
+  const marqueeItems = [
+    "Custom Software",
+    "Web & SaaS Platforms",
+    "Mobile Apps (iOS & Android)",
+    "ERP & CRM Systems",
+    "AI & LLM Automation",
+    "Cloud & DevOps",
+    "Cybersecurity & VAPT",
+    "Data & BI Analytics",
+    "UI / UX Design",
+    "Managed IT & AMC",
+  ];
+
+  return (
+    <div className="min-h-screen">
+      <Navbar brandName={content.brand.name} tagline={content.brand.tagline} />
+
+      <main>
+        {/* HERO */}
+        <section className="relative pt-36 pb-14 lg:pt-40">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-14 px-6 lg:grid-cols-[1.08fr_0.92fr]">
+            <div>
+              <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-4 py-1.5 text-xs font-medium text-rose-100">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff062b] shadow-[0_0_10px_#ff062b]" />
+                {content.hero.badge}
+              </span>
+
+              <h1 className="font-heading text-4xl font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-[3.8rem]">
+                {content.hero.titleStart}{" "}
+                <span className="text-[#ff062b]">{content.hero.titleHighlight}</span>{" "}
+                {content.hero.titleEnd}
+              </h1>
+
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+                {content.hero.subtitle}
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3.5">
+                <Link
+                  href="/services"
+                  className="btn-crimson inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold"
+                >
+                  {content.hero.primaryCta}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-[#ff062b] hover:bg-[#ff062b]/10"
+                >
+                  {content.hero.secondaryCta}
+                </Link>
+              </div>
+
+              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-zinc-400">
+                {content.hero.points.map((pt, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-[#ff062b]" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Hero Code Visual */}
+            <div className="relative flex min-h-[380px] items-center">
+              <div className="w-full rounded-2xl border border-[#ff062b]/25 bg-gradient-to-br from-[#18181f]/95 to-[#0b0b0f]/95 p-6 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.9),0_0_65px_-26px_rgba(255,6,43,0.4)]">
+                <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff062b]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                  <span className="font-mono-code ml-2 text-xs text-zinc-500">aevora-core · production</span>
+                </div>
+                <div className="font-mono-code space-y-1.5 text-xs leading-7 text-zinc-300 sm:text-[13px]">
+                  <p className="text-zinc-500">// {content.brand.parentCompany} — Digital Division</p>
+                  <p>
+                    <span className="font-medium text-[#ff2e4d]">import</span> {"{ engineer, deploy }"}{" "}
+                    <span className="font-medium text-[#ff2e4d]">from</span>{" "}
+                    <span className="text-white">&apos;@aevora/stack&apos;</span>;
+                  </p>
+                  <p>
+                    <span className="font-medium text-[#ff2e4d]">const</span> platform = engineer({"{"}
+                  </p>
+                  <p className="pl-5">
+                    web: <span className="text-white">&apos;nextjs-ts&apos;</span>, db:{" "}
+                    <span className="text-white">&apos;mongodb&apos;</span>,
+                  </p>
+                  <p className="pl-5">
+                    services: <span className="text-[#ff2e4d]">{content.services.length}</span>, admin:{" "}
+                    <span className="text-white">&apos;live-cms&apos;</span>,
+                  </p>
+                  <p className="pl-5">
+                    security: <span className="text-white">&apos;iso-aligned&apos;</span>
+                  </p>
+                  <p>{"});"}</p>
+                  <p>deploy(platform).verify();</p>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <span className="font-mono-code rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-400">
+                    nextjs 15 ✓
+                  </span>
+                  <span className="font-mono-code rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-400">
+                    mongodb ✓
+                  </span>
+                  <span className="font-mono-code rounded-full border border-[#ff062b]/45 bg-[#ff062b]/10 px-3 py-1 text-[10px] text-[#ff4764]">
+                    live ◉
+                  </span>
+                </div>
+              </div>
+
+              <div className="animate-float-slow absolute -top-4 right-2 hidden rounded-xl border border-white/15 bg-[#121217]/95 px-4 py-3 shadow-2xl sm:block">
+                <p className="font-heading text-2xl font-extrabold text-[#ff062b]">{content.services.length}+</p>
+                <p className="text-[11px] text-zinc-400">IT &amp; software services</p>
+              </div>
+              <div className="animate-float-slow absolute -bottom-4 left-4 hidden rounded-xl border border-white/15 bg-[#121217]/95 px-4 py-3 shadow-2xl sm:block">
+                <p className="font-heading text-2xl font-extrabold text-[#ff062b]">99.9%</p>
+                <p className="text-[11px] text-zinc-400">managed uptime SLA</p>
+              </div>
+            </div>
+          </div>
+
+          {/* MARQUEE */}
+          <div className="mt-16 overflow-hidden border-y border-white/10 bg-white/[0.015] py-4">
+            <div className="animate-marquee flex w-max gap-8 whitespace-nowrap font-heading text-sm font-semibold">
+              {[...marqueeItems, ...marqueeItems].map((item, i) => (
+                <span key={i} className="flex items-center gap-8 text-zinc-200">
+                  {item}
+                  <span className="text-[#ff062b]">/</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* STATS */}
+        <section className="py-12">
+          <div className="mx-auto grid max-w-[1260px] gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4">
+            {content.stats.map((st, idx) => (
+              <div key={idx} className="card-glass rounded-2xl px-5 py-7 text-center">
+                <p className="font-heading text-3xl font-extrabold text-[#ff062b] sm:text-4xl">{st.value}</p>
+                <p className="mt-1.5 text-sm text-zinc-400">{st.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ABOUT */}
+        <section className="py-20">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-12 px-6 lg:grid-cols-[1.08fr_0.92fr]">
+            <div>
+              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff062b]">
+                {content.about.eyebrow}
+              </p>
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                {content.about.heading}
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-zinc-400 sm:text-base">{content.about.paragraph1}</p>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">{content.about.paragraph2}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-[#ff062b] hover:bg-[#ff062b]/10"
+                >
+                  More about AEVORA <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#ff062b]/35 bg-[#ff062b]/10 px-6 py-3 text-sm font-semibold text-[#ff4764] transition hover:bg-[#ff062b]/20"
+                >
+                  Open Admin CMS
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {content.about.highlights.map((h, i) => (
+                <div key={i} className="card-glass rounded-2xl p-5">
+                  <span className="font-mono-code text-[11px] tracking-wider text-[#ff062b]">{h.tag}</span>
+                  <h3 className="font-heading mt-2 text-base font-bold text-white">{h.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{h.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FEATURED SERVICES */}
+        <section className="border-y border-white/10 bg-white/[0.015] py-20">
+          <div className="mx-auto max-w-[1260px] px-6">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">
+                  Services · {content.services.length}+ capabilities
+                </p>
+                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  Built for every layer of your tech stack
+                </h2>
+              </div>
+              <Link
+                href="/services"
+                className="btn-crimson inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+              >
+                View all {content.services.length} services <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredServices.map((s) => (
+                <article key={s.id} className="card-glass flex flex-col rounded-2xl p-5">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="font-mono-code text-xs text-[#ff062b]">{s.number}</span>
+                    <span className="font-mono-code rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] uppercase text-zinc-400">
+                      {s.category}
+                    </span>
+                  </div>
+                  <h3 className="font-heading mb-2 text-base font-bold text-white">{s.title}</h3>
+                  <p className="mb-4 flex-1 text-xs leading-relaxed text-zinc-400">{s.description}</p>
+                  <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                    <span className="font-mono-code text-[11px] text-white">{s.price}</span>
+                    <Link
+                      href={`/contact?service=${encodeURIComponent(s.title)}`}
+                      className="text-xs font-semibold text-[#ff2a4a] hover:underline"
+                    >
+                      Enquire →
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* WORK PREVIEW */}
+        <section className="py-20">
+          <div className="mx-auto max-w-[1260px] px-6">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">Selected Work</p>
+                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  Platforms engineered to perform
+                </h2>
+              </div>
+              <Link
+                href="/work"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white hover:border-[#ff062b]"
+              >
+                All case studies <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {featuredWork.map((p, idx) => (
+                <article key={p.id} className="card-glass overflow-hidden rounded-2xl">
+                  <div
+                    className="flex h-32 items-end justify-between border-b border-white/10 p-5"
+                    style={{
+                      background:
+                        idx % 2 === 0
+                          ? "linear-gradient(135deg, #1b0005 0%, #4d000e 60%, #0c0c10 100%)"
+                          : "linear-gradient(135deg, #0d0d12 0%, #660013 60%, #140004 100%)",
+                    }}
+                  >
+                    <span className="font-mono-code rounded bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
+                      {p.badge}
+                    </span>
+                    <span className="font-heading text-lg font-extrabold text-white">{p.metric}</span>
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-heading text-base font-bold text-white">{p.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-zinc-400">{p.description}</p>
+                    <p className="font-mono-code mt-3 text-[11px] text-[#ff2a4a]">{p.stack}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* TESTIMONIALS */}
+        <section className="border-y border-white/10 bg-white/[0.015] py-20">
+          <div className="mx-auto max-w-[1260px] px-6">
+            <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">Client perspective</p>
+            <h2 className="font-heading mb-10 text-3xl font-extrabold tracking-tight text-white">
+              Why teams stay with AEVORA
+            </h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {content.testimonials.map((t) => (
+                <blockquote key={t.id} className="card-glass flex flex-col justify-between rounded-2xl p-6">
+                  <p className="text-sm leading-relaxed text-zinc-200">“{t.quote}”</p>
+                  <footer className="mt-5 border-t border-white/10 pt-3 text-xs text-zinc-400">
+                    <strong className="block text-white">{t.role}</strong>
+                    {t.company}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="py-20">
+          <div className="mx-auto max-w-4xl px-6">
+            <div className="rounded-3xl border border-[#ff062b]/40 bg-gradient-to-br from-[#ff062b]/15 via-[#140005]/60 to-[#0a0a0d] px-8 py-14 text-center shadow-[0_0_80px_-30px_rgba(255,6,43,0.45)]">
+              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff2a4a]">Start your project</p>
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Ready to build something sharp, fast and scalable?
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-300 sm:text-base">
+                Share your requirements or schedule a discovery call with our engineering leads.
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+                <Link
+                  href="/contact"
+                  className="btn-crimson inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold"
+                >
+                  Start a conversation <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/services"
+                  className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white hover:border-[#ff062b]"
+                >
+                  Browse {content.services.length}+ services
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer brand={content.brand} />
+    </div>
+  );
+}
