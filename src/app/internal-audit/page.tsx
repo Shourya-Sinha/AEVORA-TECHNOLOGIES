@@ -6,6 +6,20 @@ import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+const AUDIT_SCHEDULE = [
+  { freq: "QUARTERLY", title: "Security & Access Audit", desc: "Reviews user access rights, MFA enforcement, access logs and offboarded accounts across all systems." },
+  { freq: "BI-ANNUAL", title: "Quality Audit", desc: "Samples active projects to verify SRS compliance, code review coverage, testing evidence and release sign-offs." },
+  { freq: "ANNUAL", title: "DR Drill & Management Review", desc: "Runs a backup restore drill, refreshes the risk register, updates policies and reviews overall compliance posture." },
+];
+
+const METHODOLOGY = [
+  { n: "01", t: "Plan & Scope", d: "An internal audit plan is prepared defining scope, criteria, frequency and the responsible auditor for each review." },
+  { n: "02", t: "Evidence Collection", d: "Documentation, access logs, test evidence and process records are collected against the applicable ISO criteria." },
+  { n: "03", t: "Finding Recording", d: "Findings are logged with a severity rating (Minor, Major, Observation) and supporting evidence, without exposing sensitive internals." },
+  { n: "04", t: "Corrective Action (CAPA)", d: "A root-cause analysis (5-Why) is performed, an owner and deadline are assigned, and the corrective action is tracked to closure." },
+  { n: "05", t: "Verification & Closure", d: "The auditor re-tests the evidence to confirm the corrective action is effective before closing the finding." },
+];
+
 export default async function InternalAuditPage() {
   const { content } = await getSiteContent();
   return (
@@ -16,17 +30,23 @@ export default async function InternalAuditPage() {
           crumb="Internal Audit"
           titleStart="Internal"
           titleRed="Audit System"
-          titleEnd="& CAPA Governance"
-          subtitle="Document ID: AEV-AUD-005 · Structured internal audits ensuring continuous compliance with ISO 9001:2015 and ISO/IEC 27001:2022."
+          titleEnd="Methodology & CAPA"
+          subtitle="Document ID: AEV-AUD-005 · This page describes AEVORA's audit methodology and corrective-action process. Complete audit reports are kept internally."
         />
         <section className="py-16">
-          <div className="mx-auto max-w-5xl space-y-6 px-6">
+          <div className="mx-auto max-w-5xl space-y-8 px-6">
+            <div className="card-glass rounded-2xl p-7">
+              <h2 className="font-heading text-xl font-bold text-white">Audit Methodology</h2>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                AEVORA Technologies runs a structured internal audit programme to verify that our quality and
+                security processes are followed consistently. Audits assess process compliance and control
+                effectiveness — actual audit reports, findings logs and evidence are maintained as confidential
+                internal records and are not published here.
+              </p>
+            </div>
+
             <div className="grid gap-5 md:grid-cols-3">
-              {[
-                { freq: "QUARTERLY", title: "Security & Access Audit", desc: "Review GitHub, cloud IAM, database users, MFA enforcement and revoked employee access." },
-                { freq: "BI-ANNUAL", title: "ISO 9001 Quality Audit", desc: "Sample active projects for SRS compliance, PR reviews, test evidence, staging sign-offs and handover dossiers." },
-                { freq: "ANNUAL", title: "DR & Management Review", desc: "Full backup restore drill, risk register refresh, policy updates and executive sign-off for ISO readiness." },
-              ].map((a) => (
+              {AUDIT_SCHEDULE.map((a) => (
                 <article key={a.title} className="card-glass rounded-2xl p-6">
                   <span className="font-mono-code rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-3 py-0.5 text-[10px] text-[#ff4764]">
                     {a.freq}
@@ -37,23 +57,26 @@ export default async function InternalAuditPage() {
               ))}
             </div>
 
-            <article className="card-glass rounded-2xl p-7">
-              <h2 className="font-heading text-xl font-bold text-white">Non-Conformance &amp; CAPA Workflow</h2>
-              <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  { n: "01", t: "Identify", d: "Log audit finding with severity (Minor / Major / Observation) and evidence." },
-                  { n: "02", t: "Root Cause", d: "Perform 5-Why analysis to locate the underlying process or control gap." },
-                  { n: "03", t: "Corrective Action", d: "Assign an owner and deadline to patch the issue and update SOP documentation." },
-                  { n: "04", t: "Verify & Close", d: "Re-audit evidence to confirm effectiveness before closing the finding." },
-                ].map((step) => (
-                  <li key={step.n} className="rounded-xl border border-white/10 bg-[#08080b] p-4">
+            <div>
+              <h2 className="font-heading mb-5 text-2xl font-extrabold text-white">Corrective Action Workflow</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                {METHODOLOGY.map((step) => (
+                  <article key={step.n} className="card-glass rounded-2xl p-5">
                     <span className="font-heading text-2xl font-extrabold text-[#ff062b]">{step.n}</span>
                     <h3 className="font-heading mt-1 text-sm font-bold text-white">{step.t}</h3>
                     <p className="mt-1 text-xs text-zinc-400">{step.d}</p>
-                  </li>
+                  </article>
                 ))}
-              </ol>
-            </article>
+              </div>
+            </div>
+
+            <div className="card-glass rounded-2xl p-7">
+              <p className="text-sm leading-relaxed text-zinc-400">
+                <strong className="text-white">Confidentiality note:</strong> Complete internal audit reports,
+                the risk assessment register, the Statement of Applicability and raw evidence are retained in
+                AEVORA's controlled ISO documentation repository and are available to auditors on request.
+              </p>
+            </div>
           </div>
         </section>
       </main>

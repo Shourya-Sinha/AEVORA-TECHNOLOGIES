@@ -265,3 +265,29 @@ body {
     animation: none !important;
   }
 }
+
+/* ============================================================
+   PRINT / PDF EXPORT (Policy documents)
+   Clean paper output for fast download/print.
+   ============================================================ */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .card-glass {
+    border: 1px solid #cccccc !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+  h1, h2, h3, h5 {
+    color: #000000 !important;
+  }
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+}

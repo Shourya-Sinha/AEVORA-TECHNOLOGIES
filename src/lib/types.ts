@@ -127,3 +127,19 @@ export interface EnquiryItem {
   status: "new" | "reviewed" | "contacted";
   createdAt: string;
 }
+
+export interface PolicyDoc {
+  docId: string;
+  title: string;
+  version: string;
+  effectiveDate: string;
+  reviewDate: string;
+  owner: string;
+  approver: string;
+  locations: string;
+  status: string;
+  classification: string;
+  lastUpdated: string;
+  reviewFrequency: string;
+  contact: string;
+}
