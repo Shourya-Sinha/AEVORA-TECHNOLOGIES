@@ -1,29 +1,73 @@
 import React from "react";
 import PolicyShell from "@/components/PolicyShell";
-import { CheckCircle2 } from "lucide-react";
+import PolicyBody, { PolicyBlock } from "@/components/PolicyBody";
 
 export const dynamic = "force-dynamic";
 
-const PILLARS = [
+const BLOCKS: PolicyBlock[] = [
   {
-    title: "Business Disruption Management",
-    desc: "We maintain documented plans to manage disruptions to our development and delivery operations, so that client commitments continue without prolonged interruption.",
+    h: "1. Purpose & Commitment",
+    p: "AEVORA Technologies maintains a Business Continuity Plan (BCP) to protect client delivery against disruption. Our commitment is to manage disruptions proactively, so that client commitments continue without prolonged interruption and recovery is achieved within agreed objectives.",
   },
   {
-    title: "Backup & Recovery Responsibilities",
-    desc: "Each project defines backup frequency, storage locations and the responsible engineer. Automated encrypted backups are monitored, and restore tests are scheduled.",
+    h: "2. Business Disruption Management",
+    p: "We maintain documented plans to manage disruptions to our development, delivery and support operations, whether caused by technical failure, infrastructure outage, environmental events or other incidents. Activation of the BCP follows a defined escalation and decision process to ensure a coordinated response.",
+    list: [
+      "Documented plans for development and delivery disruption",
+      "Defined escalation and activation process",
+      "Coordinated response under BCP activation",
+      "Regular review and awareness of BCP procedures",
+    ],
   },
   {
-    title: "Recovery Objectives (RTO & RPO)",
-    desc: "Standard recovery objectives are agreed per contract and communicated to clients: Recovery Point Objective (RPO) targets minimal data loss, and Recovery Time Objective (RTO) targets rapid service restoration.",
+    h: "3. Backup & Recovery Responsibilities",
+    p: "Each project defines backup frequency, storage locations and the responsible engineer. Automated encrypted backups are monitored, and restore tests are scheduled to confirm recoverability. Responsibilities for initiating and executing recovery are clearly assigned.",
+    list: [
+      "Project-defined backup frequency and storage",
+      "Automated encrypted backups with monitoring",
+      "Scheduled restore tests to confirm recoverability",
+      "Assigned recovery responsibilities per project",
+    ],
   },
   {
-    title: "Disaster Recovery Testing",
-    desc: "Recovery procedures are tested through regular drills. Failed drills produce corrective actions that close gaps before a real incident occurs.",
+    h: "4. Recovery Objectives (RTO & RPO)",
+    p: "Standard recovery objectives are agreed per contract and communicated to clients: the Recovery Point Objective (RPO) targets minimal data loss, and the Recovery Time Objective (RTO) targets rapid service restoration. These objectives are documented, monitored and reviewed against actual recovery performance.",
+    list: [
+      "RPO targets minimise acceptable data loss",
+      "RTO targets rapid service restoration",
+      "Objectives agreed and documented per contract",
+      "Recovery performance reviewed against objectives",
+    ],
   },
   {
-    title: "Continuity for Patna & Mumbai",
-    desc: "Delivery continuity is planned across our Patna and Mumbai locations, allowing workloads and support to continue if one location is unavailable.",
+    h: "5. Disaster Recovery Testing",
+    p: "Recovery procedures are tested through regular drills to confirm that backups are restorable and that recovery can be achieved within agreed objectives. Drills identify gaps in procedures, which generate corrective actions that are tracked to closure before a real incident occurs.",
+    list: [
+      "Regular disaster recovery drills",
+      "Verification of backup restorability",
+      "Gap identification through drill testing",
+      "Corrective actions tracked to closure",
+    ],
+  },
+  {
+    h: "6. Continuity for Patna & Mumbai",
+    p: "Delivery continuity is planned across our Patna and Mumbai locations, allowing workloads, support and engineering to continue if one location becomes unavailable. Cross-location knowledge, documentation and access arrangements support continuity of operations.",
+    list: [
+      "Cross-location delivery continuity planning",
+      "Support and engineering continuity across sites",
+      "Documentation enabling location handover",
+      "Cross-location access arrangements for continuity",
+    ],
+  },
+  {
+    h: "7. Review & Improvement",
+    p: "The BCP is reviewed periodically and after any significant incident or organisational change. Lessons from actual incidents and drills are incorporated to ensure the plan remains current, effective and aligned with client expectations.",
+    list: [
+      "Periodic BCP review and updates",
+      "Review after significant incidents",
+      "Lessons incorporated into plan updates",
+      "Alignment with client expectations maintained",
+    ],
   },
 ];
 
@@ -45,19 +89,8 @@ export default function BusinessContinuityPage() {
           recovery testing.
         </p>
       </div>
-
-      <div className="mt-6 space-y-5">
-        {PILLARS.map((p) => (
-          <article key={p.title} className="card-glass rounded-2xl p-6">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#ff062b]" />
-              <div>
-                <h2 className="font-heading text-lg font-bold text-white">{p.title}</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{p.desc}</p>
-              </div>
-            </div>
-          </article>
-        ))}
+      <div className="mt-6">
+        <PolicyBody blocks={BLOCKS} />
       </div>
     </PolicyShell>
   );

@@ -6,6 +6,77 @@ import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+const BLOCKS = [
+  {
+    h: "1. Commitment to Data Protection",
+    p: "AEVORA Technologies is committed to protecting the confidentiality, integrity and availability of all client data processed through our software, web, mobile and cloud services. We implement organisational and technical controls to prevent unauthorised access, loss, alteration or disclosure of data. This public policy describes our security commitments and principles; detailed technical architecture, network diagrams and recovery configurations are maintained as confidential internal controls.",
+  },
+  {
+    h: "2. Encryption Commitments",
+    p: "Personal and confidential data is protected with industry-standard encryption both in transit and at rest. Data in transit is transmitted over encrypted channels, and data at rest across databases, file storage and backups is encrypted using established standards. Encryption keys and access to encrypted data are managed and rotated in accordance with security best practices.",
+    list: [
+      "Encryption of all data in transit",
+      "Encryption of data at rest across storage and backups",
+      "Secure key management and rotation practices",
+      "Restricted access to decryption capabilities",
+    ],
+  },
+  {
+    h: "3. Access Control Principles",
+    p: "Access to data and systems is governed by the least-privilege principle. Individuals are granted only the minimum access necessary to perform their duties, access is reviewed periodically, and credentials are revoked promptly when no longer required. Multi-factor authentication (MFA) and role-based access control (RBAC) are enforced across internal and privileged systems.",
+    list: [
+      "Least-privilege access provisioning",
+      "Multi-factor authentication for privileged access",
+      "Role-based access control across systems",
+      "Periodic access reviews and prompt revocation",
+    ],
+  },
+  {
+    h: "4. Data Classification Principle",
+    p: "Data is classified by sensitivity into Public, Internal, Confidential and Restricted tiers. Each tier carries defined handling, storage, access and sharing requirements. The highest-sensitivity tiers — including credentials, API keys and personal data — receive the strictest controls and are never stored or transmitted in plain text.",
+    list: [
+      "Defined data classification tiers",
+      "Handling rules per sensitivity tier",
+      "Strictest controls for Restricted and Confidential data",
+      "No plain-text storage of sensitive data",
+    ],
+  },
+  {
+    h: "5. Backup & Recovery Commitment",
+    p: "Automated, encrypted backups are maintained with defined recovery objectives agreed per project contract. Recovery procedures are validated through periodic testing to confirm that backups are restorable and that recovery can be achieved within agreed timelines. Backup integrity and retention are monitored and documented.",
+    list: [
+      "Automated encrypted backups with defined schedules",
+      "Agreed recovery objectives per contract",
+      "Periodic recovery testing and validation",
+      "Monitored backup integrity and retention",
+    ],
+  },
+  {
+    h: "6. Cloud & Infrastructure Hardening",
+    p: "Cloud workloads follow security best practices including network segmentation, strict access controls, principle of least privilege on cloud services, and automated vulnerability scanning. Infrastructure configurations are reviewed for exposure, and default-open configurations are remediated. Specific configurations are confidential and not disclosed on this public page.",
+    list: [
+      "Network segmentation and access control",
+      "Automated vulnerability scanning of workloads",
+      "Remediation of default-open configurations",
+      "Confidential internal hardening details",
+    ],
+  },
+  {
+    h: "7. Incident Response Commitment",
+    p: "Security incidents are triaged and contained promptly, documented with root-cause analysis, and communicated transparently to affected clients within agreed timelines. Incident response procedures define roles, escalation paths and communication responsibilities to ensure a coordinated and effective response.",
+    list: [
+      "Defined incident response roles and escalation",
+      "Prompt triage and containment of incidents",
+      "Documented root-cause analysis for every incident",
+      "Transparent client communication within SLA",
+    ],
+  },
+  {
+    h: "8. Verification & Continuous Review",
+    p: "Security claims on this page reflect our committed standards and are subject to verification of our actual deployed systems. We review our security controls through internal audits, monitoring and management review, and update this policy as our practices and standards evolve.",
+  },
+];
+
 export default async function DataSecurityPage() {
   const { content } = await getSiteContent();
   return (
@@ -32,22 +103,27 @@ export default async function DataSecurityPage() {
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
-              {[
-                { t: "Encryption Commitments", b: "Personal and confidential data is protected with industry-standard encryption in transit and at rest. Encryption is applied across all data stores and communication channels." },
-                { t: "Access Control Principles", b: "Access is granted on a least-privilege basis using role-based access control (RBAC) and multi-factor authentication (MFA). Access is reviewed and revoked promptly when no longer needed." },
-                { t: "Data Classification Principle", b: "Data is classified by sensitivity — Public, Internal, Confidential and Restricted. The highest-sensitivity tiers receive the strictest handling and storage controls." },
-                { t: "Backup & Recovery Commitment", b: "Automated, encrypted backups are maintained with defined recovery objectives agreed per contract, and recovery procedures are validated through periodic testing." },
-                { t: "Cloud & Infrastructure Hardening", b: "Cloud workloads follow security best practices including network segmentation, strict access controls and automated vulnerability scanning, without disclosing internal configurations." },
-                { t: "Incident Response Commitment", b: "Security incidents are triaged and contained promptly, documented with root-cause analysis, and communicated transparently to affected clients within agreed timelines." },
-              ].map((item) => (
-                <article key={item.t} className="card-glass rounded-2xl p-6">
-                  <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#ff062b]">Security Principle</span>
-                  <h2 className="font-heading mt-1.5 text-lg font-bold text-white">{item.t}</h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">{item.b}</p>
-                </article>
-              ))}
-            </div>
+            {BLOCKS.map((item) => (
+              <article key={item.h} className="card-glass rounded-2xl p-6">
+                <h2 className="font-heading mb-2.5 flex items-center gap-2.5 text-lg font-bold text-white">
+                  <span className="font-mono-code text-xs font-extrabold text-[#ff062b]">
+                    {String(BLOCKS.indexOf(item) + 1).padStart(2, "0")}
+                  </span>
+                  {item.h}
+                </h2>
+                <p className="text-sm leading-relaxed text-zinc-400">{item.p}</p>
+                {item.list && (
+                  <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                    {item.list.map((l) => (
+                      <li key={l} className="flex items-start gap-2 text-sm text-zinc-300">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-sm bg-[#ff062b]" />
+                        <span className="leading-relaxed">{l}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))}
 
             <div className="card-glass rounded-2xl p-7">
               <p className="text-sm leading-relaxed text-zinc-400">

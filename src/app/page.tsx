@@ -1,9 +1,10 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Globe, Layers, Sparkles, Cpu, Rocket } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Hero3DVisual from "@/components/Hero3DVisual";
+import Globe3D from "@/components/Globe3D";
 import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export default async function HomePage() {
       <main>
         {/* HERO */}
         <section className="relative pt-36 pb-14 lg:pt-40">
-          <div className="mx-auto grid max-w-[1260px] items-center gap-14 px-6 lg:grid-cols-[1.08fr_0.92fr]">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-14 px-6 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-4 py-1.5 text-xs font-medium text-rose-100">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff062b] shadow-[0_0_10px_#ff062b]" />
@@ -76,11 +77,13 @@ export default async function HomePage() {
               </ul>
             </div>
 
-            {/* Hero 3D Visual */}
-            <Hero3DVisual
-              parentCompany={content.brand.parentCompany}
-              serviceCount={content.services.length}
-            />
+            {/* Hero 3D Visual — tilted card + wireframe cube + orbiting rings */}
+            <div className="relative">
+              <Hero3DVisual
+                parentCompany={content.brand.parentCompany}
+                serviceCount={content.services.length}
+              />
+            </div>
           </div>
 
           {/* MARQUEE */}
@@ -108,9 +111,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ABOUT */}
+        {/* ABOUT + 3D GLOBE */}
         <section className="py-20">
-          <div className="mx-auto grid max-w-[1260px] items-center gap-12 px-6 lg:grid-cols-[1.08fr_0.92fr]">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-12 px-6 lg:grid-cols-[1fr_0.9fr]">
             <div>
               <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff062b]">
                 {content.about.eyebrow}
@@ -120,6 +123,31 @@ export default async function HomePage() {
               </h2>
               <p className="mt-5 text-sm leading-relaxed text-zinc-400 sm:text-base">{content.about.paragraph1}</p>
               <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">{content.about.paragraph2}</p>
+
+              {/* 3D layered feature chips */}
+              <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Globe, label: "Global Delivery" },
+                  { icon: Layers, label: "Full-Stack" },
+                  { icon: Cpu, label: "AI-Ready" },
+                  { icon: Rocket, label: "Fast Delivery" },
+                  { icon: Sparkles, label: "Modern UX" },
+                  { icon: Check, label: "Verified QA" },
+                ].map((f, i) => {
+                  const Icon = f.icon;
+                  return (
+                    <div
+                      key={i}
+                      className="card-glass flex items-center gap-2 rounded-xl p-3.5"
+                      style={{ animation: `floatSlow ${5 + i}s ease-in-out infinite` }}
+                    >
+                      <Icon className="h-5 w-5 shrink-0 text-[#ff062b]" />
+                      <span className="text-xs font-semibold text-white">{f.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href="/about"
@@ -136,14 +164,16 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {content.about.highlights.map((h, i) => (
-                <div key={i} className="card-glass rounded-2xl p-5">
-                  <span className="font-mono-code text-[11px] tracking-wider text-[#ff062b]">{h.tag}</span>
-                  <h3 className="font-heading mt-2 text-base font-bold text-white">{h.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{h.desc}</p>
-                </div>
-              ))}
+            {/* 3D Rotating Globe */}
+            <div className="relative flex min-h-[360px] items-center justify-center">
+              <div className="absolute inset-0 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#ff062b]/8 via-transparent to-[#ff062b]/5" />
+              <Globe3D size={320} />
+              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded-xl border border-white/10 bg-[#050507]/80 px-4 py-2.5 backdrop-blur-md">
+                <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
+                  {content.brand.location}
+                </span>
+                <span className="font-mono-code text-[10px] text-[#ff4764]">● Live Global Nodes</span>
+              </div>
             </div>
           </div>
         </section>
@@ -170,7 +200,7 @@ export default async function HomePage() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {featuredServices.map((s) => (
-                <article key={s.id} className="card-glass flex flex-col rounded-2xl p-5">
+                <article key={s.id} className="card-glass group relative overflow-hidden flex flex-col rounded-2xl p-5">
                   <div className="mb-3 flex items-center justify-between">
                     <span className="font-mono-code text-xs text-[#ff062b]">{s.number}</span>
                     <span className="font-mono-code rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] uppercase text-zinc-400">
@@ -215,7 +245,7 @@ export default async function HomePage() {
               {featuredWork.map((p, idx) => (
                 <article key={p.id} className="card-glass overflow-hidden rounded-2xl">
                   <div
-                    className="flex h-32 items-end justify-between border-b border-white/10 p-5"
+                    className="relative flex h-32 items-end justify-between border-b border-white/10 p-5"
                     style={{
                       background:
                         idx % 2 === 0
@@ -223,10 +253,15 @@ export default async function HomePage() {
                           : "linear-gradient(135deg, #0d0d12 0%, #660013 60%, #140004 100%)",
                     }}
                   >
-                    <span className="font-mono-code rounded bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
+                    {/* floating 3D layer accent */}
+                    <div
+                      className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#ff062b]/30"
+                      style={{ animation: `floatSlow ${5 + idx}s ease-in-out infinite` }}
+                    />
+                    <span className="font-mono-code relative rounded bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
                       {p.badge}
                     </span>
-                    <span className="font-heading text-lg font-extrabold text-white">{p.metric}</span>
+                    <span className="font-heading relative text-lg font-extrabold text-white">{p.metric}</span>
                   </div>
                   <div className="p-5">
                     <h3 className="font-heading text-base font-bold text-white">{p.title}</h3>
@@ -263,27 +298,38 @@ export default async function HomePage() {
         {/* CTA */}
         <section className="py-20">
           <div className="mx-auto max-w-4xl px-6">
-            <div className="rounded-3xl border border-[#ff062b]/40 bg-gradient-to-br from-[#ff062b]/15 via-[#140005]/60 to-[#0a0a0d] px-8 py-14 text-center shadow-[0_0_80px_-30px_rgba(255,6,43,0.45)]">
-              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff2a4a]">Start your project</p>
-              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Ready to build something sharp, fast and scalable?
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-300 sm:text-base">
-                Share your requirements or schedule a discovery call with our engineering leads.
-              </p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-                <Link
-                  href="/contact"
-                  className="btn-crimson inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold"
-                >
-                  Start a conversation <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/services"
-                  className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white hover:border-[#ff062b]"
-                >
-                  Browse {content.services.length}+ services
-                </Link>
+            <div className="relative overflow-hidden rounded-3xl border border-[#ff062b]/40 bg-gradient-to-br from-[#ff062b]/15 via-[#140005]/60 to-[#0a0a0d] px-8 py-14 text-center shadow-[0_0_80px_-30px_rgba(255,6,43,0.45)]">
+              {/* 3D accent orbit */}
+              <div
+                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-dashed border-[#ff062b]/30"
+                style={{ animation: "floatSlow 8s ease-in-out infinite" }}
+              />
+              <div
+                className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full border border-[#ff062b]/20"
+                style={{ animation: "floatSlow 7s ease-in-out infinite -2s" }}
+              />
+              <div className="relative">
+                <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff2a4a]">Start your project</p>
+                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                  Ready to build something sharp, fast and scalable?
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-300 sm:text-base">
+                  Share your requirements or schedule a discovery call with our engineering leads.
+                </p>
+                <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+                  <Link
+                    href="/contact"
+                    className="btn-crimson inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold"
+                  >
+                    Start a conversation <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/services"
+                    className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white hover:border-[#ff062b]"
+                  >
+                    Browse {content.services.length}+ services
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
