@@ -8,19 +8,21 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
  *   1. The big A logo appears and does a CINEMATIC ZOOM: zoom in
  *      (grows big) then zoom out (big -> small), settling as the mark.
  *   2. Letters fly in ONE BY ONE from around the screen and assemble
- *      the full company name: AEVORA TECHNOLOGIES.
+ *      the full company name: AEVORA TECHNOLOGIES (AEVORA first, then
+ *      TECHNOLOGIES).
  *   3. The company slogan reveals underneath.
  *   4. A cinematic loading line fills 1% -> 100% with a glowing head
  *      and a live percentage counter.
  *   5. When everything is complete, a cinematic transition reveals the
  *      website.
  *
+ * The animation plays on every full page load. It does NOT replay on
+ * client-side navigation because the root layout (which renders the
+ * preloader) persists across route changes and does not remount.
+ *
  * BULLETPROOF: hides via three independent mechanisms so it can never
  * stick: CSS preloaderSafety safety-net fade, JS setTimeout, and a
  * window `load` listener (+ instant hide under reduced-motion).
- *
- * SHOWS ONCE PER SESSION: a sessionStorage guard prevents re-showing on
- * client-side remounts / navigation.
  */
 const WORD1 = "AEVORA";
 const WORD2 = "TECHNOLOGIES";
@@ -40,7 +42,6 @@ const DIRS = [
 const DISTS = [78, 62, 88, 70, 66, 82, 74, 60, 86, 72, 68, 80, 64, 84, 76, 60, 72, 88];
 
 type Phase = "zoom" | "assemble" | "slogan" | "loading" | "done";
-const SESSION_KEY = "aevora_preloader_shown";
 
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>("zoom");
@@ -48,25 +49,23 @@ export default function Preloader() {
   const [hidden, setHidden] = useState(false);
   const timers = useRef<number[]>([]);
 
+  // Precompute per-letter flight params. AEVORA first, then TECHNOLOGIES
+  // (offset so the second line starts after the first line lands).
   const letters = useMemo(() => {
-    const build = (word: string, startIdx: number, step: number) =>
-      word
-        .split("")
-        .map((ch, i) => {
-          const idx = startIdx + i;
-          const dir = DIRS[idx % DIRS.length];
-          const dist = DISTS[idx % DISTS.length];
-          const rot = (idx % 2 === 0 ? 1 : -1) * (12 + (idx % 5) * 4);
-          return {
-            ch,
-            dx: `${(dir.ux * dist).toFixed(0)}vw`,
-            dy: `${(dir.uy * dist).toFixed(0)}vh`,
-            rot: `${rot}deg`,
-            delay: step * i,
-          };
-        });
-    const w1 = build(WORD1, 0, 0.08);
-    const w2 = build(WORD2, WORD1.length + 3, 0.06);
+    const w1 = WORD1.split("").map((ch, i) => {
+      const dir = DIRS[i % DIRS.length];
+      const dist = DISTS[i % DISTS.length];
+      const rot = (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 4);
+      return { ch, dx: `${(dir.ux * dist).toFixed(0)}vw`, dy: `${(dir.uy * dist).toFixed(0)}vh`, rot: `${rot}deg`, delay: i * 0.09 };
+    });
+    const line1End = (WORD1.length - 1) * 0.09 + 0.2;
+    const w2 = WORD2.split("").map((ch, i) => {
+      const idx = WORD1.length + 2 + i;
+      const dir = DIRS[idx % DIRS.length];
+      const dist = DISTS[idx % DISTS.length];
+      const rot = (idx % 2 === 0 ? 1 : -1) * (12 + (idx % 5) * 4);
+      return { ch, dx: `${(dir.ux * dist).toFixed(0)}vw`, dy: `${(dir.uy * dist).toFixed(0)}vh`, rot: `${rot}deg`, delay: line1End + i * 0.07 };
+    });
     return { w1, w2 };
   }, []);
 
@@ -77,31 +76,11 @@ export default function Preloader() {
     };
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let alreadyShown = false;
-    try {
-      alreadyShown = sessionStorage.getItem(SESSION_KEY) === "1";
-    } catch {
-      alreadyShown = false;
-    }
-
-    if (alreadyShown || reduce) {
+    if (reduce) {
       setPhase("done");
       setPct(100);
-      const t = setTimeout(() => setHidden(true), reduce ? 0 : 200);
-      if (!alreadyShown) {
-        try {
-          sessionStorage.setItem(SESSION_KEY, "1");
-        } catch {
-          /* ignore */
-        }
-      }
+      const t = setTimeout(() => setHidden(true), 0);
       return () => clearTimeout(t);
-    }
-
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      /* ignore */
     }
 
     // STEP 1: A zoom (CSS). Move to letters as the zoom finishes.
@@ -109,11 +88,8 @@ export default function Preloader() {
     timers.current.push(window.setTimeout(() => setPhase("assemble"), assembleAt));
 
     // STEP 2: letters assemble. Slogan once the last letter lands.
-    const lastDelay =
-      letters.w1[letters.w1.length - 1].delay +
-      0.22 +
-      letters.w2[letters.w2.length - 1].delay;
-    const sloganAt = assembleAt + lastDelay * 1000 + 350;
+    const lastDelay = letters.w2[letters.w2.length - 1].delay;
+    const sloganAt = assembleAt + lastDelay * 1000 + 450;
     timers.current.push(window.setTimeout(() => setPhase("slogan"), sloganAt));
 
     // STEP 3: slogan shows -> STEP 4: cinematic loading 1% -> 100%.
@@ -142,7 +118,7 @@ export default function Preloader() {
     );
 
     // Hard-stop fallback.
-    timers.current.push(window.setTimeout(() => setHidden(true), 6800));
+    timers.current.push(window.setTimeout(() => setHidden(true), 7000));
 
     // Hide when the window finishes loading.
     const onLoad = () => setHidden(true);
