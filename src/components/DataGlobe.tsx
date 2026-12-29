@@ -6,9 +6,15 @@ import React, { useEffect, useRef, useState } from "react";
  * A data-network globe: a rotating 3D wireframe sphere with pulsing
  * location dots representing data sources across India and the globe,
  * plus animated data-flow arcs connecting the nodes. Mouse-parallax tilt.
+ *
+ * All coordinates are rounded to fixed precision to avoid React
+ * hydration mismatches between server and client float serialization.
  */
 
-// Location nodes (lat/long angles on the sphere, plus a glow radius)
+// Round to 4 decimal places — deterministic on both server & client
+const r4 = (n: number) => Math.round(n * 10000) / 10000;
+
+// Location nodes (lat/long angles on the sphere)
 const NODES = [
   { name: "Patna", lat: 25.6, lon: 85.1 },
   { name: "Mumbai", lat: 19.1, lon: 72.9 },
@@ -26,14 +32,14 @@ const NODES = [
   { name: "New York", lat: 40.7, lon: -74.0 },
 ];
 
-// Map lat/long to 3D position on a sphere
+// Map lat/long to 3D position on a sphere (rounded for hydration safety)
 function latLonTo3D(lat: number, lon: number, r: number) {
   const phi = ((90 - lat) * Math.PI) / 180;
   const theta = ((lon + 180) * Math.PI) / 180;
   return {
-    x: -r * Math.sin(phi) * Math.cos(theta),
-    y: r * Math.cos(phi),
-    z: r * Math.sin(phi) * Math.sin(theta),
+    x: r4(-r * Math.sin(phi) * Math.cos(theta)),
+    y: r4(r * Math.cos(phi)),
+    z: r4(r * Math.sin(phi) * Math.sin(theta)),
   };
 }
 
@@ -129,8 +135,8 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
         {arcs.map((arc, i) => {
           const a = nodes3D[arc.from];
           const b = nodes3D[arc.to];
-          const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 30, z: (a.z + b.z) / 2 };
-          const arcPath = `M ${a.x} ${-a.y} ${-a.z} Q ${mid.x} ${-mid.y} ${-mid.z} ${b.x} ${-b.y} ${-b.z}`;
+          const mid = { x: r4((a.x + b.x) / 2), y: r4((a.y + b.y) / 2 - 30), z: r4((a.z + b.z) / 2) };
+          const arcPath = `M ${r4(a.x)} ${r4(-a.y)} ${r4(-a.z)} Q ${mid.x} ${r4(-mid.y)} ${mid.z} ${r4(b.x)} ${r4(-b.y)} ${r4(-b.z)}`;
           return (
             <svg
               key={`arc-${i}`}
@@ -139,17 +145,7 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
               viewBox="-100 -100 200 200"
             >
               <path d={arcPath} fill="none" stroke="rgba(255,6,43,0.4)" strokeWidth="1" strokeDasharray="3 4" />
-              <circle
-                r="3"
-                fill="#ff062b"
-                style={{
-                  filter: "drop-shadow(0 0 4px #ff062b)",
-                  animation: `arcFlow 3s linear infinite`,
-                  animationDelay: `${arc.delay}s`,
-                }}
-                cx={0}
-                cy={0}
-              >
+              <circle r="3" fill="#ff062b" cx={0} cy={0}>
                 <animateMotion dur="3s" begin={`${arc.delay}s`} repeatCount="indefinite" path={arcPath} />
               </circle>
             </svg>
@@ -159,17 +155,18 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
         {/* Location dots */}
         {nodes3D.map((p, i) => {
           const isActive = i === active;
+          const sizePx = isActive ? 12 : 6;
           return (
             <span
               key={`node-${i}`}
               className="absolute block rounded-full"
               style={{
-                left: "calc(50% + " + p.x + "px)",
-                top: "calc(50% - " + p.y + "px)",
-                width: isActive ? 12 : 6,
-                height: isActive ? 12 : 6,
-                transform: `translate(-50%, -50%) translateZ(${p.z}px)`,
-                background: isActive ? "#ff062b" : "rgba(255,6,43,0.7)",
+                left: `calc(50% + ${r4(p.x)}px)`,
+                top: `calc(50% - ${r4(p.y)}px)`,
+                width: `${sizePx}px`,
+                height: `${sizePx}px`,
+                transform: `translate(-50%, -50%) translateZ(${r4(p.z)}px)`,
+                backgroundColor: isActive ? "#ff062b" : "rgba(255,6,43,0.7)",
                 boxShadow: isActive
                   ? "0 0 14px 2px rgba(255,6,43,0.9)"
                   : "0 0 8px 1px rgba(255,6,43,0.6)",
@@ -199,11 +196,6 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
         @keyframes dataGlobeSpin {
           0% { transform: rotateX(${tilt.x}deg) rotateY(0deg); }
           100% { transform: rotateX(${tilt.x}deg) rotateY(360deg); }
-        }
-        @keyframes arcFlow {
-          0% { opacity: 0; }
-          50% { opacity: 1; }
-          100% { opacity: 0; }
         }
       `}</style>
     </div>
