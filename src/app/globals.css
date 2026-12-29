@@ -785,6 +785,12 @@ body {
   align-items: center;
   justify-content: center;
   transition: opacity 0.6s ease, visibility 0.6s ease;
+  /* Safety net: if JS never hydrates, the overlay still fades out after 3.2s. */
+  animation: preloaderSafety 3.2s ease 3.2s forwards;
+}
+@keyframes preloaderSafety {
+  0% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 .preloader.is-hidden {
   opacity: 0;

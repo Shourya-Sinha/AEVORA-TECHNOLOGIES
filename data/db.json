@@ -652,5 +652,39 @@
     ],
     "updatedAt": "2026-12-28T15:32:48.037Z"
   },
-  "enquiries": []
+  "enquiries": [
+    {
+      "name": "T",
+      "email": "t@t.com",
+      "company": "",
+      "phone": "",
+      "service": "Web",
+      "message": "",
+      "id": "enq-my898zvg-cf9d",
+      "status": "new",
+      "createdAt": "2026-12-29T05:17:55.228Z"
+    },
+    {
+      "name": "T",
+      "email": "t@t.com",
+      "company": "",
+      "phone": "",
+      "service": "Web",
+      "message": "",
+      "id": "enq-my88gyay-0b5i",
+      "status": "new",
+      "createdAt": "2026-12-29T04:56:06.826Z"
+    },
+    {
+      "name": "Test User",
+      "email": "test@example.com",
+      "company": "",
+      "phone": "",
+      "service": "Web Development",
+      "message": "Hello",
+      "id": "enq-my8852w7-mhu1",
+      "status": "new",
+      "createdAt": "2026-12-29T04:46:52.903Z"
+    }
+  ]
 }
