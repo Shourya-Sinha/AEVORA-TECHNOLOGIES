@@ -232,17 +232,16 @@ export default function Preloader() {
     timers.current.push(window.setTimeout(() => setExiting(true), 10500));
     timers.current.push(window.setTimeout(() => setHidden(true), 11500));
 
-    // Hide when the window finishes loading.
-    const onLoad = () => setHidden(true);
-    if (document.readyState === "complete") {
-      timers.current.push(window.setTimeout(onLoad, 2400));
-    } else {
-      window.addEventListener("load", onLoad);
-    }
+    // The full cinematic sequence must always play to completion before the
+    // site is revealed. The window `load` event fires within the first
+    // 1-2s (fonts/JS) — BEFORE the letters assemble at 1900ms/3100ms — so
+    // hiding on `load` would cut the sequence short and show only the A
+    // emblem. Sticking is already prevented by the explicit safety nets
+    // above (10500ms exit, 11500ms hidden) and the CSS 12s preloaderSafety.
+    // Do NOT reintroduce an onLoad/readyState early-hide.
 
     return () => {
       clearAll();
-      window.removeEventListener("load", onLoad);
     };
   }, []);
 
