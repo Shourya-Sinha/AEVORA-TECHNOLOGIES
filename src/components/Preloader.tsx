@@ -3,72 +3,155 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 /**
- * Cinematic AEVORA TECHNOLOGIES preloader — full sequence:
+ * Cinematic AEVORA "System Awakening" preloader — converted verbatim from
+ * the reference HTML/CSS/JS design into React + TypeScript (Next.js App
+ * Router). Design, colors, text, timings and structure are preserved.
  *
- *   1. The big A logo appears and does a CINEMATIC ZOOM: zoom in
- *      (grows big) then zoom out (big -> small), settling as the mark.
- *   2. Letters fly in ONE BY ONE from around the screen and assemble
- *      the full company name: AEVORA TECHNOLOGIES (AEVORA first, then
- *      TECHNOLOGIES).
- *   3. The company slogan reveals underneath.
- *   4. A cinematic loading line fills 1% -> 100% with a glowing head
- *      and a live percentage counter.
- *   5. When everything is complete, a cinematic transition reveals the
- *      website.
+ * Sequence:
+ *   - Particle field, perspective grid, vignette, breathing atmosphere.
+ *   - Energy core ignites; three holographic orbit rings spin in.
+ *   - Giant stroked "A" emblem appears with a 3D rotate, then fades to a
+ *     faint backdrop.
+ *   - "AEVORA" letters assemble from 3D space (translate + rotate + scale
+ *     + blur); a scanner sweeps across.
+ *   - "TECHNOLOGIES" letters assemble.
+ *   - Slogan reveals; an energy line runs with a glowing head.
+ *   - Bottom system HUD counts 0 -> 100% through status stages.
+ *   - On completion: dispatches `aevora:preloader-complete`, then a
+ *     cinematic exit reveals the website.
  *
- * The animation plays on every full page load. It does NOT replay on
- * client-side navigation because the root layout (which renders the
- * preloader) persists across route changes and does not remount.
- *
- * BULLETPROOF: hides via three independent mechanisms so it can never
- * stick: CSS preloaderSafety safety-net fade, JS setTimeout, and a
- * window `load` listener (+ instant hide under reduced-motion).
+ * BULLETPROOF (added safety, design unchanged): CSS preloaderSafety
+ * safety-net fade + JS hard-stop + window `load` listener, so it can
+ * never stick even if a step is skipped. Plays on every full page load;
+ * does not replay on client-side navigation (root layout persists).
  */
-const WORD1 = "AEVORA";
-const WORD2 = "TECHNOLOGIES";
-const SLOGAN = "Engineering digital systems built for scale.";
 
-// 8 flight directions for the letters.
-const DIRS = [
-  { ux: 0, uy: -1 },
-  { ux: 0, uy: 1 },
-  { ux: -1, uy: 0 },
-  { ux: 1, uy: 0 },
-  { ux: -1, uy: -1 },
-  { ux: 1, uy: -1 },
-  { ux: -1, uy: 1 },
-  { ux: 1, uy: 1 },
+const PRIMARY = "AEVORA";
+const SECONDARY = "TECHNOLOGIES";
+const SLOGAN = "INNOVATION · TECHNOLOGY · BEYOND LIMITS";
+
+const STAGES: [number, string][] = [
+  [12, "ENERGY CORE ACTIVATED"],
+  [28, "GENERATING BRAND IDENTITY"],
+  [46, "ASSEMBLING DIGITAL STRUCTURE"],
+  [65, "INITIALIZING SYSTEM MODULES"],
+  [83, "ESTABLISHING CONNECTION"],
+  [100, "SYSTEM READY"],
 ];
-const DISTS = [78, 62, 88, 70, 66, 82, 74, 60, 86, 72, 68, 80, 64, 84, 76, 60, 72, 88];
 
-type Phase = "zoom" | "assemble" | "slogan" | "loading" | "done";
+interface Char {
+  ch: string;
+  x: string;
+  y: string;
+  z: string;
+  r: string;
+  delay: string;
+}
+
+function rnd(min: number, max: number) {
+  return Math.random() * (max - min) + min;
+}
+
+function buildChars(word: string, interval: number): Char[] {
+  return word.split("").map((ch, i) => {
+    const angle = rnd(0, Math.PI * 2);
+    const distance = rnd(450, 1100);
+    return {
+      ch,
+      x: `${Math.cos(angle) * distance}px`,
+      y: `${Math.sin(angle) * distance}px`,
+      z: `${rnd(-700, 700)}px`,
+      r: `${rnd(-270, 270)}deg`,
+      delay: `${i * interval}ms`,
+    };
+  });
+}
 
 export default function Preloader() {
-  const [phase, setPhase] = useState<Phase>("zoom");
-  const [pct, setPct] = useState(0);
+  const [percent, setPercent] = useState(0);
+  const [status, setStatus] = useState(STAGES[0][1]);
+  const [primaryOn, setPrimaryOn] = useState(false);
+  const [secondaryOn, setSecondaryOn] = useState(false);
+  const [scannerOn, setScannerOn] = useState(false);
+  const [sloganOn, setSloganOn] = useState(false);
+  const [energyOn, setEnergyOn] = useState(false);
+  const [hudOn, setHudOn] = useState(false);
+  const [exiting, setExiting] = useState(false);
   const [hidden, setHidden] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rafRef = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
 
-  // Precompute per-letter flight params. AEVORA first, then TECHNOLOGIES
-  // (offset so the second line starts after the first line lands).
-  const letters = useMemo(() => {
-    const w1 = WORD1.split("").map((ch, i) => {
-      const dir = DIRS[i % DIRS.length];
-      const dist = DISTS[i % DISTS.length];
-      const rot = (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 4);
-      return { ch, dx: `${(dir.ux * dist).toFixed(0)}vw`, dy: `${(dir.uy * dist).toFixed(0)}vh`, rot: `${rot}deg`, delay: i * 0.09 };
-    });
-    const line1End = (WORD1.length - 1) * 0.09 + 0.2;
-    const w2 = WORD2.split("").map((ch, i) => {
-      const idx = WORD1.length + 2 + i;
-      const dir = DIRS[idx % DIRS.length];
-      const dist = DISTS[idx % DISTS.length];
-      const rot = (idx % 2 === 0 ? 1 : -1) * (12 + (idx % 5) * 4);
-      return { ch, dx: `${(dir.ux * dist).toFixed(0)}vw`, dy: `${(dir.uy * dist).toFixed(0)}vh`, rot: `${rot}deg`, delay: line1End + i * 0.07 };
-    });
-    return { w1, w2 };
+  const primary = useMemo(() => buildChars(PRIMARY, 130), []);
+  const secondary = useMemo(() => buildChars(SECONDARY, 65), []);
+
+  /* ---------- Particle field (verbatim from reference) ---------- */
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const cv = canvas;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = 0;
+    let h = 0;
+    let particles: {
+      x: number; y: number; radius: number; speed: number;
+      alpha: number; phase: number;
+    }[] = [];
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      cv.width = window.innerWidth * dpr;
+      cv.height = window.innerHeight * dpr;
+      cv.style.width = `${window.innerWidth}px`;
+      cv.style.height = `${window.innerHeight}px`;
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        radius: Math.random() * 1.5 + 0.3,
+        speed: Math.random() * 0.35 + 0.08,
+        alpha: Math.random() * 0.65 + 0.15,
+        phase: Math.random() * Math.PI * 2,
+      }));
+    }
+
+    function draw() {
+      ctx!.clearRect(0, 0, w, h);
+      particles.forEach((p) => {
+        p.y -= p.speed;
+        p.phase += 0.015;
+        if (p.y < 0) {
+          p.y = h;
+          p.x = Math.random() * w;
+        }
+        const alpha = p.alpha * (0.5 + 0.5 * Math.sin(p.phase));
+        ctx!.beginPath();
+        ctx!.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx!.fillStyle = `rgba(255,55,75,${alpha})`;
+        ctx!.shadowBlur = 10;
+        ctx!.shadowColor = "#ff263f";
+        ctx!.fill();
+      });
+      rafRef.current = requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
+  /* ---------- Master timeline + loading (verbatim timings) ---------- */
   useEffect(() => {
     const clearAll = () => {
       timers.current.forEach(clearTimeout);
@@ -77,53 +160,82 @@ export default function Preloader() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      setPhase("done");
-      setPct(100);
+      setPrimaryOn(true);
+      setSecondaryOn(true);
+      setScannerOn(true);
+      setSloganOn(true);
+      setEnergyOn(true);
+      setHudOn(true);
+      setPercent(100);
+      setStatus("SYSTEM READY");
+      setExiting(true);
       const t = setTimeout(() => setHidden(true), 0);
       return () => clearTimeout(t);
     }
 
-    // STEP 1: A zoom (CSS). Move to letters as the zoom finishes.
-    const assembleAt = 1150;
-    timers.current.push(window.setTimeout(() => setPhase("assemble"), assembleAt));
-
-    // STEP 2: letters assemble. Slogan once the last letter lands.
-    const lastDelay = letters.w2[letters.w2.length - 1].delay;
-    const sloganAt = assembleAt + lastDelay * 1000 + 450;
-    timers.current.push(window.setTimeout(() => setPhase("slogan"), sloganAt));
-
-    // STEP 3: slogan shows -> STEP 4: cinematic loading 1% -> 100%.
-    const loadingAt = sloganAt + 700;
-    timers.current.push(window.setTimeout(() => setPhase("loading"), loadingAt));
-
-    // Drive the percentage 1 -> 100 across the loading window.
-    let p = 0;
-    const loadTick = () => {
-      p += Math.random() * 6 + 2.5;
-      if (p >= 100) {
-        p = 100;
-        setPct(100);
-        return;
-      }
-      setPct(Math.round(p));
-      timers.current.push(window.setTimeout(loadTick, 70 + Math.random() * 60));
-    };
-    timers.current.push(window.setTimeout(loadTick, loadingAt + 200));
-
-    // STEP 5: all complete -> hold -> cinematic transition out.
-    const doneAt = loadingAt + 2100;
-    timers.current.push(window.setTimeout(() => setPhase("done"), doneAt));
+    // AEVORA assembly
     timers.current.push(
-      window.setTimeout(() => setHidden(true), doneAt + 650)
+      window.setTimeout(() => setPrimaryOn(true), 1900)
+    );
+    // TECHNOLOGIES assembly + scanner
+    timers.current.push(
+      window.setTimeout(() => {
+        setSecondaryOn(true);
+        setScannerOn(true);
+      }, 3100)
+    );
+    // Slogan
+    timers.current.push(
+      window.setTimeout(() => setSloganOn(true), 4500)
+    );
+    // Energy connection
+    timers.current.push(
+      window.setTimeout(() => setEnergyOn(true), 4900)
+    );
+    // HUD
+    timers.current.push(
+      window.setTimeout(() => setHudOn(true), 1500)
     );
 
-    // Hard-stop fallback.
-    timers.current.push(window.setTimeout(() => setHidden(true), 7000));
+    // Loading 0 -> 100 (reference starts loadProgress at 1800ms)
+    timers.current.push(
+      window.setTimeout(() => {
+        let value = 0;
+        const loadInterval = window.setInterval(() => {
+          value++;
+          setPercent(value);
+          const stage = STAGES.find((s) => value <= s[0]);
+          if (stage) setStatus(stage[1]);
+          if (value >= 100) {
+            window.clearInterval(loadInterval);
+            timers.current.push(
+              window.setTimeout(() => {
+                window.dispatchEvent(
+                  new CustomEvent("aevora:preloader-complete")
+                );
+                setExiting(true);
+                timers.current.push(
+                  window.setTimeout(() => {
+                    if (rafRef.current != null)
+                      cancelAnimationFrame(rafRef.current);
+                  }, 1200)
+                );
+              }, 1100)
+            );
+          }
+        }, 65);
+        timers.current.push(loadInterval as unknown as number);
+      }, 1800)
+    );
+
+    // Safety nets (do not alter the design, only guarantee no stick).
+    timers.current.push(window.setTimeout(() => setExiting(true), 10500));
+    timers.current.push(window.setTimeout(() => setHidden(true), 11500));
 
     // Hide when the window finishes loading.
     const onLoad = () => setHidden(true);
     if (document.readyState === "complete") {
-      timers.current.push(window.setTimeout(onLoad, 1800));
+      timers.current.push(window.setTimeout(onLoad, 2400));
     } else {
       window.addEventListener("load", onLoad);
     }
@@ -134,89 +246,91 @@ export default function Preloader() {
     };
   }, []);
 
-  const charsOn = phase !== "zoom";
-  const showSlogan = phase === "slogan" || phase === "loading" || phase === "done";
-  const showLoading = phase === "loading" || phase === "done";
-  const isDone = phase === "done";
-  const loadingLineWidth = `${pct}%`;
-
   return (
     <div
-      className={`preloader ${isDone ? "is-exiting" : ""} ${hidden ? "is-hidden" : ""}`}
+      id="preloader"
+      className={`preloader ${exiting ? "exit" : ""} ${hidden ? "is-hidden" : ""}`}
       aria-hidden={hidden}
       role="status"
-      aria-label="Loading AEVORA Technologies"
+      aria-label="Loading AEVORA"
     >
-      {/* Ambient red illumination */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="preloader-ambient" />
-      </div>
+      <canvas id="particles" ref={canvasRef} />
 
-      {/* Cinematic red illumination spread during transition */}
-      <div className="preloader-flash" aria-hidden="true" />
+      <div className="grid" />
+      <div className="vignette" />
+      <div className="atmosphere" />
 
-      <div className={`preloader-stack ${isDone ? "is-leaving" : ""}`}>
-        {/* STEP 1 — big A with cinematic zoom in -> zoom out (big -> small) */}
-        <div className="preloader-a" style={{ animation: "preAZoom 1.1s cubic-bezier(0.65, 0, 0.35, 1) both" }}>
-          <img src="/aevora-mark.png" alt="AEVORA" className="preloader-a-img" draggable={false} />
-        </div>
+      <div className="stage">
+        <div className="orbit one" />
+        <div className="orbit two" />
+        <div className="orbit three" />
 
-        {/* STEP 2 — letters assemble the full company name */}
-        <div className="preloader-word">
-          <div className="preloader-line1">
-            {letters.w1.map((l, i) => (
+        <div className="core" />
+        <div className="emblem">A</div>
+
+        <div className="brand">
+          <div className="word primary">
+            {primary.map((c, i) => (
               <span
                 key={i}
-                className={`preloader-char ${charsOn ? "is-on" : ""}`}
+                className={`char ${primaryOn ? "show" : ""}`}
                 style={
                   {
-                    "--dx": l.dx,
-                    "--dy": l.dy,
-                    "--rot": l.rot,
-                    animationDelay: `${l.delay}s`,
+                    "--x": c.x,
+                    "--y": c.y,
+                    "--z": c.z,
+                    "--r": c.r,
+                    "--delay": c.delay,
                   } as React.CSSProperties
                 }
               >
-                {l.ch}
-              </span>
-            ))}
-          </div>
-          <div className="preloader-line2">
-            {letters.w2.map((l, i) => (
-              <span
-                key={i}
-                className={`preloader-char ${charsOn ? "is-on" : ""}`}
-                style={
-                  {
-                    "--dx": l.dx,
-                    "--dy": l.dy,
-                    "--rot": l.rot,
-                    animationDelay: `${l.delay}s`,
-                  } as React.CSSProperties
-                }
-              >
-                {l.ch}
+                {c.ch}
               </span>
             ))}
           </div>
 
-          {/* STEP 3 — slogan */}
-          <div className={`preloader-slogan ${showSlogan ? "is-on" : ""}`}>
-            {SLOGAN}
+          <div className="word secondary">
+            {secondary.map((c, i) => (
+              <span
+                key={i}
+                className={`char ${secondaryOn ? "show" : ""}`}
+                style={
+                  {
+                    "--x": c.x,
+                    "--y": c.y,
+                    "--z": c.z,
+                    "--r": c.r,
+                    "--delay": c.delay,
+                  } as React.CSSProperties
+                }
+              >
+                {c.ch}
+              </span>
+            ))}
           </div>
 
-          {/* STEP 4 — cinematic loading line 1% -> 100% */}
-          <div className={`preloader-loading ${showLoading ? "is-on" : ""}`}>
-            <div className="preloader-loading-bar">
-              <div className="preloader-loading-fill" style={{ width: loadingLineWidth }} />
-              <span className="preloader-loading-head" style={{ left: loadingLineWidth }} />
-            </div>
-            <div className="preloader-loading-pct">
-              {pct}%
-            </div>
-          </div>
+          <div className={`scanner ${scannerOn ? "active" : ""}`} />
+        </div>
+
+        <div className={`slogan ${sloganOn ? "show" : ""}`}>{SLOGAN}</div>
+        <div className={`energy ${energyOn ? "show" : ""}`} />
+      </div>
+
+      <div className={`hud ${hudOn ? "show" : ""}`}>
+        <div className="hud-top">
+          <span id="status">{status}</span>
+          <span id="percent">{String(percent).padStart(2, "0")}%</span>
+        </div>
+        <div className="track">
+          <div className="fill" style={{ width: `${percent}%` }} />
+        </div>
+        <div className="hud-bottom">
+          <span>AEVORA SYSTEMS</span>
+          <span>SECURE DIGITAL ENVIRONMENT</span>
         </div>
       </div>
+
+      <div className="system-caption">ANANTA INFRATECH SOLUTIONS</div>
     </div>
   );
 }
