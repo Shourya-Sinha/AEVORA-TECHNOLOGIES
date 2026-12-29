@@ -17,6 +17,7 @@ import {
   Building2,
   Briefcase,
   MessageSquare,
+  LogOut,
 } from "lucide-react";
 import { EnquiryItem, ServiceItem, SiteContent } from "@/lib/types";
 
@@ -44,9 +45,26 @@ export default function AdminDashboard({
     setTimeout(() => setToast(""), 3500);
   }
 
+  /** If a protected API returns 401, the session expired — go to login. */
+  function handleAuth(res: Response): boolean {
+    if (res.status === 401) {
+      window.location.href = "/admin/login?next=/admin";
+      return true;
+    }
+    return false;
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.location.href = "/admin/login";
+  }
+
   useEffect(() => {
     fetch("/api/enquiries")
-      .then((r) => r.json())
+      .then((r) => {
+        if (handleAuth(r)) return;
+        return r.json();
+      })
       .then((d) => {
         if (d?.ok && Array.isArray(d.enquiries)) setEnquiries(d.enquiries);
       })
@@ -61,6 +79,7 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
+      if (handleAuth(res)) return;
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
       setContent(data.content);
@@ -82,6 +101,7 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reset: true }),
       });
+      if (handleAuth(res)) return;
       const data = await res.json();
       if (data.ok) {
         setContent(data.content);
@@ -142,6 +162,7 @@ export default function AdminDashboard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
+    if (handleAuth(res)) return;
     if (res.ok) {
       setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
       notify(`Marked enquiry as ${status}`);
@@ -202,6 +223,13 @@ export default function AdminDashboard({
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-xs font-semibold text-zinc-400 hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-3.5 py-2 text-xs font-semibold text-[#ff062b] hover:bg-[#ff062b]/20"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Logout
             </button>
             <button
               type="button"
