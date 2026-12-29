@@ -3,7 +3,10 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
+import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
+
+const IND_ILLUST = ["software", "mobile", "database", "ai", "cloud", "security", "design", "globe"] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +25,7 @@ export default async function IndustriesPage() {
         <section className="py-16">
           <div className="mx-auto grid max-w-[1260px] gap-5 px-6 sm:grid-cols-2 lg:grid-cols-4">
             {content.industries.map((ind, i) => (
-              <article key={ind.id} className="card-glass flex flex-col rounded-2xl p-6">
+              <GlassCard key={ind.id} illustration={IND_ILLUST[i % IND_ILLUST.length]} className="flex flex-col rounded-2xl p-6">
                 <span className="font-mono-code mb-3 text-xs text-[#ff062b]">0{i + 1}</span>
                 <h3 className="font-heading mb-2 text-lg font-bold text-white">{ind.title}</h3>
                 <p className="mb-4 flex-1 text-xs leading-relaxed text-zinc-400">{ind.description}</p>
@@ -34,7 +37,7 @@ export default async function IndustriesPage() {
                     </li>
                   ))}
                 </ul>
-              </article>
+              </GlassCard>
             ))}
           </div>
           <div className="mt-14 text-center">

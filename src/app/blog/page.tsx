@@ -2,7 +2,10 @@ import React from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
+import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
+
+const POST_ILLUST = ["software", "ai", "cloud", "database"] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +24,8 @@ export default async function BlogPage() {
         />
         <section className="py-16">
           <div className="mx-auto grid max-w-[1260px] gap-6 px-6 md:grid-cols-2">
-            {content.blog.map((post) => (
-              <article key={post.id} className="card-glass flex flex-col rounded-2xl p-7">
+            {content.blog.map((post, i) => (
+              <GlassCard key={post.id} illustration={POST_ILLUST[i % POST_ILLUST.length]} className="flex flex-col rounded-2xl p-7">
                 <div className="font-mono-code mb-3 flex items-center gap-3 text-[11px] text-zinc-400">
                   <span className="rounded-full border border-[#ff062b]/35 bg-[#ff062b]/10 px-2.5 py-0.5 text-[#ff4764]">
                     {post.category}
@@ -34,7 +37,7 @@ export default async function BlogPage() {
                 <h2 className="font-heading text-xl font-bold text-white sm:text-2xl">{post.title}</h2>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">{post.excerpt}</p>
                 <p className="mt-5 border-t border-white/10 pt-3 text-xs text-zinc-500">By {post.author}</p>
-              </article>
+              </GlassCard>
             ))}
           </div>
         </section>

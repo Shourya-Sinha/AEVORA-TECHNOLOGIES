@@ -4,7 +4,10 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
+import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
+
+const HL_ILLUST = ["globe", "code", "ai", "design"] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +45,11 @@ export default async function AboutPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {content.about.highlights.map((h, i) => (
-                <div key={i} className="card-glass rounded-2xl p-6">
+                <GlassCard key={i} illustration={HL_ILLUST[i % HL_ILLUST.length]} className="rounded-2xl p-6">
                   <span className="font-mono-code text-[11px] text-[#ff062b]">{h.tag}</span>
                   <h3 className="font-heading mt-2 text-lg font-bold text-white">{h.title}</h3>
                   <p className="mt-2 text-sm text-zinc-400">{h.desc}</p>
-                </div>
+                </GlassCard>
               ))}
             </div>
           </div>

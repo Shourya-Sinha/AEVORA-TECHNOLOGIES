@@ -4,30 +4,31 @@ import { ArrowRight, ShieldCheck, Lock, Code2, FileCheck2, ClipboardCheck, Scale
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
+import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
 import { INTERNAL_DOCUMENTS } from "@/lib/policyMeta";
 
 export const dynamic = "force-dynamic";
 
 const PUBLIC_POLICIES = [
-  { href: "/privacy-policy", icon: Scale, code: "AEV-PRV-001", title: "Privacy Policy" },
-  { href: "/quality-policy", icon: ShieldCheck, code: "AEV-QMS-006", title: "Quality Policy" },
-  { href: "/information-security-policy", icon: Lock, code: "AEV-ISMS-007", title: "Information Security Policy" },
-  { href: "/data-security", icon: Lock, code: "AEV-SEC-002", title: "Data Security Policy" },
-  { href: "/data-retention-policy", icon: ClipboardCheck, code: "AEV-DATA-009", title: "Data Retention Policy" },
-  { href: "/acceptable-use-policy", icon: FileCheck2, code: "AEV-IT-010", title: "Acceptable Use Policy" },
-  { href: "/business-continuity", icon: ShieldCheck, code: "AEV-BCP-008", title: "Business Continuity Policy" },
-  { href: "/supplier-security-policy", icon: ShieldCheck, code: "AEV-SUP-011", title: "Supplier Security Policy" },
+  { href: "/privacy-policy", icon: Scale, code: "AEV-PRV-001", title: "Privacy Policy", illust: "globe" as const },
+  { href: "/quality-policy", icon: ShieldCheck, code: "AEV-QMS-006", title: "Quality Policy", illust: "software" as const },
+  { href: "/information-security-policy", icon: Lock, code: "AEV-ISMS-007", title: "Information Security Policy", illust: "security" as const },
+  { href: "/data-security", icon: Lock, code: "AEV-SEC-002", title: "Data Security Policy", illust: "security" as const },
+  { href: "/data-retention-policy", icon: ClipboardCheck, code: "AEV-DATA-009", title: "Data Retention Policy", illust: "database" as const },
+  { href: "/acceptable-use-policy", icon: FileCheck2, code: "AEV-IT-010", title: "Acceptable Use Policy", illust: "code" as const },
+  { href: "/business-continuity", icon: ShieldCheck, code: "AEV-BCP-008", title: "Business Continuity Policy", illust: "cloud" as const },
+  { href: "/supplier-security-policy", icon: ShieldCheck, code: "AEV-SUP-011", title: "Supplier Security Policy", illust: "database" as const },
 ];
 
 const ENGINEERING = [
-  { href: "/code-security", icon: Code2, code: "AEV-DEV-003", title: "Secure Coding Standard" },
-  { href: "/development-sop", icon: FileCheck2, code: "AEV-SOP-004", title: "Development SOP" },
+  { href: "/code-security", icon: Code2, code: "AEV-DEV-003", title: "Secure Coding Standard", illust: "code" as const },
+  { href: "/development-sop", icon: FileCheck2, code: "AEV-SOP-004", title: "Development SOP", illust: "software" as const },
 ];
 
 const GOVERNANCE = [
-  { href: "/internal-audit", icon: ClipboardCheck, code: "AEV-AUD-005", title: "Internal Audit Overview" },
-  { href: "/contact", icon: ShieldCheck, code: "—", title: "Compliance Contact" },
+  { href: "/internal-audit", icon: ClipboardCheck, code: "AEV-AUD-005", title: "Internal Audit Overview", illust: "globe" as const },
+  { href: "/contact", icon: ShieldCheck, code: "—", title: "Compliance Contact", illust: "cloud" as const },
 ];
 
 export default async function IsoCompliancePage() {
@@ -47,7 +48,7 @@ export default async function IsoCompliancePage() {
         <section className="py-16">
           <div className="mx-auto max-w-[1320px] px-6">
             {/* Implementation status banner */}
-            <div className="mb-12 card-glass rounded-2xl p-7">
+            <GlassCard glow className="mb-12 rounded-2xl p-7">
               <div className="flex flex-wrap items-start gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff062b]/15 text-[#ff062b]">
                   <Clock className="h-6 w-6" />
@@ -71,7 +72,7 @@ export default async function IsoCompliancePage() {
                   </p>
                 </div>
               </div>
-            </div>
+            </GlassCard>
 
             {/* Public policies */}
             <h2 className="font-heading mb-6 text-2xl font-extrabold text-white">Public Policies</h2>
@@ -79,18 +80,20 @@ export default async function IsoCompliancePage() {
               {PUBLIC_POLICIES.map((d) => {
                 const Icon = d.icon;
                 return (
-                  <Link key={d.href} href={d.href} className="card-glass group flex flex-col rounded-2xl p-6">
-                    <div className="mb-4 flex items-center justify-between">
-                      <Icon className="h-6 w-6 text-[#ff062b]" />
-                      <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
-                    </div>
-                    <h3 className="font-heading text-sm font-bold text-white group-hover:text-[#ff2a4a] transition-colors">
-                      {d.title}
-                    </h3>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff2a4a]">
-                      Read <ArrowRight className="h-3 w-3" />
-                    </span>
-                  </Link>
+                  <GlassCard key={d.href} illustration={d.illust} className="rounded-2xl p-6">
+                    <Link href={d.href} className="flex flex-col">
+                      <div className="mb-4 flex items-center justify-between">
+                        <Icon className="h-6 w-6 text-[#ff062b]" />
+                        <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
+                      </div>
+                      <h3 className="font-heading text-sm font-bold text-white">
+                        {d.title}
+                      </h3>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff2a4a]">
+                        Read <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </Link>
+                  </GlassCard>
                 );
               })}
             </div>
@@ -101,18 +104,20 @@ export default async function IsoCompliancePage() {
               {ENGINEERING.map((d) => {
                 const Icon = d.icon;
                 return (
-                  <Link key={d.href} href={d.href} className="card-glass group flex flex-col rounded-2xl p-6">
-                    <div className="mb-4 flex items-center justify-between">
-                      <Icon className="h-6 w-6 text-[#ff062b]" />
-                      <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
-                    </div>
-                    <h3 className="font-heading text-sm font-bold text-white group-hover:text-[#ff2a4a] transition-colors">
-                      {d.title}
-                    </h3>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff2a4a]">
-                      Read <ArrowRight className="h-3 w-3" />
-                    </span>
-                  </Link>
+                  <GlassCard key={d.href} illustration={d.illust} className="rounded-2xl p-6">
+                    <Link href={d.href} className="flex flex-col">
+                      <div className="mb-4 flex items-center justify-between">
+                        <Icon className="h-6 w-6 text-[#ff062b]" />
+                        <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
+                      </div>
+                      <h3 className="font-heading text-sm font-bold text-white">
+                        {d.title}
+                      </h3>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff2a4a]">
+                        Read <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </Link>
+                  </GlassCard>
                 );
               })}
             </div>
@@ -123,24 +128,26 @@ export default async function IsoCompliancePage() {
               {GOVERNANCE.map((d) => {
                 const Icon = d.icon;
                 return (
-                  <Link key={d.href} href={d.href} className="card-glass group flex flex-col rounded-2xl p-6">
-                    <div className="mb-4 flex items-center justify-between">
-                      <Icon className="h-6 w-6 text-[#ff062b]" />
-                      <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
-                    </div>
-                    <h3 className="font-heading text-sm font-bold text-white group-hover:text-[#ff2a4a] transition-colors">
-                      {d.title}
-                    </h3>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff2a4a]">
-                      Read <ArrowRight className="h-3 w-3" />
-                    </span>
-                  </Link>
+                  <GlassCard key={d.href} illustration={d.illust} className="rounded-2xl p-6">
+                    <Link href={d.href} className="flex flex-col">
+                      <div className="mb-4 flex items-center justify-between">
+                        <Icon className="h-6 w-6 text-[#ff062b]" />
+                        <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
+                      </div>
+                      <h3 className="font-heading text-sm font-bold text-white">
+                        {d.title}
+                      </h3>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ff2a4a]">
+                        Read <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </Link>
+                  </GlassCard>
                 );
               })}
             </div>
 
             {/* Internal documents note */}
-            <div className="mt-12 card-glass rounded-2xl p-7">
+            <GlassCard illustration="globe" className="mt-12 rounded-2xl p-7">
               <div className="flex items-start gap-3">
                 <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff062b]" />
                 <div>
@@ -163,7 +170,7 @@ export default async function IsoCompliancePage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </GlassCard>
           </div>
         </section>
       </main>

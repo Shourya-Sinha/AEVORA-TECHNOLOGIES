@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Hero3DVisual from "@/components/Hero3DVisual";
 import Globe3D from "@/components/Globe3D";
+import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -103,10 +104,10 @@ export default async function HomePage() {
         <section className="py-12">
           <div className="mx-auto grid max-w-[1260px] gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4">
             {content.stats.map((st, idx) => (
-              <div key={idx} className="card-glass rounded-2xl px-5 py-7 text-center">
+              <GlassCard key={idx} glow className="rounded-2xl px-5 py-7 text-center">
                 <p className="font-heading text-3xl font-extrabold text-[#ff062b] sm:text-4xl">{st.value}</p>
                 <p className="mt-1.5 text-sm text-zinc-400">{st.label}</p>
-              </div>
+              </GlassCard>
             ))}
           </div>
         </section>
@@ -199,27 +200,43 @@ export default async function HomePage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredServices.map((s) => (
-                <article key={s.id} className="card-glass group relative overflow-hidden flex flex-col rounded-2xl p-5">
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="font-mono-code text-xs text-[#ff062b]">{s.number}</span>
-                    <span className="font-mono-code rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] uppercase text-zinc-400">
-                      {s.category}
-                    </span>
-                  </div>
-                  <h3 className="font-heading mb-2 text-base font-bold text-white">{s.title}</h3>
-                  <p className="mb-4 flex-1 text-xs leading-relaxed text-zinc-400">{s.description}</p>
-                  <div className="flex items-center justify-between border-t border-white/10 pt-3">
-                    <span className="font-mono-code text-[11px] text-white">{s.price}</span>
-                    <Link
-                      href={`/contact?service=${encodeURIComponent(s.title)}`}
-                      className="text-xs font-semibold text-[#ff2a4a] hover:underline"
-                    >
-                      Enquire →
-                    </Link>
-                  </div>
-                </article>
-              ))}
+              {featuredServices.map((s) => {
+                const illust =
+                  s.category === "Mobile"
+                    ? "mobile"
+                    : s.category === "Cloud"
+                    ? "cloud"
+                    : s.category === "AI & Data"
+                    ? "ai"
+                    : s.category === "Security"
+                    ? "security"
+                    : s.category === "Design & Growth"
+                    ? "design"
+                    : s.category === "Enterprise"
+                    ? "database"
+                    : "software";
+                return (
+                  <GlassCard key={s.id} illustration={illust as never} className="flex flex-col rounded-2xl p-5">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="font-mono-code text-xs text-[#ff062b]">{s.number}</span>
+                      <span className="font-mono-code rounded-full border border-white/10 bg-[#050507]/40 px-2.5 py-0.5 text-[10px] uppercase text-zinc-400">
+                        {s.category}
+                      </span>
+                    </div>
+                    <h3 className="font-heading mb-2 text-base font-bold text-white">{s.title}</h3>
+                    <p className="mb-4 flex-1 text-xs leading-relaxed text-zinc-400">{s.description}</p>
+                    <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                      <span className="font-mono-code text-[11px] text-white">{s.price}</span>
+                      <Link
+                        href={`/contact?service=${encodeURIComponent(s.title)}`}
+                        className="text-xs font-semibold text-[#ff2a4a] hover:underline"
+                      >
+                        Enquire →
+                      </Link>
+                    </div>
+                  </GlassCard>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -242,34 +259,44 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="grid gap-5 md:grid-cols-3">
-              {featuredWork.map((p, idx) => (
-                <article key={p.id} className="card-glass overflow-hidden rounded-2xl">
-                  <div
-                    className="relative flex h-32 items-end justify-between border-b border-white/10 p-5"
-                    style={{
-                      background:
-                        idx % 2 === 0
-                          ? "linear-gradient(135deg, #1b0005 0%, #4d000e 60%, #0c0c10 100%)"
-                          : "linear-gradient(135deg, #0d0d12 0%, #660013 60%, #140004 100%)",
-                    }}
-                  >
-                    {/* floating 3D layer accent */}
+              {featuredWork.map((p, idx) => {
+                const illust =
+                  p.category === "Mobile Apps"
+                    ? "mobile"
+                    : p.category === "AI & Cloud"
+                    ? "cloud"
+                    : p.category === "ERP & CRM"
+                    ? "database"
+                    : "software";
+                return (
+                  <GlassCard key={p.id} illustration={illust as never} glow className="overflow-hidden rounded-2xl">
                     <div
-                      className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#ff062b]/30"
-                      style={{ animation: `floatSlow ${5 + idx}s ease-in-out infinite` }}
-                    />
-                    <span className="font-mono-code relative rounded bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
-                      {p.badge}
-                    </span>
-                    <span className="font-heading relative text-lg font-extrabold text-white">{p.metric}</span>
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-heading text-base font-bold text-white">{p.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-zinc-400">{p.description}</p>
-                    <p className="font-mono-code mt-3 text-[11px] text-[#ff2a4a]">{p.stack}</p>
-                  </div>
-                </article>
-              ))}
+                      className="relative flex h-32 items-end justify-between border-b border-white/10 p-5"
+                      style={{
+                        background:
+                          idx % 2 === 0
+                            ? "linear-gradient(135deg, #1b0005 0%, #4d000e 60%, #0c0c10 100%)"
+                            : "linear-gradient(135deg, #0d0d12 0%, #660013 60%, #140004 100%)",
+                      }}
+                    >
+                      {/* floating 3D layer accent */}
+                      <div
+                        className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#ff062b]/30"
+                        style={{ animation: `floatSlow ${5 + idx}s ease-in-out infinite` }}
+                      />
+                      <span className="font-mono-code relative rounded bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
+                        {p.badge}
+                      </span>
+                      <span className="font-heading relative text-lg font-extrabold text-white">{p.metric}</span>
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-heading text-base font-bold text-white">{p.title}</h3>
+                      <p className="mt-2 text-xs leading-relaxed text-zinc-400">{p.description}</p>
+                      <p className="font-mono-code mt-3 text-[11px] text-[#ff2a4a]">{p.stack}</p>
+                    </div>
+                  </GlassCard>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -282,14 +309,14 @@ export default async function HomePage() {
               Why teams stay with AEVORA
             </h2>
             <div className="grid gap-5 md:grid-cols-3">
-              {content.testimonials.map((t) => (
-                <blockquote key={t.id} className="card-glass flex flex-col justify-between rounded-2xl p-6">
+              {content.testimonials.map((t, i) => (
+                <GlassCard key={t.id} illustration={["globe", "code", "ai"][i % 3] as never} className="flex flex-col justify-between rounded-2xl p-6">
                   <p className="text-sm leading-relaxed text-zinc-200">“{t.quote}”</p>
                   <footer className="mt-5 border-t border-white/10 pt-3 text-xs text-zinc-400">
                     <strong className="block text-white">{t.role}</strong>
                     {t.company}
                   </footer>
-                </blockquote>
+                </GlassCard>
               ))}
             </div>
           </div>
