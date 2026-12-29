@@ -4,7 +4,7 @@ import { ArrowRight, Check, Globe, Layers, Sparkles, Cpu, Rocket } from "lucide-
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Hero3DVisual from "@/components/Hero3DVisual";
-import Globe3D from "@/components/Globe3D";
+import DataGlobe from "@/components/DataGlobe";
 import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
 
@@ -165,15 +165,15 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* 3D Rotating Globe */}
-            <div className="relative flex min-h-[360px] items-center justify-center">
+            {/* 3D Data-Network Globe */}
+            <div className="relative flex min-h-[380px] items-center justify-center">
               <div className="absolute inset-0 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#ff062b]/8 via-transparent to-[#ff062b]/5" />
-              <Globe3D size={320} />
+              <DataGlobe size={320} />
               <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded-xl border border-white/10 bg-[#050507]/80 px-4 py-2.5 backdrop-blur-md">
                 <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
-                  {content.brand.location}
+                  {content.brand.location} · Live Data Nodes
                 </span>
-                <span className="font-mono-code text-[10px] text-[#ff4764]">● Live Global Nodes</span>
+                <span className="font-mono-code text-[10px] text-[#ff4764]">● Data Flow Active</span>
               </div>
             </div>
           </div>
