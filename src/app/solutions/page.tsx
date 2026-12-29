@@ -72,13 +72,13 @@ export default async function SolutionsPage() {
           <div className="mx-auto grid max-w-[1320px] gap-6 px-6 md:grid-cols-2 lg:grid-cols-3">
             {SOLUTIONS.map((sol) => (
               <GlassCard key={sol.code} illustration={sol.illust} className="flex flex-col rounded-2xl p-7">
-                <span className="font-mono-code mb-3 text-xs font-semibold text-[#ff062b]">{sol.code}</span>
+                <span className="font-mono-code mb-3 text-xs font-semibold text-[#ED102C]">{sol.code}</span>
                 <h2 className="font-heading text-xl font-bold text-white">{sol.title}</h2>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">{sol.desc}</p>
                 <ul className="mt-5 space-y-2 border-t border-white/10 pt-4">
                   {sol.outcomes.map((o) => (
                     <li key={o} className="flex items-center gap-2 text-xs text-zinc-200">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#ff062b]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#ED102C]" />
                       {o}
                     </li>
                   ))}

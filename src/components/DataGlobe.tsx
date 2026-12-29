@@ -89,7 +89,7 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
         className="absolute inset-0 rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(255,6,43,0.3) 0%, rgba(255,6,43,0.05) 45%, transparent 70%)",
+            "radial-gradient(circle at 50% 50%, rgba(237,16,44,0.3) 0%, rgba(237,16,44,0.05) 45%, transparent 70%)",
         }}
       />
 
@@ -105,7 +105,7 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
       >
         {/* Core orb */}
         <div
-          className="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ff062b]/40 bg-[#ff062b]/[0.04] shadow-[inset_0_0_50px_rgba(255,6,43,0.15),0_0_60px_-20px_rgba(255,6,43,0.5)]"
+          className="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ED102C]/40 bg-[#ED102C]/[0.04] shadow-[inset_0_0_50px_rgba(237,16,44,0.15),0_0_60px_-20px_rgba(237,16,44,0.5)]"
         />
 
         {/* Lat/long grid */}
@@ -144,8 +144,8 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
               style={{ width: 200, height: 200, transform: "translate(-50%, -50%)" }}
               viewBox="-100 -100 200 200"
             >
-              <path d={arcPath} fill="none" stroke="rgba(255,6,43,0.4)" strokeWidth="1" strokeDasharray="3 4" />
-              <circle r="3" fill="#ff062b" cx={0} cy={0}>
+              <path d={arcPath} fill="none" stroke="rgba(237,16,44,0.4)" strokeWidth="1" strokeDasharray="3 4" />
+              <circle r="3" fill="#ED102C" cx={0} cy={0}>
                 <animateMotion dur="3s" begin={`${arc.delay}s`} repeatCount="indefinite" path={arcPath} />
               </circle>
             </svg>
@@ -166,10 +166,10 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
                 width: `${sizePx}px`,
                 height: `${sizePx}px`,
                 transform: `translate(-50%, -50%) translateZ(${r4(p.z)}px)`,
-                backgroundColor: isActive ? "#ff062b" : "rgba(255,6,43,0.7)",
+                backgroundColor: isActive ? "#ED102C" : "rgba(237,16,44,0.7)",
                 boxShadow: isActive
-                  ? "0 0 14px 2px rgba(255,6,43,0.9)"
-                  : "0 0 8px 1px rgba(255,6,43,0.6)",
+                  ? "0 0 14px 2px rgba(237,16,44,0.9)"
+                  : "0 0 8px 1px rgba(237,16,44,0.6)",
                 transition: "all 0.3s ease",
                 zIndex: isActive ? 10 : 1,
               }}
@@ -186,7 +186,7 @@ export default function DataGlobe({ size = 320 }: { size?: number }) {
             className="flex items-center gap-1 font-mono-code text-[9px] text-zinc-400"
             style={{ animation: `dotPulse 3s ease-in-out infinite`, animationDelay: `${i * 0.3}s` }}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#ff062b] shadow-[0_0_6px_#ff062b]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ED102C] shadow-[0_0_6px_#ED102C]" />
             {n.name}
           </span>
         ))}

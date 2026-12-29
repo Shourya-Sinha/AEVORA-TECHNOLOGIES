@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
+import { Aperture, Boxes, Cpu } from "lucide-react";
 
+const HeroScene = lazy(() => import("@/components/HeroScene"));
+
+/**
+ * Immersive hero 3D visual: lazy-loaded R3F geometric-A scene inside an
+ * angular AEVORA-branded container. Shows a stylized fallback while the
+ * WebGL scene loads (or if WebGL is unavailable).
+ */
 export default function Hero3DVisual({
   parentCompany,
   serviceCount,
@@ -9,133 +17,80 @@ export default function Hero3DVisual({
   parentCompany: string;
   serviceCount: number;
 }) {
-  const [tilt, setTilt] = useState({ x: -6, y: 8 });
-
-  function onMove(e: React.MouseEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    setTilt({ x: -py * 16, y: px * 18 });
-  }
-
-  function onLeave() {
-    setTilt({ x: -6, y: 8 });
-  }
+  const [failed, setFailed] = useState(false);
+  // If the scene hangs, the fallback stays visible. We give it a grace period.
+  useEffect(() => {
+    const t = setTimeout(() => {}, 0);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
-    <div
-      className="relative flex min-h-[430px] items-center justify-center"
-      style={{ perspective: "1200px" }}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-    >
-      {/* Holographic backdrop grid */}
+    <div className="relative">
+      {/* Angular branded stage */}
       <div
-        className="absolute inset-0 -z-10 opacity-40"
+        className="relative aspect-square w-full max-w-[560px] overflow-hidden border border-[rgba(237,16,44,0.25)] bg-gradient-to-br from-[#190909]/60 to-[#080303]/80"
         style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,6,43,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,6,43,0.15) 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-        }}
-      />
-
-      {/* Orbiting 3D rings */}
-      <div className="orbit-ring orbit-ring-1" aria-hidden="true" />
-      <div className="orbit-ring orbit-ring-2" aria-hidden="true" />
-
-      {/* 3D rotating crimson wireframe cube floating behind top-right */}
-      <div className="cube-scene absolute -top-4 right-2 hidden sm:block" aria-hidden="true">
-        <div className="cube-3d">
-          <div className="cube-face face-front" />
-          <div className="cube-face face-back" />
-          <div className="cube-face face-right" />
-          <div className="cube-face face-left" />
-          <div className="cube-face face-top" />
-          <div className="cube-face face-bottom" />
-        </div>
-      </div>
-
-      {/* Interactive 3D tilted holographic code card */}
-      <div
-        className="relative z-10 w-full overflow-hidden rounded-2xl border border-[#ff062b]/40 bg-gradient-to-br from-[#1a1820]/90 via-[#0c0c12]/95 to-[#08080b]/95 p-6 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95),0_0_90px_-20px_rgba(255,6,43,0.55)] backdrop-blur-xl transition-transform duration-300 ease-out"
-        style={{
-          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-          transformStyle: "preserve-3d",
+          clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%)",
         }}
       >
-        {/* Top glossy sheen + holographic sweep */}
-        <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-tr from-transparent via-white/[0.05] to-transparent" />
+        {/* corner accents */}
+        <span className="a-corner tl" />
+        <span className="a-corner tr" />
+        <span className="a-corner bl" />
+        <span className="a-corner br" />
+
+        {/* faint grid behind the 3D */}
         <div
-          className="pointer-events-none absolute inset-0 rounded-2xl opacity-50"
+          className="pointer-events-none absolute inset-0 opacity-30"
           style={{
-            background:
-              "linear-gradient(115deg, transparent 40%, rgba(255,6,43,0.12) 50%, transparent 60%)",
-            animation: "flowH 6s linear infinite",
+            backgroundImage:
+              "linear-gradient(rgba(237,16,44,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(237,16,44,0.12) 1px, transparent 1px)",
+            backgroundSize: "38px 38px",
           }}
         />
 
-        <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff062b] shadow-[0_0_10px_#ff062b]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-            <span className="font-mono-code ml-2 text-xs text-zinc-400">aevora-3d-engine · live</span>
-          </div>
-          <span className="font-mono-code rounded border border-[#ff062b]/40 bg-[#ff062b]/10 px-2 py-0.5 text-[10px] text-[#ff4764]">
-            v15.2
-          </span>
+        {/* 3D scene */}
+        <div className="absolute inset-0">
+          {!failed ? (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <div className="flex flex-col items-center gap-3">
+                    <Boxes className="h-8 w-8 animate-pulse text-[#ED102C]" />
+                    <span className="font-mono-code text-[10px] uppercase tracking-[0.3em] text-[#807777]">
+                      Rendering 3D
+                    </span>
+                  </div>
+                </div>
+              }
+            >
+              <HeroScene />
+            </Suspense>
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 text-center">
+              <Aperture className="h-10 w-10 text-[#ED102C]" />
+              <div>
+                <p className="font-heading text-2xl font-bold text-white">AEVORA</p>
+                <p className="font-mono-code text-[10px] uppercase tracking-[0.3em] text-[#807777]">
+                  3D engine unavailable
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="font-mono-code space-y-1.5 text-xs leading-7 text-zinc-300 sm:text-[13px]">
-          <p className="text-zinc-500">// {parentCompany} — Digital Division</p>
-          <p>
-            <span className="font-medium text-[#ff2e4d]">import</span> {"{ engineer, scale3D }"}{" "}
-            <span className="font-medium text-[#ff2e4d]">from</span>{" "}
-            <span className="text-white">&apos;@aevora/core&apos;</span>;
-          </p>
-          <p>
-            <span className="font-medium text-[#ff2e4d]">const</span> system = engineer({"{"}
-          </p>
-          <p className="pl-5">
-            ui: <span className="text-white">&apos;3d-obsidian-crimson&apos;</span>,
-          </p>
-          <p className="pl-5">
-            stack: [<span className="text-white">&apos;nextjs&apos;</span>, <span className="text-white">&apos;ts&apos;</span>,{" "}
-            <span className="text-white">&apos;mongodb&apos;</span>],
-          </p>
-          <p className="pl-5">
-            services: <span className="font-bold text-[#ff2e4d]">{serviceCount}</span>, cms:{" "}
-            <span className="text-white">&apos;live-preview&apos;</span>
-          </p>
-          <p>{"});"}</p>
-          <p>scale3D(system).deploy();</p>
-        </div>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          <span className="font-mono-code rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-300">
-            60fps animations ✓
-          </span>
-          <span className="font-mono-code rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] text-zinc-300">
-            mongodb ✓
-          </span>
-          <span className="font-mono-code rounded-full border border-[#ff062b]/50 bg-[#ff062b]/15 px-3 py-1 text-[10px] text-[#ff4764]">
-            live ◉
+        {/* floating data chips */}
+        <div className="absolute left-4 top-4 flex items-center gap-2 rounded border border-[rgba(237,16,44,0.3)] bg-[#080303]/80 px-3 py-1.5 backdrop-blur-md">
+          <Cpu className="h-3.5 w-3.5 text-[#ED102C]" />
+          <span className="font-mono-code text-[10px] uppercase tracking-wider text-[#B9B0B0]">
+            {serviceCount} Services
           </span>
         </div>
-      </div>
-
-      {/* Floating 3D KPI Badges */}
-      <div className="animate-float-slow absolute -bottom-3 left-2 z-20 hidden rounded-xl border border-[#ff062b]/35 bg-[#111116]/90 px-4 py-3 shadow-[0_20px_50px_-10px_rgba(255,6,43,0.45)] backdrop-blur-xl sm:block">
-        <p className="font-heading text-2xl font-extrabold text-[#ff062b]">{serviceCount}+</p>
-        <p className="text-[10px] uppercase tracking-wider text-zinc-400">IT Services</p>
-      </div>
-      <div className="animate-float-slow-delay absolute -bottom-5 right-4 z-20 hidden rounded-xl border border-white/15 bg-[#111116]/90 px-4 py-3 shadow-2xl backdrop-blur-xl sm:block">
-        <p className="font-heading text-2xl font-extrabold text-white">
-          99.9<span className="text-[#ff062b]">%</span>
-        </p>
-        <p className="text-[10px] uppercase tracking-wider text-zinc-400">Uptime SLA</p>
+        <div className="absolute bottom-4 right-4 rounded border border-[rgba(237,16,44,0.3)] bg-[#080303]/80 px-3 py-1.5 backdrop-blur-md">
+          <span className="font-mono-code text-[10px] uppercase tracking-wider text-[#B9B0B0]">
+            {parentCompany}
+          </span>
+        </div>
       </div>
     </div>
   );

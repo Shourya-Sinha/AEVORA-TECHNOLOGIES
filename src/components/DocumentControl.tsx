@@ -63,7 +63,7 @@ export default function DocumentControl({ meta }: { meta: DocMeta }) {
     <div className="card-glass mb-6 overflow-hidden rounded-2xl print:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 bg-[#08080b]/60 p-6">
         <div>
-          <span className="font-mono-code block text-[10px] uppercase tracking-[0.22em] text-[#ff062b]">
+          <span className="font-mono-code block text-[10px] uppercase tracking-[0.22em] text-[#ED102C]">
             ANANTA INFRATECH SOLUTIONS · AEVORA Technologies
           </span>
           <h2 className="font-heading mt-1.5 text-2xl font-extrabold text-white">{meta.title}</h2>
@@ -72,14 +72,14 @@ export default function DocumentControl({ meta }: { meta: DocMeta }) {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-4 py-2 text-xs font-semibold text-[#ff4764] transition hover:bg-[#ff062b]/20 no-print"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#ED102C]/40 bg-[#ED102C]/10 px-4 py-2 text-xs font-semibold text-[#ff4764] transition hover:bg-[#ED102C]/20 no-print"
           >
             <Printer className="h-3.5 w-3.5" /> Print / Save PDF
           </button>
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:border-[#ff062b] no-print"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:border-[#ED102C] no-print"
           >
             <Download className="h-3.5 w-3.5" /> Download
           </button>
@@ -98,7 +98,7 @@ export default function DocumentControl({ meta }: { meta: DocMeta }) {
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-[11px] text-zinc-500">
           <span className="flex items-center gap-1.5">
-            <FileCheck2 className="h-3.5 w-3.5 text-[#ff062b]" />
+            <FileCheck2 className="h-3.5 w-3.5 text-[#ED102C]" />
             Generated dynamically · {generatedStamp}
           </span>
           <span className="font-mono-code">

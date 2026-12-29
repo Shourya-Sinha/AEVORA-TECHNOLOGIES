@@ -5,3 +5,9 @@ out
 .env.local
 .DS_Store
 *.log
+
+# Next.js export / build artifacts
+*.html
+/assets/
+/tsconfig.tsbuildinfo
+/next-env.d.ts

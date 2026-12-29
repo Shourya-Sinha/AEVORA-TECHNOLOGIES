@@ -9,11 +9,18 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
+    "@fontsource/sora": "^6.0.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "bcryptjs": "^3.0.3",
     "lucide-react": "^0.469.0",
     "mongoose": "^8.9.5",
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "three": "^0.188.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {

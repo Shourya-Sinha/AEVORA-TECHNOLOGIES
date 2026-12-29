@@ -4,9 +4,10 @@ import React, { useRef, useState } from "react";
 import Illustration, { IllustrationKind } from "@/components/Illustration";
 
 /**
- * A modern 3D glassmorphism card with pointer-driven tilt depth and an
- * optional illustrative SVG. Content sits on a floating inner layer
- * (translateZ) so it visually lifts above the glass surface.
+ * Angular AEVORA design-system card. Sharp clipped corner (architectural,
+ * inspired by the logo's geometric A), red corner accents, an illuminated
+ * red edge on hover, mouse-follow radial glow, and an optional illustrative
+ * backdrop. Keeps the 3D tilt depth of the previous glass card.
  */
 export default function GlassCard({
   children,
@@ -40,23 +41,35 @@ export default function GlassCard({
 
   const onLeave = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
 
-  const base = glow ? "card-glow" : "card-glass tilt-glass";
+  const clipPath = "polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%)";
 
   return (
     <div
       ref={ref}
-      className={`${base} ${className}`}
+      className={`a-panel ${glow ? "card-glow" : ""} ${className}`}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       style={{
         transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+        clipPath,
+        WebkitClipPath: clipPath,
         background:
-          `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,6,43,0.10), transparent 55%), ` +
-          (glow
-            ? "linear-gradient(155deg, rgba(34,34,46,0.6), rgba(12,12,18,0.82))"
-            : "linear-gradient(155deg, rgba(40,40,52,0.55), rgba(14,14,20,0.78) 50%, rgba(20,20,28,0.65))"),
+          `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(237,16,44,0.13), transparent 55%), ` +
+          "linear-gradient(155deg, rgba(25,9,9,0.82), rgba(8,3,3,0.92))",
       }}
     >
+      {/* Red illuminated top edge */}
+      <span
+        className="a-edge"
+        style={{
+          top: 0,
+          opacity: glow ? 0.8 : 0.4,
+        }}
+      />
+      {/* Corner accents */}
+      <span className="a-corner tl" />
+      <span className="a-corner tr" />
+
       {/* Illustrative glow backdrop */}
       {illustration && (
         <div className="glass-illustration right-0 top-0 h-full w-1/2 opacity-60">
@@ -69,7 +82,7 @@ export default function GlassCard({
         </div>
       )}
       {/* Floating content layer */}
-      <div className="tilt-inner relative z-10 h-full">{children}</div>
+      <div className="tilt-inner relative z-10 h-full p-5">{children}</div>
     </div>
   );
 }

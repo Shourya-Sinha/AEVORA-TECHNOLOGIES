@@ -28,7 +28,7 @@ export default async function AboutPage() {
         <section className="py-20">
           <div className="mx-auto grid max-w-[1260px] items-center gap-12 px-6 lg:grid-cols-2">
             <div>
-              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff062b]">
+              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ED102C]">
                 {content.about.eyebrow}
               </p>
               <h2 className="font-heading text-3xl font-extrabold text-white">{content.about.heading}</h2>
@@ -38,7 +38,7 @@ export default async function AboutPage() {
                 href={content.brand.parentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white hover:border-[#ff062b]"
+                className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white hover:border-[#ED102C]"
               >
                 Visit {content.brand.parentCompany} ↗
               </a>
@@ -46,7 +46,7 @@ export default async function AboutPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {content.about.highlights.map((h, i) => (
                 <GlassCard key={i} illustration={HL_ILLUST[i % HL_ILLUST.length]} className="rounded-2xl p-6">
-                  <span className="font-mono-code text-[11px] text-[#ff062b]">{h.tag}</span>
+                  <span className="font-mono-code text-[11px] text-[#ED102C]">{h.tag}</span>
                   <h3 className="font-heading mt-2 text-lg font-bold text-white">{h.title}</h3>
                   <p className="mt-2 text-sm text-zinc-400">{h.desc}</p>
                 </GlassCard>
@@ -65,7 +65,7 @@ export default async function AboutPage() {
               <Link href="/services" className="btn-crimson inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold">
                 Explore Services <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/contact" className="inline-flex items-center rounded-full border border-white/15 px-7 py-3 text-sm font-semibold text-white hover:border-[#ff062b]">
+              <Link href="/contact" className="inline-flex items-center rounded-full border border-white/15 px-7 py-3 text-sm font-semibold text-white hover:border-[#ED102C]">
                 Contact Us
               </Link>
             </div>

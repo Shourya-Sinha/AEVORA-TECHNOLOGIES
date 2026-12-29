@@ -35,7 +35,7 @@ export default function Navbar({ brandName = "AEVORA", tagline = "Technologies" 
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-[#050507]/88 backdrop-blur-xl border-b border-white/10"
+          ? "bg-[#080303]/88 backdrop-blur-xl border-b border-white/10"
           : "bg-transparent border-b border-transparent"
       }`}
     >
@@ -45,7 +45,7 @@ export default function Navbar({ brandName = "AEVORA", tagline = "Technologies" 
           <div className="flex flex-col leading-none">
             <span className="font-heading text-lg font-extrabold tracking-[0.08em] text-white">
               {brandName}
-              <span className="text-[#ff062b]">.</span>
+              <span className="text-[#ED102C]">.</span>
             </span>
             <span className="font-mono-code mt-0.5 text-[10px] uppercase tracking-[0.22em] text-zinc-400">
               {tagline}
@@ -66,7 +66,10 @@ export default function Navbar({ brandName = "AEVORA", tagline = "Technologies" 
               >
                 {item.label}
                 {active && (
-                  <span className="absolute -bottom-1.5 left-0 right-0 h-[2px] rounded-full bg-[#ff062b] shadow-[0_0_8px_#ff062b]" />
+                  <span
+                    className="absolute -bottom-1.5 left-0 h-[2px] w-2/3 bg-[#ED102C] shadow-[0_0_8px_#ED102C]"
+                    style={{ clipPath: "polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%)" }}
+                  />
                 )}
               </Link>
             );
@@ -74,7 +77,7 @@ export default function Navbar({ brandName = "AEVORA", tagline = "Technologies" 
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link href="/contact" className="btn-crimson hidden rounded-full px-5 py-2.5 text-xs font-semibold sm:inline-flex">
+          <Link href="/contact" className="a-btn hidden text-xs sm:inline-flex">
             Start a Project
           </Link>
           <button
@@ -89,14 +92,14 @@ export default function Navbar({ brandName = "AEVORA", tagline = "Technologies" 
       </div>
 
       {open && (
-        <div className="max-h-[80vh] overflow-y-auto border-b border-white/10 bg-[#050507]/98 px-6 pb-6 pt-2 backdrop-blur-xl xl:hidden">
+        <div className="max-h-[80vh] overflow-y-auto border-b border-white/10 bg-[#080303]/98 px-6 pb-6 pt-2 backdrop-blur-xl xl:hidden">
           <div className="flex flex-col divide-y divide-white/5">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`py-3 text-sm font-medium ${pathname === item.href ? "text-[#ff062b]" : "text-zinc-300"}`}
+                className={`py-3 text-sm font-medium ${pathname === item.href ? "text-[#ED102C]" : "text-zinc-300"}`}
               >
                 {item.label}
               </Link>
@@ -104,7 +107,7 @@ export default function Navbar({ brandName = "AEVORA", tagline = "Technologies" 
             <Link
               href="/contact"
               onClick={() => setOpen(false)}
-              className="btn-crimson mt-4 rounded-full py-3 text-center text-sm font-semibold"
+              className="a-btn mt-4 w-full justify-center text-sm"
             >
               Start a Project
             </Link>

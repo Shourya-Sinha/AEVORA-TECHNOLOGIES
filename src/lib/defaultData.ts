@@ -10,7 +10,7 @@ export const defaultSiteContent: SiteContent = {
     parentEmail: "support@anantainfratechsolutions.com",
     location: "Patna, Bihar & Mumbai, India",
     phone: "+917488348576 | 0612-2331998",
-    accentColor: "#ff062b",
+    accentColor: "#ED102C",
   },
   hero: {
     badge: "A subdivision of Ananta Infratech Solutions",

@@ -60,7 +60,7 @@ export default function ServicesExplorer({ services }: { services: ServiceItem[]
                 onClick={() => setCat(c)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "bg-[#ff062b] text-white shadow-[0_6px_20px_-6px_rgba(255,6,43,0.7)]"
+                    ? "bg-[#ED102C] text-white shadow-[0_6px_20px_-6px_rgba(237,16,44,0.7)]"
                     : "border border-white/10 text-zinc-400 hover:border-white/25 hover:text-white"
                 }`}
               >
@@ -77,21 +77,21 @@ export default function ServicesExplorer({ services }: { services: ServiceItem[]
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search ERP, AI, Cloud, SEO..."
-            className="w-full rounded-full border border-white/15 bg-[#050507] py-2 pl-10 pr-4 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ff062b]"
+            className="w-full rounded-full border border-white/15 bg-[#080303] py-2 pl-10 pr-4 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#ED102C]"
           />
         </div>
       </div>
 
       <p className="font-mono-code mb-6 text-xs text-zinc-400">
-        Showing <span className="font-semibold text-[#ff062b]">{filtered.length}</span> of {services.length} IT &amp; software services
+        Showing <span className="font-semibold text-[#ED102C]">{filtered.length}</span> of {services.length} IT &amp; software services
       </p>
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((s) => (
           <GlassCard key={s.id} illustration={ILLUST_MAP[s.category] ?? "software"} className="flex flex-col rounded-2xl p-6">
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono-code text-xs font-semibold text-[#ff062b]">{s.number}</span>
-              <span className="font-mono-code rounded-full border border-white/10 bg-[#050507]/40 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
+              <span className="font-mono-code text-xs font-semibold text-[#ED102C]">{s.number}</span>
+              <span className="font-mono-code rounded-full border border-white/10 bg-[#080303]/40 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
                 {s.category}
               </span>
             </div>
@@ -100,7 +100,7 @@ export default function ServicesExplorer({ services }: { services: ServiceItem[]
             <ul className="mb-5 space-y-1.5">
               {s.features.map((f, idx) => (
                 <li key={idx} className="flex items-center gap-2 text-xs text-zinc-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff062b]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ED102C]" />
                   {f}
                 </li>
               ))}

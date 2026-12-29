@@ -64,7 +64,7 @@ export default async function ProcessPage() {
           <div className="mx-auto max-w-[1100px] space-y-5 px-6">
             {PHASES.map((p) => (
               <GlassCard key={p.num} illustration={p.illust} className="grid gap-6 rounded-2xl p-7 md:grid-cols-[120px_1fr_240px] md:items-center">
-                <span className="font-heading text-5xl font-extrabold text-[#ff062b]">{p.num}</span>
+                <span className="font-heading text-5xl font-extrabold text-[#ED102C]">{p.num}</span>
                 <div>
                   <h2 className="font-heading text-xl font-bold text-white">{p.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-400">{p.desc}</p>
@@ -73,7 +73,7 @@ export default async function ProcessPage() {
                   {p.artifacts.map((a) => (
                     <span
                       key={a}
-                      className="font-mono-code rounded-full border border-[#ff062b]/35 bg-[#ff062b]/10 px-3 py-1 text-[10px] text-[#ff4764]"
+                      className="font-mono-code rounded-full border border-[#ED102C]/35 bg-[#ED102C]/10 px-3 py-1 text-[10px] text-[#ff4764]"
                     >
                       {a}
                     </span>

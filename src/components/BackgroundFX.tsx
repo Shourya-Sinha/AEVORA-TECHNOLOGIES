@@ -43,10 +43,10 @@ export default function BackgroundFX() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 12% 12%, rgba(255,6,43,0.35), transparent 50%), " +
+            "radial-gradient(ellipse 80% 60% at 12% 12%, rgba(237,16,44,0.35), transparent 50%), " +
             "radial-gradient(ellipse 75% 60% at 88% 18%, rgba(255,40,110,0.32), transparent 50%), " +
             "radial-gradient(ellipse 80% 65% at 82% 88%, rgba(180,20,80,0.34), transparent 50%), " +
-            "radial-gradient(ellipse 75% 60% at 18% 85%, rgba(255,6,43,0.3), transparent 50%), " +
+            "radial-gradient(ellipse 75% 60% at 18% 85%, rgba(237,16,44,0.3), transparent 50%), " +
             "linear-gradient(160deg, #1a0509 0%, #120409 45%, #0a0408 100%)",
         }}
       />
@@ -56,7 +56,7 @@ export default function BackgroundFX() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,6,43,0.22), rgba(255,40,110,0.1) 40%, transparent 70%)",
+            "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(237,16,44,0.22), rgba(255,40,110,0.1) 40%, transparent 70%)",
         }}
       />
 
@@ -70,10 +70,10 @@ export default function BackgroundFX() {
       </div>
 
       {/* Larger floating glowing orbs */}
-      <Orb pos="top-left" color="rgba(255,6,43,0.6)" size={320} />
+      <Orb pos="top-left" color="rgba(237,16,44,0.6)" size={320} />
       <Orb pos="top-right" color="rgba(255,40,110,0.55)" size={360} />
       <Orb pos="bottom-left" color="rgba(180,20,80,0.6)" size={340} />
-      <Orb pos="bottom-right" color="rgba(255,6,43,0.55)" size={300} />
+      <Orb pos="bottom-right" color="rgba(237,16,44,0.55)" size={300} />
 
       {/* Hex grid texture */}
       <div className="hex-bg" />
@@ -114,7 +114,7 @@ export default function BackgroundFX() {
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(255,6,43,0.3), rgba(255,6,43,0.1) 22%, transparent 55%)`,
+          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(237,16,44,0.3), rgba(237,16,44,0.1) 22%, transparent 55%)`,
           transition: "background 0.3s ease",
           pointerEvents: "none",
         }}
@@ -193,7 +193,7 @@ function DataFlowField() {
               y1={`${p.top}%`}
               x2={`${next.left}%`}
               y2={`${next.top}%`}
-              stroke="rgba(255,6,43,0.3)"
+              stroke="rgba(237,16,44,0.3)"
               strokeWidth="1.2"
               strokeDasharray="5 7"
               style={{ animation: `dataLine ${p.dur}s linear infinite`, animationDelay: `${p.delay}s` }}
@@ -212,8 +212,8 @@ function DataFlowField() {
             top: `${p.top}%`,
             width: `${p.size}px`,
             height: `${p.size}px`,
-            backgroundColor: "#ff062b",
-            boxShadow: "0 0 20px 4px rgba(255,6,43,0.9), 0 0 40px 8px rgba(255,6,43,0.4)",
+            backgroundColor: "#ED102C",
+            boxShadow: "0 0 20px 4px rgba(237,16,44,0.9), 0 0 40px 8px rgba(237,16,44,0.4)",
             animation: `dataNodePulse ${p.dur}s ease-in-out infinite`,
             animationDelay: `${p.delay}s`,
           }}

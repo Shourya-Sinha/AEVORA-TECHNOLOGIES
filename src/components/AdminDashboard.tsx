@@ -17,6 +17,7 @@ import {
   Building2,
   Briefcase,
   MessageSquare,
+  LogOut,
 } from "lucide-react";
 import { EnquiryItem, ServiceItem, SiteContent } from "@/lib/types";
 
@@ -44,9 +45,26 @@ export default function AdminDashboard({
     setTimeout(() => setToast(""), 3500);
   }
 
+  /** If a protected API returns 401, the session expired — go to login. */
+  function handleAuth(res: Response): boolean {
+    if (res.status === 401) {
+      window.location.href = "/admin/login?next=/admin";
+      return true;
+    }
+    return false;
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.location.href = "/admin/login";
+  }
+
   useEffect(() => {
     fetch("/api/enquiries")
-      .then((r) => r.json())
+      .then((r) => {
+        if (handleAuth(r)) return;
+        return r.json();
+      })
       .then((d) => {
         if (d?.ok && Array.isArray(d.enquiries)) setEnquiries(d.enquiries);
       })
@@ -61,6 +79,7 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
+      if (handleAuth(res)) return;
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
       setContent(data.content);
@@ -82,6 +101,7 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reset: true }),
       });
+      if (handleAuth(res)) return;
       const data = await res.json();
       if (data.ok) {
         setContent(data.content);
@@ -142,6 +162,7 @@ export default function AdminDashboard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
+    if (handleAuth(res)) return;
     if (res.ok) {
       setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
       notify(`Marked enquiry as ${status}`);
@@ -159,11 +180,11 @@ export default function AdminDashboard({
   ];
 
   const inputCls =
-    "w-full rounded-xl border border-white/15 bg-[#050507] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ff062b]";
+    "w-full rounded-xl border border-white/15 bg-[#080303] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#ED102C]";
   const labelCls = "mb-1 block text-xs font-medium text-zinc-400";
 
   return (
-    <div className="min-h-screen bg-[#050507] text-white">
+    <div className="min-h-screen bg-[#080303] text-white">
       {/* Top Bar */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#08080b]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-4 px-5 py-3.5">
@@ -171,10 +192,10 @@ export default function AdminDashboard({
             <img src="/aevora-logo.png" alt="AEVORA" className="h-8 w-auto rounded" />
             <div>
               <h1 className="font-heading text-sm font-bold tracking-wide text-white">
-                AEVORA <span className="text-[#ff062b]">Admin CMS</span>
+                AEVORA <span className="text-[#ED102C]">Admin CMS</span>
               </h1>
               <p className="font-mono-code flex items-center gap-1.5 text-[10px] text-zinc-400">
-                <Database className="h-3 w-3 text-[#ff062b]" />
+                <Database className="h-3 w-3 text-[#ED102C]" />
                 {source === "mongodb" ? "Connected to MongoDB" : "Local JSON Store (set MONGODB_URI for MongoDB)"}
               </p>
             </div>
@@ -184,15 +205,15 @@ export default function AdminDashboard({
             <button
               type="button"
               onClick={() => setShowPreview((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-[#ff062b]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-[#ED102C]"
             >
-              <Eye className="h-3.5 w-3.5 text-[#ff062b]" />
+              <Eye className="h-3.5 w-3.5 text-[#ED102C]" />
               {showPreview ? "Hide Preview" : "Live Preview"}
             </button>
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-[#ff062b]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-[#ED102C]"
             >
               View Site <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -202,6 +223,13 @@ export default function AdminDashboard({
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-xs font-semibold text-zinc-400 hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#ED102C]/40 bg-[#ED102C]/10 px-3.5 py-2 text-xs font-semibold text-[#ED102C] hover:bg-[#ED102C]/20"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Logout
             </button>
             <button
               type="button"
@@ -217,8 +245,8 @@ export default function AdminDashboard({
       </header>
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#ff062b]/50 bg-[#140005] px-4 py-3 text-xs font-medium text-white shadow-2xl">
-          <CheckCircle2 className="h-4 w-4 text-[#ff062b]" />
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[#ED102C]/50 bg-[#140005] px-4 py-3 text-xs font-medium text-white shadow-2xl">
+          <CheckCircle2 className="h-4 w-4 text-[#ED102C]" />
           {toast}
         </div>
       )}
@@ -233,7 +261,7 @@ export default function AdminDashboard({
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 tab === t.id
-                  ? "bg-[#ff062b] text-white shadow-[0_6px_20px_-6px_rgba(255,6,43,0.7)]"
+                  ? "bg-[#ED102C] text-white shadow-[0_6px_20px_-6px_rgba(237,16,44,0.7)]"
                   : "border border-white/10 bg-[#111116] text-zinc-400 hover:text-white"
               }`}
             >
@@ -467,11 +495,11 @@ export default function AdminDashboard({
                   {content.services.map((s) => (
                     <div key={s.id} className="rounded-xl border border-white/10 bg-[#08080b] p-4">
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <span className="font-mono-code text-xs text-[#ff062b]">#{s.number} · {s.category}</span>
+                        <span className="font-mono-code text-xs text-[#ED102C]">#{s.number} · {s.category}</span>
                         <button
                           type="button"
                           onClick={() => removeService(s.id)}
-                          className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-[#ff062b]"
+                          className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-[#ED102C]"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> Remove
                         </button>
@@ -556,7 +584,7 @@ export default function AdminDashboard({
                 <h2 className="font-heading text-lg font-bold text-white">Incoming Enquiries ({enquiries.length})</h2>
                 {enquiries.length === 0 ? (
                   <p className="rounded-xl border border-white/10 bg-[#08080b] p-6 text-sm text-zinc-400">
-                    No enquiries yet. Submit a test enquiry on <Link href="/contact" className="text-[#ff062b] underline">/contact</Link> and it will appear here instantly.
+                    No enquiries yet. Submit a test enquiry on <Link href="/contact" className="text-[#ED102C] underline">/contact</Link> and it will appear here instantly.
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -591,31 +619,31 @@ export default function AdminDashboard({
 
           {/* LIVE PREVIEW PANEL */}
           {showPreview && (
-            <div className="rounded-2xl border border-[#ff062b]/30 bg-[#050507] p-6 shadow-[0_0_60px_-28px_rgba(255,6,43,0.4)]">
+            <div className="rounded-2xl border border-[#ED102C]/30 bg-[#080303] p-6 shadow-[0_0_60px_-28px_rgba(237,16,44,0.4)]">
               <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
                 <span className="font-mono-code flex items-center gap-2 text-xs text-[#ff2a4a]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff062b]" />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#ED102C]" />
                   Live Preview (updates as you type)
                 </span>
                 <span className="font-mono-code text-[10px] text-zinc-500">Click Save Changes to publish</span>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-gradient-to-br from-[#180005] via-[#07070b] to-[#050507] p-6">
+              <div className="rounded-xl border border-white/10 bg-gradient-to-br from-[#180005] via-[#07070b] to-[#080303] p-6">
                 <div className="mb-4 flex items-center gap-2">
                   <img src="/aevora-logo.png" alt="Logo" className="h-6 w-auto rounded" />
                   <span className="font-heading text-xs font-extrabold tracking-widest">
                     {content.brand.name}
-                    <span className="text-[#ff062b]">.</span> {content.brand.tagline}
+                    <span className="text-[#ED102C]">.</span> {content.brand.tagline}
                   </span>
                 </div>
 
-                <span className="mb-3 inline-block rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-3 py-1 text-[10px] text-rose-100">
+                <span className="mb-3 inline-block rounded-full border border-[#ED102C]/40 bg-[#ED102C]/10 px-3 py-1 text-[10px] text-rose-100">
                   {content.hero.badge}
                 </span>
 
                 <h3 className="font-heading text-2xl font-extrabold leading-tight text-white">
                   {content.hero.titleStart}{" "}
-                  <span className="text-[#ff062b]">{content.hero.titleHighlight}</span>{" "}
+                  <span className="text-[#ED102C]">{content.hero.titleHighlight}</span>{" "}
                   {content.hero.titleEnd}
                 </h3>
                 <p className="mt-3 text-xs leading-relaxed text-zinc-400">{content.hero.subtitle}</p>
@@ -632,7 +660,7 @@ export default function AdminDashboard({
                 <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-5 sm:grid-cols-4">
                   {content.stats.map((st, i) => (
                     <div key={i} className="rounded-lg border border-white/10 bg-black/40 p-2.5 text-center">
-                      <p className="font-heading text-lg font-extrabold text-[#ff062b]">{st.value}</p>
+                      <p className="font-heading text-lg font-extrabold text-[#ED102C]">{st.value}</p>
                       <p className="text-[10px] text-zinc-400">{st.label}</p>
                     </div>
                   ))}

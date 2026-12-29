@@ -27,7 +27,7 @@ export default async function BlogPage() {
             {content.blog.map((post, i) => (
               <GlassCard key={post.id} illustration={POST_ILLUST[i % POST_ILLUST.length]} className="flex flex-col rounded-2xl p-7">
                 <div className="font-mono-code mb-3 flex items-center gap-3 text-[11px] text-zinc-400">
-                  <span className="rounded-full border border-[#ff062b]/35 bg-[#ff062b]/10 px-2.5 py-0.5 text-[#ff4764]">
+                  <span className="rounded-full border border-[#ED102C]/35 bg-[#ED102C]/10 px-2.5 py-0.5 text-[#ff4764]">
                     {post.category}
                   </span>
                   <span>{post.date}</span>

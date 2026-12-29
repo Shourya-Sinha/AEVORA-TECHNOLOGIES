@@ -41,7 +41,7 @@ export default function Globe3D({ size = 260 }: { size?: number }) {
         className="absolute inset-0 rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(255,6,43,0.28) 0%, rgba(255,6,43,0.05) 45%, transparent 70%)",
+            "radial-gradient(circle at 50% 50%, rgba(237,16,44,0.28) 0%, rgba(237,16,44,0.05) 45%, transparent 70%)",
         }}
       />
 
@@ -57,13 +57,13 @@ export default function Globe3D({ size = 260 }: { size?: number }) {
       >
         {/* Core orb */}
         <div
-          className="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ff062b]/40 bg-[#ff062b]/[0.04] shadow-[inset_0_0_50px_rgba(255,6,43,0.15),0_0_60px_-20px_rgba(255,6,43,0.5)]"
+          className="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ED102C]/40 bg-[#ED102C]/[0.04] shadow-[inset_0_0_50px_rgba(237,16,44,0.15),0_0_60px_-20px_rgba(237,16,44,0.5)]"
         />
 
         {/* Equatorial crimson ring */}
         <div
-          className="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ff062b]/70"
-          style={{ transform: "rotateX(90deg) translateZ(0)", boxShadow: "0 0 18px 0 rgba(255,6,43,0.6)" }}
+          className="absolute left-1/2 top-1/2 h-[82%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ED102C]/70"
+          style={{ transform: "rotateX(90deg) translateZ(0)", boxShadow: "0 0 18px 0 rgba(237,16,44,0.6)" }}
         />
 
         {/* Longitude lines */}
@@ -102,7 +102,7 @@ export default function Globe3D({ size = 260 }: { size?: number }) {
           return (
             <span
               key={`pt-${i}`}
-              className="absolute block h-2 w-2 rounded-full bg-[#ff062b] shadow-[0_0_10px_#ff062b]"
+              className="absolute block h-2 w-2 rounded-full bg-[#ED102C] shadow-[0_0_10px_#ED102C]"
               style={{
                 left: "calc(50% + " + x + "%)",
                 top: "50%",
@@ -120,7 +120,7 @@ export default function Globe3D({ size = 260 }: { size?: number }) {
             key={`orb-${i}`}
             className="absolute inset-0 rounded-full"
             style={{
-              border: "1px dashed rgba(255,6,43,0.35)",
+              border: "1px dashed rgba(237,16,44,0.35)",
               borderRadius: "50%",
               animation: `satOrbit ${18 + i * 6}s linear infinite`,
               transformStyle: "preserve-3d",

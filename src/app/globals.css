@@ -1,16 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #050507;
-  --bg-2: #0a0a0d;
-  --surface: #111116;
-  --surface-2: #17171e;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-red: rgba(255, 6, 43, 0.42);
-  --red: #ff062b;
-  --red-bright: #ff2a4a;
-  --red-deep: #b8001d;
-  --red-glow: rgba(255, 6, 43, 0.48);
+  /* AEVORA brand palette — derived from the red geometric A logo */
+  --bg: #080303;          /* primary background (deep black) */
+  --bg-2: #110606;        /* secondary background */
+  --surface: #190909;     /* surface background */
+  --surface-2: #1f0c0c;   /* raised surface */
+  --border: rgba(237, 16, 44, 0.20);
+  --border-red: rgba(237, 16, 44, 0.45);
+  --red: #ED102C;          /* primary brand red */
+  --red-deep: #A90016;     /* deep red */
+  --red-bright: #FF3048;   /* bright red accent */
+  --red-glow: rgba(237, 16, 44, 0.5);
+  --text: #FFFFFF;         /* primary text */
+  --text-2: #B9B0B0;       /* secondary text */
+  --text-muted: #807777;   /* muted text */
+
+  /* Self-hosted font families (Fontsource) */
+  --font-sora: "Sora", system-ui, sans-serif;
+  --font-inter: "Inter", system-ui, sans-serif;
+  --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
 }
 
 html {
@@ -20,7 +29,7 @@ html {
 
 body {
   background-color: var(--bg);
-  color: #f5f5f7;
+  color: var(--text-2);
   font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -28,6 +37,105 @@ body {
 
 .font-heading { font-family: var(--font-sora), system-ui, sans-serif; }
 .font-mono-code { font-family: var(--font-jetbrains), ui-monospace, monospace; }
+
+/* ============================================================
+   AEVORA ANGULAR GEOMETRIC DESIGN LANGUAGE
+   Angular, sharp, architectural — inspired by the logo's A.
+   ============================================================ */
+
+/* Sharp geometric panel with red illuminated edge (replaces rounded boxes) */
+.a-panel {
+  position: relative;
+  background: linear-gradient(155deg, rgba(25, 9, 9, 0.85), rgba(8, 3, 3, 0.92));
+  border: 1px solid var(--border);
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%
+  );
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s, box-shadow 0.4s;
+}
+.a-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(237, 16, 44, 0.14), transparent 45%);
+  opacity: 0.6;
+  transition: opacity 0.4s;
+}
+.a-panel:hover {
+  border-color: var(--border-red);
+  box-shadow: 0 0 0 1px rgba(237, 16, 44, 0.25), 0 24px 60px -20px rgba(237, 16, 44, 0.45);
+  transform: translateY(-4px);
+}
+.a-panel:hover::after { opacity: 1; }
+
+/* Sharp geometric corner accent */
+.a-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--red);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+.a-corner.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.a-corner.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.a-corner.bl { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+.a-corner.br { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* Red illuminated edge line */
+.a-edge {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  height: 1px;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Sharp angular button */
+.a-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--red);
+  border: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+  box-shadow: 0 0 30px -8px rgba(237, 16, 44, 0.7);
+}
+.a-btn:hover { background: var(--red-bright); transform: translateY(-2px); box-shadow: 0 0 40px -6px rgba(237, 16, 44, 0.9); }
+.a-btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-red);
+  box-shadow: none;
+}
+.a-btn-ghost:hover { background: rgba(237, 16, 44, 0.12); border-color: var(--red); }
+
+/* Section heading kicker with angular red slash */
+.a-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--red-bright);
+}
+.a-kicker::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: var(--red);
+  display: inline-block;
+}
 
 /* ============================================================
    FUTURISTIC BACKGROUND LAYERS
@@ -50,7 +158,7 @@ body {
 .aurora-1 {
   width: 70vw;
   height: 70vw;
-  background: radial-gradient(circle, rgba(255, 6, 43, 0.95), transparent 70%);
+  background: radial-gradient(circle, rgba(237, 16, 44, 0.95), transparent 70%);
   top: -20vw;
   left: -14vw;
   animation: auroraDrift1 22s ease-in-out infinite;
@@ -106,7 +214,7 @@ body {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 6, 43, 0.2) 1px, transparent 1px),
+    linear-gradient(to right, rgba(237, 16, 44, 0.2) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 88px 88px;
   opacity: 1;
@@ -121,12 +229,12 @@ body {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 6, 43, 0.85) 20%,
+    rgba(237, 16, 44, 0.85) 20%,
     rgba(255, 255, 255, 0.85) 50%,
-    rgba(255, 6, 43, 0.85) 80%,
+    rgba(237, 16, 44, 0.85) 80%,
     transparent
   );
-  box-shadow: 0 0 18px 3px rgba(255, 6, 43, 0.8);
+  box-shadow: 0 0 18px 3px rgba(237, 16, 44, 0.8);
   opacity: 0;
 }
 .flow-h-1 { animation: flowH 9s linear infinite; top: 14%; }
@@ -152,12 +260,12 @@ body {
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(255, 6, 43, 0.8) 20%,
+    rgba(237, 16, 44, 0.8) 20%,
     rgba(255, 255, 255, 0.8) 50%,
-    rgba(255, 6, 43, 0.8) 80%,
+    rgba(237, 16, 44, 0.8) 80%,
     transparent
   );
-  box-shadow: 3px 0 18px 3px rgba(255, 6, 43, 0.8);
+  box-shadow: 3px 0 18px 3px rgba(237, 16, 44, 0.8);
   opacity: 0;
 }
 .flow-v-1 { animation: flowV 12s linear infinite; left: 10%; }
@@ -179,8 +287,8 @@ body {
   inset: 0;
   opacity: 0.55;
   background-image:
-    linear-gradient(30deg, rgba(255, 6, 43, 0.2) 1px, transparent 1px),
-    linear-gradient(150deg, rgba(255, 6, 43, 0.2) 1px, transparent 1px),
+    linear-gradient(30deg, rgba(237, 16, 44, 0.2) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(237, 16, 44, 0.2) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
   background-size: 56px 96px;
   background-position: 0 0, 0 0, 28px 48px;
@@ -189,8 +297,8 @@ body {
 /* Full-background square dot matrix — clearly visible */
 .square-dots-bg {
   background-image:
-    linear-gradient(rgba(255, 6, 43, 0.65) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(255, 6, 43, 0.65) 2px, transparent 2px);
+    linear-gradient(rgba(237, 16, 44, 0.65) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(237, 16, 44, 0.65) 2px, transparent 2px);
   background-size: 28px 28px;
   background-position: -1px -1px;
   -webkit-mask-image:
@@ -227,7 +335,7 @@ body {
   width: 100%;
   height: 200%;
   background-image:
-    linear-gradient(to right, rgba(255, 6, 43, 0.7) 1px, transparent 1px),
+    linear-gradient(to right, rgba(237, 16, 44, 0.7) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
   background-size: 56px 56px;
   transform: rotateX(68deg);
@@ -248,7 +356,7 @@ body {
   background: linear-gradient(
     to bottom,
     transparent,
-    rgba(255, 6, 43, 0.16) 50%,
+    rgba(237, 16, 44, 0.16) 50%,
     transparent
   );
   animation: scanSweep 9s ease-in-out infinite;
@@ -280,9 +388,9 @@ body {
   position: absolute;
   width: 92px;
   height: 92px;
-  border: 1.5px solid rgba(255, 6, 43, 0.72);
-  background: rgba(255, 6, 43, 0.06);
-  box-shadow: inset 0 0 22px rgba(255, 6, 43, 0.22);
+  border: 1.5px solid rgba(237, 16, 44, 0.72);
+  background: rgba(237, 16, 44, 0.06);
+  box-shadow: inset 0 0 22px rgba(237, 16, 44, 0.22);
   border-radius: 6px;
 }
 .face-front  { transform: rotateY(0deg) translateZ(46px); }
@@ -299,7 +407,7 @@ body {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  border: 1px dashed rgba(255, 6, 43, 0.26);
+  border: 1px dashed rgba(237, 16, 44, 0.26);
 }
 .orbit-ring-1 {
   width: 390px;
@@ -358,7 +466,7 @@ body {
   background: linear-gradient(
     125deg,
     transparent 28%,
-    rgba(255, 6, 43, 0.14) 50%,
+    rgba(237, 16, 44, 0.14) 50%,
     rgba(255, 255, 255, 0.06) 60%,
     transparent 72%
   );
@@ -369,14 +477,14 @@ body {
 }
 .card-glass:hover {
   transform: translateY(-8px) scale(1.015);
-  border-color: rgba(255, 6, 43, 0.6);
+  border-color: rgba(237, 16, 44, 0.6);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -1px 0 rgba(0, 0, 0, 0.4),
     inset 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 30px 60px -26px rgba(255, 6, 43, 0.55),
-    0 0 0 1px rgba(255, 6, 43, 0.25),
-    0 0 40px -16px rgba(255, 6, 43, 0.4);
+    0 30px 60px -26px rgba(237, 16, 44, 0.55),
+    0 0 0 1px rgba(237, 16, 44, 0.25),
+    0 0 40px -16px rgba(237, 16, 44, 0.4);
 }
 .card-glass:hover::after {
   transform: translateX(130%);
@@ -404,12 +512,12 @@ body {
   overflow: hidden;
   border-radius: 1rem;
   background: linear-gradient(155deg, rgba(34, 34, 46, 0.6), rgba(12, 12, 18, 0.82));
-  border: 1px solid rgba(255, 6, 43, 0.22);
+  border: 1px solid rgba(237, 16, 44, 0.22);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 18px 44px -26px rgba(255, 6, 43, 0.4);
+    0 18px 44px -26px rgba(237, 16, 44, 0.4);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
 }
 .card-glow::before {
@@ -418,7 +526,7 @@ body {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 6, 43, 0.5), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.15));
+  background: linear-gradient(135deg, rgba(237, 16, 44, 0.5), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.15));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -430,8 +538,8 @@ body {
   transform: translateY(-8px) scale(1.015);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 30px 60px -26px rgba(255, 6, 43, 0.6),
-    0 0 0 1px rgba(255, 6, 43, 0.3);
+    0 30px 60px -26px rgba(237, 16, 44, 0.6),
+    0 0 0 1px rgba(237, 16, 44, 0.3);
 }
 .card-glow:hover::before {
   opacity: 1;
@@ -447,10 +555,10 @@ body {
 .btn-crimson {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(120deg, #ff062b 0%, #d40022 50%, #ff3352 100%);
+  background: linear-gradient(120deg, #ED102C 0%, #d40022 50%, #ff3352 100%);
   background-size: 180% 180%;
   color: #ffffff;
-  box-shadow: 0 12px 34px -10px rgba(255, 6, 43, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 34px -10px rgba(237, 16, 44, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background-position 0.4s ease;
 }
 .btn-crimson::before {
@@ -466,7 +574,7 @@ body {
 .btn-crimson:hover {
   transform: translateY(-3px) scale(1.02);
   background-position: 100% 0;
-  box-shadow: 0 20px 48px -10px rgba(255, 6, 43, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 20px 48px -10px rgba(237, 16, 44, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 .btn-crimson:hover::before {
   left: 130%;
@@ -476,14 +584,14 @@ body {
    FUTURISTIC PAGE HERO & TYPOGRAPHY
    ============================================================ */
 .hero-glow-text {
-  text-shadow: 0 0 24px rgba(255, 6, 43, 0.5), 0 0 48px rgba(255, 6, 43, 0.25);
+  text-shadow: 0 0 24px rgba(237, 16, 44, 0.5), 0 0 48px rgba(237, 16, 44, 0.25);
 }
 
 .eyebrow-chip {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 6, 43, 0.08);
-  border: 1px solid rgba(255, 6, 43, 0.35);
+  background: rgba(237, 16, 44, 0.08);
+  border: 1px solid rgba(237, 16, 44, 0.35);
   backdrop-filter: blur(10px);
 }
 
@@ -515,7 +623,7 @@ body {
   100% { background-position: 200% 0; }
 }
 .text-shimmer {
-  background: linear-gradient(90deg, #ff062b, #ff5a7a, #ffffff, #ff5a7a, #ff062b);
+  background: linear-gradient(90deg, #ED102C, #ff5a7a, #ffffff, #ff5a7a, #ED102C);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
