@@ -24,6 +24,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Offset for the fixed navbar so anchor jumps land below it. */
+  scroll-padding-top: 90px;
   background-color: var(--bg);
 }
 
@@ -784,9 +786,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
-  /* Safety net: if JS never hydrates, the overlay still fades out after 3.2s. */
-  animation: preloaderSafety 3.2s ease 3.2s forwards;
+  overflow: hidden;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+  /* Safety net: if JS never hydrates, the overlay still fades out after 3.6s. */
+  animation: preloaderSafety 3.6s ease 3.6s forwards;
 }
 @keyframes preloaderSafety {
   0% { opacity: 1; visibility: visible; }
@@ -797,6 +800,8 @@ body {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* Stage 1 — the giant A ascends into place */
 .preloader-a {
   font-family: var(--font-sora), system-ui, sans-serif;
   font-weight: 800;
@@ -804,21 +809,94 @@ body {
   letter-spacing: -0.04em;
   color: var(--text);
   position: relative;
+  text-shadow: 0 0 60px rgba(237, 16, 44, 0.25);
 }
 .preloader-a::after {
   content: "";
   position: absolute;
   left: 0;
-  bottom: -0.1em;
-  height: 0.12em;
-  background: var(--red);
+  bottom: -0.08em;
+  height: 0.1em;
+  width: 100%;
+  background: linear-gradient(90deg, var(--red), var(--brightred));
   transform: scaleX(0);
   transform-origin: left;
-  animation: preloadBar 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  box-shadow: 0 0 14px 2px rgba(237, 16, 44, 0.7);
+  animation: preloadBar 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
-@keyframes preloadBar {
-  0% { transform: scaleX(0); }
-  100% { transform: scaleX(1); }
+@keyframes preAscend {
+  0% { opacity: 0; transform: translateY(0.3em) scale(0.9); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* Stage 2 — wordmark characters reveal one-by-one */
+.preloader-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.5em) scale(0.6);
+  filter: blur(6px);
+  color: var(--text);
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease, text-shadow 0.3s ease;
+}
+.preloader-char.is-on {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+/* Characters already revealed glow subtly to build energy toward the sweep */
+.preloader-char.is-glow {
+  text-shadow: 0 0 18px rgba(237, 16, 44, 0.55), 0 0 4px rgba(255, 48, 72, 0.6);
+  color: #ffffff;
+}
+
+/* Stage 4 — glowing electrical sweep line across the wordmark */
+.preloader-sweep {
+  position: absolute;
+  top: -2.2em;
+  bottom: -2.2em;
+  left: 0;
+  width: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(237, 16, 44, 0.0) 12%,
+    var(--red) 50%,
+    var(--brightred) 60%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 22px 4px rgba(237, 16, 44, 0.9),
+    0 0 60px 14px rgba(237, 16, 44, 0.45);
+  opacity: 0;
+}
+.preloader .preloader-sweep {
+  /* position relative to the wordmark container */
+}
+.is-hidden .preloader-sweep,
+.preloader.is-hidden .preloader-sweep {
+  opacity: 0;
+}
+
+/* When ready, animate the sweep across the wordmark + electric pulse */
+.preloader [data-sweep] {
+  position: relative;
+}
+.preloader.is-ready .preloader-sweep,
+.preloader.ready .preloader-sweep {
+  opacity: 1;
+  width: 100%;
+  animation: sweepAcross 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+             electricPulse 0.9s ease-in-out infinite;
+}
+@keyframes sweepAcross {
+  0% { width: 0; opacity: 0; transform: translateX(0); }
+  12% { opacity: 1; }
+  100% { width: 100%; opacity: 0; transform: translateX(0); }
+}
+@keyframes electricPulse {
+  0%, 100% { box-shadow: 0 0 16px 3px rgba(237, 16, 44, 0.7), 0 0 40px 8px rgba(237, 16, 44, 0.3); }
+  50% { box-shadow: 0 0 30px 8px rgba(255, 48, 72, 1), 0 0 70px 18px rgba(237, 16, 44, 0.6); }
 }
 
 @media (prefers-reduced-motion: reduce) {
