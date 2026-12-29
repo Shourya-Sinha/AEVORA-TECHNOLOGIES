@@ -3,50 +3,87 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 /**
- * Cinematic loading experience — the exact sequence requested:
- *   1. The big capital "A" appears, centered, coming in from anywhere.
- *   2. Small letters fly in FROM THE SCREEN EDGES (any side) and
- *      assemble to form the company name "AEVORA TECHNOLOGIES".
- *   3. Just below the name, the slogan shows — small form, about half
- *      the width of the company name.
- *   4. A glowing line with a glowing head draws across, only as wide as
- *      the company name, fully displayed.
- *   5. The overlay then fades out.
+ * Cinematic AEVORA TECHNOLOGIES logo-assembly preloader.
  *
- * BULLETPROOF: the overlay hides via THREE independent mechanisms so it
- * can never get stuck:
- *   1. A CSS animation on the overlay itself (preloaderSafety) that fades
- *      it out after a delay — runs even if all JS fails to hydrate.
- *   2. A JS setTimeout on mount.
- *   3. A window `load` event listener.
- *   (+ instant hide under prefers-reduced-motion.)
+ * Exact sequence:
+ *   STEP 1 — Giant central geometric A (the real logo mark) scales up
+ *            into the centre with cinematic red illumination.
+ *   STEP 2 — Individual letters fly in FROM ALL DIRECTIONS (top, bottom,
+ *            left, right, diagonals) at different distances/delays and
+ *            assemble: "AEVORA" first, then the smaller "TECHNOLOGIES".
+ *   STEP 3 — The real project slogan reveals underneath — smaller, ~half
+ *            the wordmark width, fade + upward motion.
+ *   STEP 4 — Thin horizontal red glowing lines draw in from both sides
+ *            toward the centre, each with a bright glowing head and a
+ *            subtle illuminated trail, symmetrically aligned.
+ *   STEP 5 — The complete logo composition holds briefly.
+ *   STEP 6 — Cinematic transition (red illumination spreading + scale +
+ *            opacity) into the website.
+ *
+ * BULLETPROOF: hides via three independent mechanisms so it can never
+ * stick: CSS preloaderSafety safety-net fade, JS setTimeout, and a
+ * window `load` listener (+ instant hide under reduced-motion).
+ *
+ * SHOWS ONCE PER SESSION: a sessionStorage guard prevents re-showing on
+ * client-side remounts / navigation.
  */
-const WORD = "AEVORA TECHNOLOGIES";
-const SLOGAN = "Architecting Tomorrow's Digital Infrastructure";
+const WORD1 = "AEVORA";
+const WORD2 = "TECHNOLOGIES";
+const SLOGAN = "Engineering digital systems built for scale.";
 
-// Edge origins each letter flies in from. Large offsets push them to the
-// screen edges so they visibly enter "from anywhere" and converge.
+// 8 flight directions (unit vectors).
 const DIRS = [
-  { dx: "62vw", dy: "0", rot: 24 }, // from right
-  { dx: "-62vw", dy: "0", rot: -24 }, // from left
-  { dx: "0", dy: "-56vh", rot: -14 }, // from top
-  { dx: "-62vw", dy: "0", rot: -22 }, // from left
-  { dx: "62vw", dy: "0", rot: 22 }, // from right
-  { dx: "0", dy: "50vh", rot: 16 }, // from bottom
+  { ux: 0, uy: -1 }, // top
+  { ux: 0, uy: 1 }, // bottom
+  { ux: -1, uy: 0 }, // left
+  { ux: 1, uy: 0 }, // right
+  { ux: -1, uy: -1 }, // top-left
+  { ux: 1, uy: -1 }, // top-right
+  { ux: -1, uy: 1 }, // bottom-left
+  { ux: 1, uy: 1 }, // bottom-right
 ];
 
-type Step = "a" | "assemble" | "slogan" | "line" | "done";
+// Per-letter flight distances (vw/vh) — varied so letters start at
+// different distances from the centre.
+const DISTS = [
+  78, 62, 88, 70, 66, 82, 74, 60, 86, 72, 68, 80, 64, 84, 76, 60, 72,
+];
+
+type Step = "a" | "assemble" | "slogan" | "lines" | "done";
+
+const SESSION_KEY = "aevora_preloader_shown";
 
 export default function Preloader() {
   const [step, setStep] = useState<Step>("a");
   const [hidden, setHidden] = useState(false);
   const timers = useRef<number[]>([]);
 
-  // Deterministic, well-spread edge directions per letter.
-  const dirs = useMemo(
-    () => WORD.split("").map((_, i) => DIRS[(i * 5 + 1) % DIRS.length]),
-    []
-  );
+  // Precompute per-letter flight params for both wordmark lines.
+  const letters = useMemo(() => {
+    const build = (word: string, startIdx: number) =>
+      word
+        .split("")
+        .map((ch, i) => {
+          const idx = startIdx + i;
+          const dir = DIRS[idx % DIRS.length];
+          const dist = DISTS[idx % DISTS.length];
+          const rot = (idx % 2 === 0 ? 1 : -1) * (12 + (idx % 5) * 4);
+          return {
+            ch,
+            dx: `${(dir.ux * dist).toFixed(0)}vw`,
+            dy: `${(dir.uy * dist).toFixed(0)}vh`,
+            rot: `${rot}deg`,
+            delay: 0, // set below
+          };
+        });
+    const w1 = build(WORD1, 0);
+    // line 2 starts after line 1's last letter + a gap
+    const line1Dur = (WORD1.length - 1) * 0.08;
+    const w2 = build(WORD2, WORD1.length + 3);
+    w1.forEach((l, i) => (l.delay = i * 0.08));
+    w2.forEach((l, i) => (l.delay = line1Dur + 0.22 + i * 0.06));
+    return { w1, w2 };
+  }, []);
 
   useEffect(() => {
     const clearAll = () => {
@@ -55,39 +92,62 @@ export default function Preloader() {
     };
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+
+    // Show once per session.
+    let alreadyShown = false;
+    try {
+      alreadyShown = sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {
+      alreadyShown = false;
+    }
+
+    if (alreadyShown || reduce) {
+      // Skip the animation entirely (already shown this session / reduced motion).
       setStep("done");
-      const t = setTimeout(() => setHidden(true), 250);
+      const t = setTimeout(() => setHidden(true), reduce ? 0 : 250);
+      if (!alreadyShown) {
+        try {
+          sessionStorage.setItem(SESSION_KEY, "1");
+        } catch {
+          /* ignore */
+        }
+      }
       return () => clearTimeout(t);
     }
 
-    // Big A ascends immediately via CSS. Letters assemble staggered.
-    const assembleStart = 480;
-    const charDelay = 110;
-    timers.current.push(
-      window.setTimeout(() => setStep("assemble"), assembleStart)
-    );
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      /* ignore */
+    }
 
-    // Slogan appears just after the last letter assembles.
-    const sloganAt = assembleStart + WORD.length * charDelay + 220;
+    // STEP 1: A is animating in via CSS from mount.
+    // STEP 2: start the letter assembly.
+    const assembleAt = 450;
+    timers.current.push(window.setTimeout(() => setStep("assemble"), assembleAt));
+
+    // STEP 3: slogan after the last letter lands.
+    const lastDelay =
+      letters.w2[letters.w2.length - 1].delay + 0.6;
+    const sloganAt = assembleAt + lastDelay * 1000 + 250;
     timers.current.push(window.setTimeout(() => setStep("slogan"), sloganAt));
 
-    // Glowing line draws across after the slogan.
-    const lineAt = sloganAt + 650;
-    timers.current.push(window.setTimeout(() => setStep("line"), lineAt));
+    // STEP 4: glowing lines.
+    const linesAt = sloganAt + 650;
+    timers.current.push(window.setTimeout(() => setStep("lines"), linesAt));
 
-    // Hold the fully-displayed line, then dismiss.
-    const doneAt = lineAt + 1700;
+    // STEP 5 -> 6: hold, then transition out.
+    const doneAt = linesAt + 1700;
     timers.current.push(window.setTimeout(() => setStep("done"), doneAt));
-    timers.current.push(window.setTimeout(() => setHidden(true), doneAt + 220));
+    timers.current.push(window.setTimeout(() => setHidden(true), doneAt + 480));
 
-    // (2) JS hard-stop timeout.
-    timers.current.push(window.setTimeout(() => setHidden(true), 5400));
+    // Hard-stop fallback.
+    timers.current.push(window.setTimeout(() => setHidden(true), 6600));
 
-    // (3) Hide when the window finishes loading.
+    // Hide when the window finishes loading.
     const onLoad = () => setHidden(true);
     if (document.readyState === "complete") {
-      timers.current.push(window.setTimeout(onLoad, 1200));
+      timers.current.push(window.setTimeout(onLoad, 1400));
     } else {
       window.addEventListener("load", onLoad);
     }
@@ -98,76 +158,101 @@ export default function Preloader() {
     };
   }, []);
 
-  const charsOn = step !== "a"; // letters visible from assemble onward
-  const showSlogan = step === "slogan" || step === "line" || step === "done";
-  const showLine = step === "line" || step === "done";
+  const charsOn = step !== "a";
+  const showSlogan = step === "slogan" || step === "lines" || step === "done";
+  const showLines = step === "lines" || step === "done";
+  const isDone = step === "done";
 
   return (
     <div
-      className={`preloader ${hidden ? "is-hidden" : ""} ${step === "done" ? "is-done" : ""}`}
+      className={`preloader ${isDone ? "is-done" : ""} ${hidden ? "is-hidden" : ""}`}
       aria-hidden={hidden}
       role="status"
       aria-label="Loading AEVORA Technologies"
     >
-      {/* Atmospheric backdrop */}
+      {/* Subtle atmospheric red illumination behind the composition */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ED102C]/20 blur-[100px]" />
-        <div
-          className="absolute inset-x-0 bottom-1/4 h-px opacity-50"
-          style={{ background: "linear-gradient(90deg, transparent, #ED102C, transparent)", boxShadow: "0 0 18px 2px #ED102C" }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(#ED102C 1px, transparent 1px), linear-gradient(90deg, #ED102C 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-        />
+        <div className="preloader-ambient" />
       </div>
 
-      <div className="preloader-stack">
-        {/* Stage 1 — the big A, centered, ascending in from anywhere */}
+      <div className={`preloader-stack ${isDone ? "is-leaving" : ""}`}>
+        {/* STEP 1 — giant central geometric A (real logo mark) */}
         <div
           className="preloader-a"
-          style={{ animation: "preAscend 0.7s cubic-bezier(0.16, 1, 0.3, 1) both" }}
+          style={{ animation: "preAInto 0.7s cubic-bezier(0.16, 1, 0.3, 1) both" }}
         >
-          A
+          <img
+            src="/aevora-mark.png"
+            alt="AEVORA"
+            className="preloader-a-img"
+            draggable={false}
+          />
         </div>
 
-        {/* Stages 2–4 — wordmark (letters fly in from edges), slogan, glowing line */}
+        {/* STEP 2 — wordmark: letters fly in from all directions */}
         <div className="preloader-word">
-          {/* Stage 2 — company name, letters assemble from screen edges */}
-          <div className="preloader-name">
-            {WORD.split("").map((ch, i) => (
+          <div className="preloader-line1">
+            {letters.w1.map((l, i) => (
               <span
                 key={i}
                 className={`preloader-char ${charsOn ? "is-on" : ""}`}
                 style={
                   {
-                    "--dx": dirs[i].dx,
-                    "--dy": dirs[i].dy,
-                    "--rot": `${dirs[i].rot}deg`,
-                    animationDelay: `${i * 0.05}s`,
+                    "--dx": l.dx,
+                    "--dy": l.dy,
+                    "--rot": l.rot,
+                    animationDelay: `${l.delay}s`,
                   } as React.CSSProperties
                 }
               >
-                {ch === " " ? "\u00A0" : ch}
+                {l.ch}
+              </span>
+            ))}
+          </div>
+          <div className="preloader-line2">
+            {letters.w2.map((l, i) => (
+              <span
+                key={i}
+                className={`preloader-char ${charsOn ? "is-on" : ""}`}
+                style={
+                  {
+                    "--dx": l.dx,
+                    "--dy": l.dy,
+                    "--rot": l.rot,
+                    animationDelay: `${l.delay}s`,
+                  } as React.CSSProperties
+                }
+              >
+                {l.ch}
               </span>
             ))}
           </div>
 
-          {/* Stage 3 — slogan, small form, half the company-name width */}
+          {/* STEP 3 — slogan */}
           <div className={`preloader-slogan ${showSlogan ? "is-on" : ""}`}>
             {SLOGAN}
           </div>
 
-          {/* Stage 4 — glowing line with glowing head, full company-name width */}
-          <div className="preloader-line-wrap">
-            <span className={`preloader-line ${showLine ? "is-on" : ""}`} />
+          {/* STEP 4 — symmetric glowing lines */}
+          <div className="preloader-lines">
+            <div className={`glow-line ${showLines ? "is-on" : ""}`}>
+              <span className="glow-fill lf" />
+              <span className="glow-fill rf" />
+              <span className="glow-head lh" />
+              <span className="glow-head rh" />
+            </div>
+            <div className={`glow-line ${showLines ? "is-on" : ""}`}>
+              <span className="glow-fill lf" />
+              <span className="glow-fill rf" />
+              <span className="glow-head lh" />
+              <span className="glow-head rh" />
+            </div>
           </div>
         </div>
       </div>
+
+      {/* STEP 6 — red illumination spread during transition */}
+      <div className="preloader-flash" aria-hidden="true" />
     </div>
   );
 }
