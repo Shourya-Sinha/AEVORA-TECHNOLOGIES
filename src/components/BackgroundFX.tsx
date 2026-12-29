@@ -3,17 +3,19 @@
 import React, { useEffect, useRef, useState } from "react";
 
 /**
- * Full-viewport vivid futuristic background system with prominent
- * illustrative data-flow visuals (designed to be clearly visible,
- * not a near-black void):
- * - Bright drifting aurora gradient blobs (crimson / magenta / rose)
- * - Animated flowing horizontal & vertical light streaks
- * - Hex grid texture
- * - Square dot matrix
+ * Full-viewport, MAXIMALLY VIVID futuristic background system.
+ * Designed to be unmistakably colorful and illustrative — never a
+ * flat dark void. Every layer is pushed to high visibility:
+ *
+ * - Full-screen saturated crimson/magenta/rose color wash (not just corners)
+ * - A strong central glow behind the content area
+ * - Large bright drifting aurora blobs covering the whole viewport
+ * - Larger floating glowing orbs
+ * - Animated flowing horizontal & vertical light streaks (thick, bright)
+ * - Hex grid + square dot matrix textures (clearly visible)
  * - 3D perspective receding floor grid
  * - Sweeping crimson scanline
- * - Prominent glowing data-flow nodes + connection arcs (network look)
- * - Floating glowing orbs
+ * - Prominent large glowing data-flow network nodes + connection arcs
  * - Interactive cursor spotlight
  */
 export default function BackgroundFX() {
@@ -35,33 +37,43 @@ export default function BackgroundFX() {
   }, []);
 
   return (
-    <div ref={ref} className="fixed inset-0 -z-10 overflow-hidden bg-[#07060a]" aria-hidden="true">
-      {/* Rich base gradient wash — colorful, not flat black */}
+    <div ref={ref} className="fixed inset-0 -z-10 overflow-hidden bg-[#0a0408]" aria-hidden="true">
+      {/* Full-screen saturated base color wash — colorful across the whole screen */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 15% 10%, rgba(255,6,43,0.22), transparent 55%), " +
-            "radial-gradient(ellipse 60% 50% at 85% 20%, rgba(255,40,110,0.18), transparent 55%), " +
-            "radial-gradient(ellipse 70% 60% at 80% 90%, rgba(180,20,80,0.2), transparent 55%), " +
-            "radial-gradient(ellipse 60% 50% at 20% 85%, rgba(255,6,43,0.16), transparent 55%), " +
-            "linear-gradient(160deg, #120408 0%, #0a0610 40%, #07060a 100%)",
+            "radial-gradient(ellipse 80% 60% at 12% 12%, rgba(255,6,43,0.35), transparent 50%), " +
+            "radial-gradient(ellipse 75% 60% at 88% 18%, rgba(255,40,110,0.32), transparent 50%), " +
+            "radial-gradient(ellipse 80% 65% at 82% 88%, rgba(180,20,80,0.34), transparent 50%), " +
+            "radial-gradient(ellipse 75% 60% at 18% 85%, rgba(255,6,43,0.3), transparent 50%), " +
+            "linear-gradient(160deg, #1a0509 0%, #120409 45%, #0a0408 100%)",
         }}
       />
 
-      {/* Bright drifting aurora blobs */}
+      {/* Strong central glow behind the content area */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,6,43,0.22), rgba(255,40,110,0.1) 40%, transparent 70%)",
+        }}
+      />
+
+      {/* Large bright drifting aurora blobs covering the whole viewport */}
       <div className="aurora-bg">
         <div className="aurora-blob aurora-1" />
         <div className="aurora-blob aurora-2" />
         <div className="aurora-blob aurora-3" />
         <div className="aurora-blob aurora-4" />
+        <div className="aurora-blob aurora-5" />
       </div>
 
-      {/* Floating glowing orbs (clearly visible) */}
-      <Orb pos="top-left" color="rgba(255,6,43,0.5)" size={220} />
-      <Orb pos="top-right" color="rgba(255,40,110,0.4)" size={260} />
-      <Orb pos="bottom-left" color="rgba(180,20,80,0.45)" size={240} />
-      <Orb pos="bottom-right" color="rgba(255,6,43,0.4)" size={200} />
+      {/* Larger floating glowing orbs */}
+      <Orb pos="top-left" color="rgba(255,6,43,0.6)" size={320} />
+      <Orb pos="top-right" color="rgba(255,40,110,0.55)" size={360} />
+      <Orb pos="bottom-left" color="rgba(180,20,80,0.6)" size={340} />
+      <Orb pos="bottom-right" color="rgba(255,6,43,0.55)" size={300} />
 
       {/* Hex grid texture */}
       <div className="hex-bg" />
@@ -72,12 +84,14 @@ export default function BackgroundFX() {
       <div className="flow-h flow-h-3" />
       <div className="flow-h flow-h-4" />
       <div className="flow-h flow-h-5" />
+      <div className="flow-h flow-h-6" />
 
       {/* Flowing vertical light streaks */}
       <div className="flow-v flow-v-1" />
       <div className="flow-v flow-v-2" />
       <div className="flow-v flow-v-3" />
       <div className="flow-v flow-v-4" />
+      <div className="flow-v flow-v-5" />
 
       {/* Light grid lines */}
       <div className="light-lines-bg" />
@@ -100,26 +114,26 @@ export default function BackgroundFX() {
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(255,6,43,0.2), rgba(255,6,43,0.06) 25%, transparent 55%)`,
+          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(255,6,43,0.3), rgba(255,6,43,0.1) 22%, transparent 55%)`,
           transition: "background 0.3s ease",
           pointerEvents: "none",
         }}
       />
 
-      {/* Subtle top & bottom vignette for depth (lighter so center stays vivid) */}
+      {/* Light top & bottom vignette for depth (kept light so center stays vivid) */}
       <div
-        className="absolute inset-x-0 top-0 h-32"
-        style={{ background: "linear-gradient(to bottom, rgba(7,6,10,0.5), transparent)" }}
+        className="absolute inset-x-0 top-0 h-40"
+        style={{ background: "linear-gradient(to bottom, rgba(10,4,8,0.4), transparent)" }}
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-32"
-        style={{ background: "linear-gradient(to top, rgba(7,6,10,0.5), transparent)" }}
+        className="absolute inset-x-0 bottom-0 h-40"
+        style={{ background: "linear-gradient(to top, rgba(10,4,8,0.4), transparent)" }}
       />
     </div>
   );
 }
 
-/** Floating glowing orb */
+/** Large floating glowing orb */
 function Orb({
   pos,
   color,
@@ -130,16 +144,16 @@ function Orb({
   size: number;
 }) {
   const positions: Record<string, string> = {
-    "top-left": "-8% -6%",
-    "top-right": "auto -6%",
-    "bottom-left": "-8% auto",
+    "top-left": "-6% -4%",
+    "top-right": "auto -4%",
+    "bottom-left": "-6% auto",
     "bottom-right": "auto auto",
   };
-  const rightFor = pos === "top-right" || pos === "bottom-right" ? "-8%" : "auto";
-  const bottomFor = pos === "bottom-left" || pos === "bottom-right" ? "-6%" : "auto";
+  const rightFor = pos === "top-right" || pos === "bottom-right" ? "-6%" : "auto";
+  const bottomFor = pos === "bottom-left" || pos === "bottom-right" ? "-4%" : "auto";
   return (
     <div
-      className="absolute rounded-full blur-2xl"
+      className="absolute rounded-full blur-3xl"
       style={{
         width: size,
         height: size,
@@ -147,23 +161,23 @@ function Orb({
         left: positions[pos].split(" ")[1] === "auto" ? "auto" : positions[pos].split(" ")[1],
         right: rightFor,
         bottom: bottomFor,
-        background: `radial-gradient(circle, ${color}, transparent 70%)`,
-        animation: `orbFloat ${10 + (size % 5)}s ease-in-out infinite`,
+        background: `radial-gradient(circle, ${color}, transparent 65%)`,
+        animation: `orbFloat ${11 + (size % 5)}s ease-in-out infinite`,
         pointerEvents: "none",
       }}
     />
   );
 }
 
-/** Prominent data-flow network: glowing pulsing nodes + connection lines */
+/** Prominent data-flow network: large glowing pulsing nodes + connection lines */
 function DataFlowField() {
-  const nodes = Array.from({ length: 20 });
+  const nodes = Array.from({ length: 24 });
   const positions = nodes.map((_, i) => ({
-    left: 6 + ((i * 47) % 88),
-    top: 6 + ((i * 61) % 88),
-    delay: (i * 0.5).toFixed(2),
-    dur: (3 + (i % 6)).toFixed(2),
-    size: i % 3 === 0 ? 8 : 5,
+    left: 4 + ((i * 43) % 92),
+    top: 4 + ((i * 57) % 92),
+    delay: (i * 0.45).toFixed(2),
+    dur: (3 + (i % 7)).toFixed(2),
+    size: i % 3 === 0 ? 12 : 8,
   }));
 
   return (
@@ -179,16 +193,16 @@ function DataFlowField() {
               y1={`${p.top}%`}
               x2={`${next.left}%`}
               y2={`${next.top}%`}
-              stroke="rgba(255,6,43,0.22)"
-              strokeWidth="1"
-              strokeDasharray="4 6"
+              stroke="rgba(255,6,43,0.3)"
+              strokeWidth="1.2"
+              strokeDasharray="5 7"
               style={{ animation: `dataLine ${p.dur}s linear infinite`, animationDelay: `${p.delay}s` }}
             />
           );
         })}
       </svg>
 
-      {/* Glowing pulsing data nodes */}
+      {/* Large glowing pulsing data nodes */}
       {positions.map((p, i) => (
         <span
           key={`node-${i}`}
@@ -199,7 +213,7 @@ function DataFlowField() {
             width: `${p.size}px`,
             height: `${p.size}px`,
             backgroundColor: "#ff062b",
-            boxShadow: "0 0 14px 2px rgba(255,6,43,0.85)",
+            boxShadow: "0 0 20px 4px rgba(255,6,43,0.9), 0 0 40px 8px rgba(255,6,43,0.4)",
             animation: `dataNodePulse ${p.dur}s ease-in-out infinite`,
             animationDelay: `${p.delay}s`,
           }}
@@ -208,17 +222,17 @@ function DataFlowField() {
 
       <style>{`
         @keyframes dataNodePulse {
-          0%, 100% { opacity: 0.4; transform: scale(0.7); }
-          50% { opacity: 1; transform: scale(1.5); }
+          0%, 100% { opacity: 0.55; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.6); }
         }
         @keyframes dataLine {
-          0% { stroke-dashoffset: 0; opacity: 0.15; }
-          50% { opacity: 0.45; }
-          100% { stroke-dashoffset: -20; opacity: 0.15; }
+          0% { stroke-dashoffset: 0; opacity: 0.25; }
+          50% { opacity: 0.6; }
+          100% { stroke-dashoffset: -24; opacity: 0.25; }
         }
         @keyframes orbFloat {
-          0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.85; }
-          50% { transform: translate(20px, -15px) scale(1.1); opacity: 1; }
+          0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+          50% { transform: translate(24px, -18px) scale(1.12); opacity: 1; }
         }
       `}</style>
     </div>

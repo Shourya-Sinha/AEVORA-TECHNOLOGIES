@@ -33,7 +33,7 @@ body {
    FUTURISTIC BACKGROUND LAYERS
    ============================================================ */
 
-/* Aurora gradient mesh — bright crimson/magenta/rose drifting glows */
+/* Aurora gradient mesh — MAXIMALLY BRIGHT crimson/magenta/rose drifting glows */
 .aurora-bg {
   position: absolute;
   inset: 0;
@@ -43,54 +43,62 @@ body {
 .aurora-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.7;
+  filter: blur(60px);
+  opacity: 0.95;
   mix-blend-mode: screen;
 }
 .aurora-1 {
-  width: 65vw;
-  height: 65vw;
-  background: radial-gradient(circle, rgba(255, 6, 43, 0.7), transparent 70%);
-  top: -18vw;
-  left: -12vw;
+  width: 70vw;
+  height: 70vw;
+  background: radial-gradient(circle, rgba(255, 6, 43, 0.95), transparent 70%);
+  top: -20vw;
+  left: -14vw;
   animation: auroraDrift1 22s ease-in-out infinite;
 }
 .aurora-2 {
-  width: 60vw;
-  height: 60vw;
-  background: radial-gradient(circle, rgba(255, 40, 110, 0.6), transparent 70%);
-  bottom: -22vw;
-  right: -12vw;
+  width: 65vw;
+  height: 65vw;
+  background: radial-gradient(circle, rgba(255, 40, 110, 0.9), transparent 70%);
+  bottom: -24vw;
+  right: -14vw;
   animation: auroraDrift2 26s ease-in-out infinite;
 }
 .aurora-3 {
-  width: 48vw;
-  height: 48vw;
-  background: radial-gradient(circle, rgba(200, 30, 90, 0.55), transparent 70%);
-  top: 35%;
-  left: 40%;
+  width: 55vw;
+  height: 55vw;
+  background: radial-gradient(circle, rgba(200, 30, 90, 0.85), transparent 70%);
+  top: 30%;
+  left: 38%;
   animation: auroraDrift3 30s ease-in-out infinite;
 }
 .aurora-4 {
-  width: 42vw;
-  height: 42vw;
-  background: radial-gradient(circle, rgba(255, 80, 130, 0.45), transparent 70%);
+  width: 48vw;
+  height: 48vw;
+  background: radial-gradient(circle, rgba(255, 80, 130, 0.8), transparent 70%);
   top: 55%;
-  left: 15%;
+  left: 12%;
   animation: auroraDrift1 34s ease-in-out infinite reverse;
+}
+.aurora-5 {
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(255, 60, 95, 0.75), transparent 70%);
+  top: 18%;
+  right: 20%;
+  animation: auroraDrift2 38s ease-in-out infinite;
 }
 
 @keyframes auroraDrift1 {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(8vw, 6vh) scale(1.18); }
+  50% { transform: translate(8vw, 6vh) scale(1.2); }
 }
 @keyframes auroraDrift2 {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-7vw, -5vh) scale(1.22); }
+  50% { transform: translate(-7vw, -5vh) scale(1.25); }
 }
 @keyframes auroraDrift3 {
-  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
-  50% { transform: translate(-5vw, 4vh) scale(1.12); opacity: 0.85; }
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+  50% { transform: translate(-5vw, 4vh) scale(1.15); opacity: 1; }
 }
 
 /* Flowing horizontal & vertical light lines with glow (full viewport) */
@@ -98,34 +106,35 @@ body {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 6, 43, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 6, 43, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 88px 88px;
-  opacity: 0.9;
+  opacity: 1;
 }
 
-/* Animated flowing horizontal light streaks */
+/* Animated flowing horizontal light streaks — thick & bright */
 .flow-h {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1.5px;
+  height: 2px;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 6, 43, 0.7) 20%,
-    rgba(255, 255, 255, 0.7) 50%,
-    rgba(255, 6, 43, 0.7) 80%,
+    rgba(255, 6, 43, 0.85) 20%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 6, 43, 0.85) 80%,
     transparent
   );
-  box-shadow: 0 0 14px 2px rgba(255, 6, 43, 0.7);
+  box-shadow: 0 0 18px 3px rgba(255, 6, 43, 0.8);
   opacity: 0;
 }
-.flow-h-1 { animation: flowH 9s linear infinite; top: 16%; }
-.flow-h-2 { animation: flowH 13s linear infinite 3s; top: 34%; }
-.flow-h-3 { animation: flowH 11s linear infinite 6s; top: 52%; }
-.flow-h-4 { animation: flowH 15s linear infinite 1s; top: 70%; }
-.flow-h-5 { animation: flowH 12s linear infinite 8s; top: 86%; }
+.flow-h-1 { animation: flowH 9s linear infinite; top: 14%; }
+.flow-h-2 { animation: flowH 13s linear infinite 3s; top: 30%; }
+.flow-h-3 { animation: flowH 11s linear infinite 6s; top: 46%; }
+.flow-h-4 { animation: flowH 15s linear infinite 1s; top: 62%; }
+.flow-h-5 { animation: flowH 12s linear infinite 8s; top: 78%; }
+.flow-h-6 { animation: flowH 10s linear infinite 4s; top: 90%; }
 
 @keyframes flowH {
   0% { transform: translateX(-100%); opacity: 0; }
@@ -134,27 +143,28 @@ body {
   100% { transform: translateX(100%); opacity: 0; }
 }
 
-/* Animated flowing vertical light streaks */
+/* Animated flowing vertical light streaks — thick & bright */
 .flow-v {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1.5px;
+  width: 2px;
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(255, 6, 43, 0.65) 20%,
-    rgba(255, 255, 255, 0.65) 50%,
-    rgba(255, 6, 43, 0.65) 80%,
+    rgba(255, 6, 43, 0.8) 20%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 6, 43, 0.8) 80%,
     transparent
   );
-  box-shadow: 2px 0 14px 2px rgba(255, 6, 43, 0.7);
+  box-shadow: 3px 0 18px 3px rgba(255, 6, 43, 0.8);
   opacity: 0;
 }
-.flow-v-1 { animation: flowV 12s linear infinite; left: 12%; }
-.flow-v-2 { animation: flowV 16s linear infinite 4s; left: 34%; }
-.flow-v-3 { animation: flowV 14s linear infinite 8s; left: 58%; }
-.flow-v-4 { animation: flowV 18s linear infinite 2s; left: 82%; }
+.flow-v-1 { animation: flowV 12s linear infinite; left: 10%; }
+.flow-v-2 { animation: flowV 16s linear infinite 4s; left: 28%; }
+.flow-v-3 { animation: flowV 14s linear infinite 8s; left: 50%; }
+.flow-v-4 { animation: flowV 18s linear infinite 2s; left: 70%; }
+.flow-v-5 { animation: flowV 15s linear infinite 6s; left: 88%; }
 
 @keyframes flowV {
   0% { transform: translateY(-100%); opacity: 0; }
@@ -163,24 +173,24 @@ body {
   100% { transform: translateY(100%); opacity: 0; }
 }
 
-/* Hex grid texture (futuristic, more visible) */
+/* Hex grid texture (futuristic, clearly visible) */
 .hex-bg {
   position: absolute;
   inset: 0;
-  opacity: 0.4;
+  opacity: 0.55;
   background-image:
-    linear-gradient(30deg, rgba(255, 6, 43, 0.12) 1px, transparent 1px),
-    linear-gradient(150deg, rgba(255, 6, 43, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(30deg, rgba(255, 6, 43, 0.2) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(255, 6, 43, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
   background-size: 56px 96px;
   background-position: 0 0, 0 0, 28px 48px;
 }
 
-/* Full-background square dot matrix */
+/* Full-background square dot matrix — clearly visible */
 .square-dots-bg {
   background-image:
-    linear-gradient(rgba(255, 6, 43, 0.4) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(255, 6, 43, 0.4) 2px, transparent 2px);
+    linear-gradient(rgba(255, 6, 43, 0.65) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 6, 43, 0.65) 2px, transparent 2px);
   background-size: 28px 28px;
   background-position: -1px -1px;
   -webkit-mask-image:
@@ -191,16 +201,16 @@ body {
     repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 28px),
     repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 28px);
   mask-composite: intersect;
-  opacity: 0.65;
+  opacity: 0.8;
   animation: dotPulse 6s ease-in-out infinite;
 }
 
 @keyframes dotPulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.85; }
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
 }
 
-/* 3D perspective receding floor grid */
+/* 3D perspective receding floor grid — brighter */
 .perspective-floor {
   position: absolute;
   left: -20%;
@@ -209,7 +219,7 @@ body {
   height: 58vh;
   perspective: 520px;
   overflow: hidden;
-  opacity: 0.7;
+  opacity: 0.85;
   mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 55%, transparent 100%);
   -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 55%, transparent 100%);
 }
@@ -217,8 +227,8 @@ body {
   width: 100%;
   height: 200%;
   background-image:
-    linear-gradient(to right, rgba(255, 6, 43, 0.5) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 6, 43, 0.7) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
   background-size: 56px 56px;
   transform: rotateX(68deg);
   transform-origin: center top;
@@ -229,16 +239,16 @@ body {
   to { background-position: 0 56px; }
 }
 
-/* Sweeping crimson scanline */
+/* Sweeping crimson scanline — brighter */
 .scanline-beam {
   position: absolute;
   left: 0;
   right: 0;
-  height: 200px;
+  height: 240px;
   background: linear-gradient(
     to bottom,
     transparent,
-    rgba(255, 6, 43, 0.1) 50%,
+    rgba(255, 6, 43, 0.16) 50%,
     transparent
   );
   animation: scanSweep 9s ease-in-out infinite;
