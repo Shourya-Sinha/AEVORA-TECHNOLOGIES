@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 /**
- * Cinematic loading experience — a multi-stage sequence:
- *   1. The giant capital "A" (the AEVORA symbol) appears first.
- *   2. As the load progresses toward 100%, the letters of
- *      "AEVORA TECHNOLOGIES" reveal ONE BY ONE.
- *   3. The brand slogan appears beneath the wordmark.
- *   4. A glowing, electrically-pulsing line sweeps from the first
- *      character "A" to the last character "S" — the "brand circuit".
- *   5. "WEBSITE READY" flashes, then the overlay fades out.
+ * Cinematic loading experience — the exact sequence requested:
+ *   1. The big capital "A" appears, centered, coming in from anywhere.
+ *   2. Small letters fly in FROM THE SCREEN EDGES (any side) and
+ *      assemble to form the company name "AEVORA TECHNOLOGIES".
+ *   3. Just below the name, the slogan shows — small form, about half
+ *      the width of the company name.
+ *   4. A glowing line with a glowing head draws across, only as wide as
+ *      the company name, fully displayed.
+ *   5. The overlay then fades out.
  *
  * BULLETPROOF: the overlay hides via THREE independent mechanisms so it
  * can never get stuck:
@@ -21,63 +22,89 @@ import React, { useEffect, useRef, useState } from "react";
  *   (+ instant hide under prefers-reduced-motion.)
  */
 const WORD = "AEVORA TECHNOLOGIES";
+const SLOGAN = "Architecting Tomorrow's Digital Infrastructure";
+
+// Edge origins each letter flies in from. Large offsets push them to the
+// screen edges so they visibly enter "from anywhere" and converge.
+const DIRS = [
+  { dx: "62vw", dy: "0", rot: 24 }, // from right
+  { dx: "-62vw", dy: "0", rot: -24 }, // from left
+  { dx: "0", dy: "-56vh", rot: -14 }, // from top
+  { dx: "-62vw", dy: "0", rot: -22 }, // from left
+  { dx: "62vw", dy: "0", rot: 22 }, // from right
+  { dx: "0", dy: "50vh", rot: 16 }, // from bottom
+];
+
+type Step = "a" | "assemble" | "slogan" | "line" | "done";
 
 export default function Preloader() {
-  const [phase, setPhase] = useState<"load" | "ready">("load");
-  const [progress, setProgress] = useState(0);
+  const [step, setStep] = useState<Step>("a");
   const [hidden, setHidden] = useState(false);
-  const seqRef = useRef<number | null>(null);
+  const timers = useRef<number[]>([]);
+
+  // Deterministic, well-spread edge directions per letter.
+  const dirs = useMemo(
+    () => WORD.split("").map((_, i) => DIRS[(i * 5 + 1) % DIRS.length]),
+    []
+  );
 
   useEffect(() => {
+    const clearAll = () => {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+    };
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      setProgress(100);
-      setPhase("ready");
-      const t = setTimeout(() => setHidden(true), 300);
+      setStep("done");
+      const t = setTimeout(() => setHidden(true), 250);
       return () => clearTimeout(t);
     }
 
-    // Animated progress 0 -> 100 across the loading window.
-    let p = 0;
-    const tick = () => {
-      p += Math.random() * 7 + 2.5;
-      if (p >= 100) {
-        p = 100;
-        setProgress(100);
-        setPhase("ready");
-        // Hold the "ready" beat, then reveal the sweep + dismiss.
-        seqRef.current = window.setTimeout(() => setHidden(true), 2100);
-        return;
-      }
-      setProgress(p);
-      seqRef.current = window.setTimeout(tick, 90 + Math.random() * 70);
-    };
-    seqRef.current = window.setTimeout(tick, 250);
+    // Big A ascends immediately via CSS. Letters assemble staggered.
+    const assembleStart = 480;
+    const charDelay = 110;
+    timers.current.push(
+      window.setTimeout(() => setStep("assemble"), assembleStart)
+    );
+
+    // Slogan appears just after the last letter assembles.
+    const sloganAt = assembleStart + WORD.length * charDelay + 220;
+    timers.current.push(window.setTimeout(() => setStep("slogan"), sloganAt));
+
+    // Glowing line draws across after the slogan.
+    const lineAt = sloganAt + 650;
+    timers.current.push(window.setTimeout(() => setStep("line"), lineAt));
+
+    // Hold the fully-displayed line, then dismiss.
+    const doneAt = lineAt + 1700;
+    timers.current.push(window.setTimeout(() => setStep("done"), doneAt));
+    timers.current.push(window.setTimeout(() => setHidden(true), doneAt + 220));
 
     // (2) JS hard-stop timeout.
-    const hardStop = setTimeout(() => setHidden(true), 4200);
+    timers.current.push(window.setTimeout(() => setHidden(true), 5400));
 
     // (3) Hide when the window finishes loading.
     const onLoad = () => setHidden(true);
     if (document.readyState === "complete") {
-      setTimeout(onLoad, 900);
+      timers.current.push(window.setTimeout(onLoad, 1200));
     } else {
       window.addEventListener("load", onLoad);
     }
 
     return () => {
-      if (seqRef.current) clearTimeout(seqRef.current);
-      clearTimeout(hardStop);
+      clearAll();
       window.removeEventListener("load", onLoad);
     };
   }, []);
 
-  // Number of characters revealed scales with progress (character build-up).
-  const charCount = Math.round((progress / 100) * WORD.length);
+  const charsOn = step !== "a"; // letters visible from assemble onward
+  const showSlogan = step === "slogan" || step === "line" || step === "done";
+  const showLine = step === "line" || step === "done";
 
   return (
     <div
-      className={`preloader ${phase === "ready" ? "is-ready" : ""} ${hidden ? "is-hidden" : ""}`}
+      className={`preloader ${hidden ? "is-hidden" : ""} ${step === "done" ? "is-done" : ""}`}
       aria-hidden={hidden}
       role="status"
       aria-label="Loading AEVORA Technologies"
@@ -89,7 +116,6 @@ export default function Preloader() {
           className="absolute inset-x-0 bottom-1/4 h-px opacity-50"
           style={{ background: "linear-gradient(90deg, transparent, #ED102C, transparent)", boxShadow: "0 0 18px 2px #ED102C" }}
         />
-        {/* faint scan grid */}
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
@@ -100,68 +126,45 @@ export default function Preloader() {
         />
       </div>
 
-      <div className="relative z-10 flex w-full max-w-[1100px] flex-col items-center px-6">
-        {/* Stage 1 — the giant A */}
+      <div className="preloader-stack">
+        {/* Stage 1 — the big A, centered, ascending in from anywhere */}
         <div
           className="preloader-a"
-          style={{
-            animation: phase === "load" ? "preAscend 0.7s cubic-bezier(0.16, 1, 0.3, 1) both" : "preAscend 0.5s ease both",
-          }}
+          style={{ animation: "preAscend 0.7s cubic-bezier(0.16, 1, 0.3, 1) both" }}
         >
           A
         </div>
 
-        {/* Stage 2 — wordmark, characters revealed one-by-one */}
-        <div
-          className="relative mt-4 flex flex-wrap items-end justify-center gap-x-[0.18em] font-heading font-extrabold uppercase leading-none"
-          style={{ fontSize: "clamp(1.4rem, 4.2vw, 3rem)", letterSpacing: "0.02em" }}
-        >
-          {WORD.split("").map((ch, i) => (
-            <span
-              key={i}
-              className={`preloader-char ${i < charCount ? "is-on" : ""} ${i < charCount && i > 0 ? "is-glow" : ""}`}
-              style={{ transitionDelay: `${i * 0.05}s` }}
-            >
-              {ch === " " ? "\u00A0" : ch}
-            </span>
-          ))}
-          {/* Glowing sweep line travels across the wordmark when ready */}
-          <span
-            className="preloader-sweep"
-            aria-hidden="true"
-            style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
-          />
-        </div>
-
-        {/* Stage 3 — slogan */}
-        <div
-          className={`mt-5 text-center font-mono-code text-[11px] uppercase tracking-[0.42em] text-[#B9B0B0] ${
-            phase === "ready" ? "is-on" : ""
-          }`}
-          style={{ transition: "opacity 0.6s ease, transform 0.6s ease" }}
-        >
-          Architecting Tomorrow&rsquo;s Digital Infrastructure
-        </div>
-
-        {/* Stage 4 — progress / status line */}
-        <div className="mt-8 w-full max-w-[320px]">
-          <div className="mb-2 flex items-center justify-between font-mono-code text-[10px] uppercase tracking-[0.3em] text-[#807777]">
-            <span>AEVORA</span>
-            <span className={phase === "ready" ? "text-[#FF3048]" : ""}>
-              {phase === "ready" ? "WEBSITE READY" : "INITIALIZING"}
-            </span>
+        {/* Stages 2–4 — wordmark (letters fly in from edges), slogan, glowing line */}
+        <div className="preloader-word">
+          {/* Stage 2 — company name, letters assemble from screen edges */}
+          <div className="preloader-name">
+            {WORD.split("").map((ch, i) => (
+              <span
+                key={i}
+                className={`preloader-char ${charsOn ? "is-on" : ""}`}
+                style={
+                  {
+                    "--dx": dirs[i].dx,
+                    "--dy": dirs[i].dy,
+                    "--rot": `${dirs[i].rot}deg`,
+                    animationDelay: `${i * 0.05}s`,
+                  } as React.CSSProperties
+                }
+              >
+                {ch === " " ? "\u00A0" : ch}
+              </span>
+            ))}
           </div>
-          <div className="h-px w-full bg-white/10">
-            <div
-              className="h-px w-full bg-[#ED102C]"
-              style={{
-                animation: phase === "load" ? "preloadBar 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards" : "none",
-                transform: phase === "ready" ? "scaleX(1)" : undefined,
-              }}
-            />
+
+          {/* Stage 3 — slogan, small form, half the company-name width */}
+          <div className={`preloader-slogan ${showSlogan ? "is-on" : ""}`}>
+            {SLOGAN}
           </div>
-          <div className="mt-2 text-right font-mono-code text-[10px] text-[#807777]">
-            {Math.round(progress)}%
+
+          {/* Stage 4 — glowing line with glowing head, full company-name width */}
+          <div className="preloader-line-wrap">
+            <span className={`preloader-line ${showLine ? "is-on" : ""}`} />
           </div>
         </div>
       </div>
