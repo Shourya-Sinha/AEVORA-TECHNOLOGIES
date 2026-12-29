@@ -14,6 +14,8 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import BackgroundFX from "@/components/BackgroundFX";
 import ScrollProgress from "@/components/ScrollProgress";
+import CustomCursor from "@/components/CustomCursor";
+import Preloader from "@/components/Preloader";
 
 export const metadata: Metadata = {
   title: {
@@ -89,6 +91,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen bg-[#080303] text-[#FFFFFF] antialiased">
+        <Preloader />
+        <CustomCursor />
         <ScrollProgress />
         <BackgroundFX />
         {children}

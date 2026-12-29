@@ -631,6 +631,190 @@ body {
   animation: shimmer 4s linear infinite;
 }
 
+/* ============================================================
+   RADICAL REDESIGN — EXPERIMENTAL / CINEMATIC / EDITORIAL
+   ============================================================ */
+
+/* Scroll-triggered reveal (used with IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(38px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left { transform: translateX(-48px); }
+.reveal-right { transform: translateX(48px); }
+.reveal-left.is-visible, .reveal-right.is-visible { transform: translateX(0); }
+.reveal-clip {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-clip.is-visible { clip-path: inset(0 0 0 0); }
+
+/* Masked / staggered text lines */
+.mask-line {
+  display: block;
+  overflow: hidden;
+}
+.mask-line > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.is-visible .mask-line > span,
+.mask-line.is-visible > span {
+  transform: translateY(0);
+}
+
+/* Oversized editorial display type */
+.type-display {
+  font-family: var(--font-sora), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  color: var(--text);
+}
+.type-outline {
+  -webkit-text-stroke: 1.5px rgba(237, 16, 44, 0.55);
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.type-red { color: var(--red); }
+
+/* Architectural animated line */
+.arch-line {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  height: 1px;
+  width: 100%;
+  opacity: 0;
+  transform-origin: left;
+  animation: archGrow 3.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes archGrow {
+  0% { opacity: 0; transform: scaleX(0); }
+  20% { opacity: 0.7; transform: scaleX(1); }
+  80% { opacity: 0.7; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* Custom cursor (desktop only, JS-gated) */
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--red-bright);
+  box-shadow: 0 0 12px var(--red);
+  transition: transform 0.12s linear;
+}
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--red);
+  box-shadow: 0 0 18px rgba(237, 16, 44, 0.5);
+  transition: width 0.25s, height 0.25s, border-color 0.25s, opacity 0.25s;
+}
+.cursor-ring.is-active {
+  width: 64px;
+  height: 64px;
+  border-color: var(--red-bright);
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot, .cursor-ring { display: none !important; }
+}
+
+/* Magnetic interactive element wrapper */
+.magnetic {
+  display: inline-flex;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Section index rail (asymmetric editorial) */
+.index-rail {
+  font-family: var(--font-jetbrains), monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Horizontal scroll track for portfolio */
+.h-scroll {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--red) transparent;
+}
+.h-scroll::-webkit-scrollbar { height: 6px; }
+.h-scroll::-webkit-scrollbar-thumb { background: var(--red); border-radius: 0; }
+.h-scroll > * { scroll-snap-align: start; }
+
+/* Big numbered section labels */
+.sec-num {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: clamp(4rem, 14vw, 11rem);
+  font-weight: 800;
+  line-height: 0.8;
+  -webkit-text-stroke: 1.5px rgba(237, 16, 44, 0.3);
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.04em;
+}
+
+/* Preloader */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+.preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.preloader-a {
+  font-family: var(--font-sora), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(4rem, 18vw, 12rem);
+  letter-spacing: -0.04em;
+  color: var(--text);
+  position: relative;
+}
+.preloader-a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.1em;
+  height: 0.12em;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: preloadBar 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes preloadBar {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cube-3d, .orbit-ring, .perspective-grid-plane, .scanline-beam, .square-dots-bg,
   .aurora-blob, .flow-h, .flow-v, .animate-marquee, .animate-float-slow, .animate-float-slow-delay, .animate-pulse-slow, .text-shimmer {
