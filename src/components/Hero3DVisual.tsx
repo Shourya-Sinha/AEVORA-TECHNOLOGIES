@@ -29,6 +29,18 @@ export default function Hero3DVisual({
       onMouseMove={onMove}
       onMouseLeave={onLeave}
     >
+      {/* Holographic backdrop grid */}
+      <div
+        className="absolute inset-0 -z-10 opacity-40"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,6,43,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,6,43,0.15) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+        }}
+      />
+
       {/* Orbiting 3D rings */}
       <div className="orbit-ring orbit-ring-1" aria-hidden="true" />
       <div className="orbit-ring orbit-ring-2" aria-hidden="true" />
@@ -45,16 +57,24 @@ export default function Hero3DVisual({
         </div>
       </div>
 
-      {/* Interactive 3D tilted code card */}
+      {/* Interactive 3D tilted holographic code card */}
       <div
-        className="relative z-10 w-full rounded-2xl border border-[#ff062b]/35 bg-gradient-to-br from-[#18181f]/90 via-[#0e0e13]/95 to-[#09090c]/95 p-6 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95),0_0_70px_-20px_rgba(255,6,43,0.45)] backdrop-blur-xl transition-transform duration-300 ease-out"
+        className="relative z-10 w-full overflow-hidden rounded-2xl border border-[#ff062b]/40 bg-gradient-to-br from-[#1a1820]/90 via-[#0c0c12]/95 to-[#08080b]/95 p-6 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95),0_0_90px_-20px_rgba(255,6,43,0.55)] backdrop-blur-xl transition-transform duration-300 ease-out"
         style={{
           transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
           transformStyle: "preserve-3d",
         }}
       >
-        {/* Top glossy sheen */}
-        <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-tr from-transparent via-white/[0.04] to-transparent" />
+        {/* Top glossy sheen + holographic sweep */}
+        <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-tr from-transparent via-white/[0.05] to-transparent" />
+        <div
+          className="pointer-events-none absolute inset-0 rounded-2xl opacity-50"
+          style={{
+            background:
+              "linear-gradient(115deg, transparent 40%, rgba(255,6,43,0.12) 50%, transparent 60%)",
+            animation: "flowH 6s linear infinite",
+          }}
+        />
 
         <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
@@ -107,7 +127,7 @@ export default function Hero3DVisual({
       </div>
 
       {/* Floating 3D KPI Badges */}
-      <div className="animate-float-slow absolute -bottom-3 left-2 z-20 hidden rounded-xl border border-[#ff062b]/35 bg-[#111116]/90 px-4 py-3 shadow-[0_20px_50px_-10px_rgba(255,6,43,0.35)] backdrop-blur-xl sm:block">
+      <div className="animate-float-slow absolute -bottom-3 left-2 z-20 hidden rounded-xl border border-[#ff062b]/35 bg-[#111116]/90 px-4 py-3 shadow-[0_20px_50px_-10px_rgba(255,6,43,0.45)] backdrop-blur-xl sm:block">
         <p className="font-heading text-2xl font-extrabold text-[#ff062b]">{serviceCount}+</p>
         <p className="text-[10px] uppercase tracking-wider text-zinc-400">IT Services</p>
       </div>

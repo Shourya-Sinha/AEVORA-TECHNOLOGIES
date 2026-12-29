@@ -44,7 +44,7 @@ export default async function HomePage() {
 
               <h1 className="font-heading text-4xl font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-[3.8rem]">
                 {content.hero.titleStart}{" "}
-                <span className="text-[#ff062b]">{content.hero.titleHighlight}</span>{" "}
+                <span className="text-shimmer">{content.hero.titleHighlight}</span>{" "}
                 {content.hero.titleEnd}
               </h1>
 
