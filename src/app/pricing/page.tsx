@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHero from "@/components/PageHero";
+import GlassCard from "@/components/GlassCard";
 import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ const PLANS = [
     featured: false,
     desc: "Ideal for startups, portfolios and growing businesses needing a sharp, fast web presence.",
     features: ["Responsive Next.js / React site", "Up to 6 custom pages", "SEO-ready metadata & schema", "Contact form & lead capture", "30-day post-launch support"],
+    illust: "design" as const,
   },
   {
     name: "Growth Product",
@@ -24,6 +26,7 @@ const PLANS = [
     featured: true,
     desc: "Best for full-stack web apps, mobile MVPs, custom SaaS products and client portals.",
     features: ["Custom UI/UX design system", "React / Next.js + Node / MongoDB", "Auth, RBAC & admin workflows", "Automated QA & CI/CD setup", "Two-week live sprint demos"],
+    illust: "software" as const,
   },
   {
     name: "Enterprise Custom",
@@ -32,6 +35,7 @@ const PLANS = [
     featured: false,
     desc: "Built for ERPs, CRMs, AI automation suites, cloud migrations and multi-site platforms.",
     features: ["Dedicated solutions architect", "ERP / CRM / legacy integrations", "Security audits & VAPT", "High-availability cloud SLA", "Full IP & source-code ownership"],
+    illust: "database" as const,
   },
   {
     name: "Managed IT & AMC",
@@ -40,6 +44,7 @@ const PLANS = [
     featured: false,
     desc: "Keep your websites, apps, cloud servers and email systems monitored, patched and fast.",
     features: ["99.9% uptime monitoring", "Security patching & backups", "Priority helpdesk tickets", "Monthly health reports", "Flexible SLA tiers"],
+    illust: "cloud" as const,
   },
 ];
 
@@ -60,9 +65,11 @@ export default async function PricingPage() {
         <section className="py-16">
           <div className="mx-auto grid max-w-[1320px] gap-6 px-6 md:grid-cols-2 lg:grid-cols-4">
             {PLANS.map((plan) => (
-              <article
+              <GlassCard
                 key={plan.name}
-                className={`card-glass flex flex-col rounded-2xl p-7 ${
+                illustration={plan.illust}
+                glow={plan.featured}
+                className={`flex flex-col rounded-2xl p-7 ${
                   plan.featured ? "border-[#ff062b] shadow-[0_0_60px_-20px_rgba(255,6,43,0.5)]" : ""
                 }`}
               >
@@ -95,7 +102,7 @@ export default async function PricingPage() {
                 >
                   Request Quote
                 </Link>
-              </article>
+              </GlassCard>
             ))}
           </div>
         </section>

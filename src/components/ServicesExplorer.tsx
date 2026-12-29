@@ -4,6 +4,18 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowRight } from "lucide-react";
 import { ServiceItem } from "@/lib/types";
+import GlassCard from "@/components/GlassCard";
+
+const ILLUST_MAP: Record<string, "software" | "mobile" | "cloud" | "ai" | "security" | "design" | "database"> = {
+  Software: "software",
+  Mobile: "mobile",
+  Enterprise: "database",
+  "AI & Data": "ai",
+  Cloud: "cloud",
+  Security: "security",
+  "Design & Growth": "design",
+  "Managed IT": "cloud",
+};
 
 const CATEGORIES = [
   "All",
@@ -76,10 +88,10 @@ export default function ServicesExplorer({ services }: { services: ServiceItem[]
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((s) => (
-          <article key={s.id} className="card-glass flex flex-col rounded-2xl p-6">
+          <GlassCard key={s.id} illustration={ILLUST_MAP[s.category] ?? "software"} className="flex flex-col rounded-2xl p-6">
             <div className="mb-4 flex items-center justify-between">
               <span className="font-mono-code text-xs font-semibold text-[#ff062b]">{s.number}</span>
-              <span className="font-mono-code rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
+              <span className="font-mono-code rounded-full border border-white/10 bg-[#050507]/40 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-400">
                 {s.category}
               </span>
             </div>
@@ -102,7 +114,7 @@ export default function ServicesExplorer({ services }: { services: ServiceItem[]
                 Enquire <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-          </article>
+          </GlassCard>
         ))}
       </div>
     </div>

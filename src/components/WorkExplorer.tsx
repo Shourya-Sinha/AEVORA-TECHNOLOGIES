@@ -2,8 +2,16 @@
 
 import React, { useState } from "react";
 import { ProjectItem } from "@/lib/types";
+import GlassCard from "@/components/GlassCard";
 
 const CATS = ["All", "Web & Portals", "Mobile Apps", "ERP & CRM", "AI & Cloud"];
+
+const ILLUST_MAP: Record<string, "software" | "mobile" | "database" | "cloud" | "ai"> = {
+  "Web & Portals": "software",
+  "Mobile Apps": "mobile",
+  "ERP & CRM": "database",
+  "AI & Cloud": "cloud",
+};
 
 export default function WorkExplorer({ projects }: { projects: ProjectItem[] }) {
   const [cat, setCat] = useState("All");
@@ -30,7 +38,7 @@ export default function WorkExplorer({ projects }: { projects: ProjectItem[] }) 
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {list.map((p, idx) => (
-          <article key={p.id} className="card-glass flex flex-col overflow-hidden rounded-2xl">
+          <GlassCard key={p.id} illustration={ILLUST_MAP[p.category] ?? "software"} glow className="flex flex-col overflow-hidden rounded-2xl">
             <div
               className="flex h-36 items-end justify-between border-b border-white/10 p-5"
               style={{
@@ -50,7 +58,7 @@ export default function WorkExplorer({ projects }: { projects: ProjectItem[] }) 
               <p className="mb-4 flex-1 text-sm leading-relaxed text-zinc-400">{p.description}</p>
               <span className="font-mono-code text-xs text-[#ff2a4a]">{p.stack}</span>
             </div>
-          </article>
+          </GlassCard>
         ))}
       </div>
     </div>

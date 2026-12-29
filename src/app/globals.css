@@ -188,7 +188,7 @@ body {
 }
 
 /* ============================================================
-   BUTTONS & ADVANCED GLOSSY 3D CARDS
+   BUTTONS & ADVANCED 3D GLASSMORPHISM CARDS
    ============================================================ */
 .btn-crimson {
   position: relative;
@@ -205,37 +205,132 @@ body {
   box-shadow: 0 20px 48px -10px rgba(255, 6, 43, 0.85);
 }
 
+/* ---- Core 3D glassmorphism card ---- */
 .card-glass {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(155deg, rgba(24, 24, 32, 0.86), rgba(11, 11, 15, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(12px);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+  border-radius: 1rem;
+  background:
+    linear-gradient(155deg, rgba(40, 40, 52, 0.55) 0%, rgba(14, 14, 20, 0.78) 50%, rgba(20, 20, 28, 0.65) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Layered glass: backdrop blur + bright top rim */
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    inset 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.4s ease;
 }
+
+/* Top sheen highlight — gives the glass a lit top edge */
+.card-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Diagonal sweep sheen on hover */
 .card-glass::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    120deg,
-    transparent 30%,
-    rgba(255, 6, 43, 0.12) 50%,
-    transparent 70%
+    125deg,
+    transparent 28%,
+    rgba(255, 6, 43, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 60%,
+    transparent 72%
   );
-  transform: translateX(-120%);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+  z-index: 0;
 }
+
 .card-glass:hover {
-  transform: translateY(-6px) scale(1.01);
-  border-color: rgba(255, 6, 43, 0.75);
+  transform: translateY(-8px) scale(1.015);
+  border-color: rgba(255, 6, 43, 0.6);
   box-shadow:
-    0 26px 56px -22px rgba(255, 6, 43, 0.55),
-    0 0 0 1px rgba(255, 6, 43, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 30px 60px -26px rgba(255, 6, 43, 0.55),
+    0 0 0 1px rgba(255, 6, 43, 0.25),
+    0 0 40px -16px rgba(255, 6, 43, 0.4);
 }
 .card-glass:hover::after {
-  transform: translateX(120%);
+  transform: translateX(130%);
+}
+
+/* ---- 3D tilting glass card (pointer-driven depth) ---- */
+.tilt-glass {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt-glass .tilt-inner {
+  transform: translateZ(28px);
+  position: relative;
+  z-index: 2;
+}
+
+/* ---- Illustrative glow layer inside cards ---- */
+.glass-illustration {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---- Animated gradient border glow card variant ---- */
+.card-glow {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: linear-gradient(155deg, rgba(34, 34, 46, 0.6), rgba(12, 12, 18, 0.82));
+  border: 1px solid rgba(255, 6, 43, 0.22);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 44px -26px rgba(255, 6, 43, 0.4);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+}
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 6, 43, 0.5), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.15));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 0.4s ease;
+}
+.card-glow:hover {
+  transform: translateY(-8px) scale(1.015);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 30px 60px -26px rgba(255, 6, 43, 0.6),
+    0 0 0 1px rgba(255, 6, 43, 0.3);
+}
+.card-glow:hover::before {
+  opacity: 1;
+}
+
+/* ---- Inner floating content separator ---- */
+.glass-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
 }
 
 /* ============================================================
