@@ -777,7 +777,7 @@ body {
   letter-spacing: -0.04em;
 }
 
-/* Preloader — cinematic AEVORA opening (big A only) */
+/* Preloader — cinematic AEVORA TECHNOLOGIES opening */
 .preloader {
   position: fixed;
   inset: 0;
@@ -788,8 +788,8 @@ body {
   justify-content: center;
   overflow: hidden;
   transition: opacity 0.7s ease, visibility 0.7s ease;
-  /* Safety net: if JS never hydrates, the overlay still fades out after 5s. */
-  animation: preloaderSafety 5s ease 5s forwards;
+  /* Safety net: if JS never hydrates, the overlay still fades out after 7s. */
+  animation: preloaderSafety 7s ease 7s forwards;
 }
 @keyframes preloaderSafety {
   0% { opacity: 1; visibility: visible; }
@@ -801,7 +801,7 @@ body {
   pointer-events: none;
 }
 
-/* Ambient red illumination behind the A */
+/* Ambient red illumination */
 .preloader-ambient {
   position: absolute;
   left: 50%;
@@ -809,7 +809,7 @@ body {
   width: 80vmin;
   height: 80vmin;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(237, 16, 44, 0.3) 0%, rgba(237, 16, 44, 0.08) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(237, 16, 44, 0.26) 0%, rgba(237, 16, 44, 0.07) 45%, transparent 70%);
   filter: blur(24px);
   animation: ambientPulse 4s ease-in-out infinite;
 }
@@ -818,63 +818,195 @@ body {
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
 }
 
-/* Stage — centres the A as the sole focus */
-.preloader-stage {
+/* Composition stack */
+.preloader-stack {
   position: relative;
   z-index: 10;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  width: 100%;
+  max-width: 92vw;
   will-change: transform, opacity;
 }
-.preloader-stage.is-leaving {
+.preloader-stack.is-leaving {
   animation: stageExit 0.65s cubic-bezier(0.6, 0, 0.4, 1) forwards;
 }
 @keyframes stageExit {
   0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1.1); }
 }
 
-/* The big A — cinematic red illumination */
+/* STEP 1 — big A with cinematic zoom in -> zoom out (big -> small) */
 .preloader-a {
   display: flex;
   align-items: center;
   justify-content: center;
   filter:
-    drop-shadow(0 0 30px rgba(237, 16, 44, 0.65))
-    drop-shadow(0 0 70px rgba(237, 16, 44, 0.35));
+    drop-shadow(0 0 30px rgba(237, 16, 44, 0.6))
+    drop-shadow(0 0 70px rgba(237, 16, 44, 0.3));
 }
 .preloader-a-img {
-  height: clamp(150px, 34vh, 360px);
+  height: clamp(120px, 24vh, 260px);
   width: auto;
   display: block;
   user-select: none;
 }
-/* Cinematic entrance: scale up from small with blur + glow */
-@keyframes preAInto {
+@keyframes preAZoom {
   0% {
     opacity: 0;
-    transform: scale(0.5);
-    filter: blur(14px) brightness(0.4) drop-shadow(0 0 40px rgba(237, 16, 44, 0.8));
+    transform: scale(0.4);
+    filter: blur(12px) brightness(0.4) drop-shadow(0 0 50px rgba(237, 16, 44, 0.9));
   }
-  60% { opacity: 1; }
+  28% {
+    opacity: 1;
+    transform: scale(1.5);
+    filter: blur(0) brightness(1.1) drop-shadow(0 0 45px rgba(237, 16, 44, 0.8));
+  }
+  60% {
+    transform: scale(1.35);
+    filter: blur(0) brightness(1) drop-shadow(0 0 35px rgba(237, 16, 44, 0.7));
+  }
   100% {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0) brightness(1) drop-shadow(0 0 30px rgba(237, 16, 44, 0.65))
-            drop-shadow(0 0 70px rgba(237, 16, 44, 0.35));
+    transform: scale(0.8);
+    filter: blur(0) brightness(1) drop-shadow(0 0 30px rgba(237, 16, 44, 0.6))
+            drop-shadow(0 0 60px rgba(237, 16, 44, 0.3));
   }
 }
-/* Subtle hold pulse while the A is the sole focus */
-.preloader-stage:not(.is-leaving) .preloader-a {
-  animation: preAInto 1s cubic-bezier(0.16, 1, 0.3, 1) both, aHold 2.4s ease-in-out 1s infinite;
+
+/* Wordmark block */
+.preloader-word {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+  margin-top: clamp(0.8em, 2.4vh, 1.6em);
+  min-width: min-content;
 }
-@keyframes aHold {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
+.preloader-line1,
+.preloader-line2 {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.preloader-line1 {
+  font-family: var(--font-sora), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 7vw, 4.4rem);
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1.05;
+}
+.preloader-line2 {
+  margin-top: 0.12em;
+  font-family: var(--font-sora), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1rem, 3.4vw, 2.1rem);
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  color: #ffffff;
+  line-height: 1.1;
+  opacity: 0.92;
 }
 
-/* Cinematic red illumination spread during the transition */
+/* STEP 2 — letters fly in from all directions */
+.preloader-char {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.preloader-char.is-on {
+  animation: letterFlyIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes letterFlyIn {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.3) rotate(var(--rot, 0deg));
+    filter: blur(7px);
+  }
+  60% { opacity: 1; filter: blur(0); }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+/* STEP 3 — slogan */
+.preloader-slogan {
+  max-width: 50%;
+  margin: clamp(1em, 3vh, 1.8em) auto 0;
+  text-align: center;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: clamp(9px, 1.5vw, 12px);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: #b9b0b0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.preloader-slogan.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* STEP 4 — cinematic loading line 1% -> 100% */
+.preloader-loading {
+  margin-top: clamp(1.2em, 3.5vh, 2em);
+  width: min(340px, 70vw);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+}
+.preloader-loading.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+.preloader-loading-bar {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: visible;
+}
+.preloader-loading-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, rgba(237, 16, 44, 0.2), #ED102C 60%, #FF3048);
+  box-shadow: 0 0 12px 2px rgba(237, 16, 44, 0.7);
+  transition: width 0.12s linear;
+}
+.preloader-loading-head {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #FF3048;
+  transform: translateX(-50%);
+  box-shadow:
+    0 0 18px 7px rgba(255, 48, 72, 0.95),
+    0 0 36px 16px rgba(237, 16, 44, 0.6);
+  /* head follows the fill edge */
+  transition: left 0.12s linear;
+}
+.preloader-loading-pct {
+  text-align: center;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #FF3048;
+}
+
+/* STEP 5 — cinematic red illumination transition */
 .preloader-flash {
   position: absolute;
   inset: 0;
@@ -900,7 +1032,9 @@ body {
 
 /* Responsive */
 @media (max-width: 640px) {
-  .preloader-a-img { height: clamp(120px, 30vh, 260px); }
+  .preloader-a-img { height: clamp(96px, 20vh, 180px); }
+  .preloader-slogan { max-width: 70%; }
+  .preloader-line2 { letter-spacing: 0.2em; text-indent: 0.2em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
