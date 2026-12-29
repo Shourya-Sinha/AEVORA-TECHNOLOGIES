@@ -57,7 +57,7 @@ export default function ContactForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
-            className="w-full rounded-xl border border-white/15 bg-[#050507] px-4 py-3 text-sm text-white outline-none focus:border-[#ff062b]"
+            className="w-full rounded-xl border border-white/15 bg-[#080303] px-4 py-3 text-sm text-white outline-none focus:border-[#ED102C]"
           />
         </div>
         <div>
@@ -68,7 +68,7 @@ export default function ContactForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="w-full rounded-xl border border-white/15 bg-[#050507] px-4 py-3 text-sm text-white outline-none focus:border-[#ff062b]"
+            className="w-full rounded-xl border border-white/15 bg-[#080303] px-4 py-3 text-sm text-white outline-none focus:border-[#ED102C]"
           />
         </div>
       </div>
@@ -80,7 +80,7 @@ export default function ContactForm({
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder="Company name"
-            className="w-full rounded-xl border border-white/15 bg-[#050507] px-4 py-3 text-sm text-white outline-none focus:border-[#ff062b]"
+            className="w-full rounded-xl border border-white/15 bg-[#080303] px-4 py-3 text-sm text-white outline-none focus:border-[#ED102C]"
           />
         </div>
         <div>
@@ -89,7 +89,7 @@ export default function ContactForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+91 ..."
-            className="w-full rounded-xl border border-white/15 bg-[#050507] px-4 py-3 text-sm text-white outline-none focus:border-[#ff062b]"
+            className="w-full rounded-xl border border-white/15 bg-[#080303] px-4 py-3 text-sm text-white outline-none focus:border-[#ED102C]"
           />
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function ContactForm({
         <select
           value={service}
           onChange={(e) => setService(e.target.value)}
-          className="w-full rounded-xl border border-white/15 bg-[#050507] px-4 py-3 text-sm text-white outline-none focus:border-[#ff062b]"
+          className="w-full rounded-xl border border-white/15 bg-[#080303] px-4 py-3 text-sm text-white outline-none focus:border-[#ED102C]"
         >
           {services.map((s) => (
             <option key={s.id} value={s.title}>
@@ -117,12 +117,12 @@ export default function ContactForm({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your goals, timeline or existing systems..."
-          className="w-full resize-y rounded-xl border border-white/15 bg-[#050507] px-4 py-3 text-sm text-white outline-none focus:border-[#ff062b]"
+          className="w-full resize-y rounded-xl border border-white/15 bg-[#080303] px-4 py-3 text-sm text-white outline-none focus:border-[#ED102C]"
         />
       </div>
 
       {error && (
-        <p className="mt-4 rounded-xl border border-[#ff062b]/40 bg-[#ff062b]/10 px-4 py-2.5 text-xs text-[#ff6b81]">
+        <p className="mt-4 rounded-xl border border-[#ED102C]/40 bg-[#ED102C]/10 px-4 py-2.5 text-xs text-[#ff6b81]">
           {error}
         </p>
       )}

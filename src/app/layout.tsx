@@ -1,24 +1,94 @@
 import type { Metadata } from "next";
-import { Sora, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+// Self-hosted fonts via Fontsource (network-independent, production-safe).
+import "@fontsource/sora/400.css";
+import "@fontsource/sora/500.css";
+import "@fontsource/sora/600.css";
+import "@fontsource/sora/700.css";
+import "@fontsource/sora/800.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
 import BackgroundFX from "@/components/BackgroundFX";
 import ScrollProgress from "@/components/ScrollProgress";
 
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400", "500", "600", "700", "800"] });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400", "500", "600", "700"] });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", weight: ["400", "500"] });
-
 export const metadata: Metadata = {
-  title: "AEVORA Technologies — Software, Cloud, AI & Digital Engineering",
+  title: {
+    default: "AEVORA Technologies — Software, Cloud, AI & Digital Engineering",
+    template: "%s · AEVORA Technologies",
+  },
   description:
     "AEVORA Technologies is the software & digital engineering subdivision of Ananta Infratech Solutions. 24+ IT services built with React, Next.js, TypeScript, Cloud, AI and MongoDB.",
+  metadataBase: new URL("https://aevora.technology"),
+  alternates: { canonical: "https://aevora.technology" },
+  keywords: [
+    "AEVORA Technologies",
+    "software development",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "cloud engineering",
+    "AI",
+    "MongoDB",
+    "Ananta Infratech Solutions",
+    "IT services India",
+  ],
   icons: { icon: "/aevora-logo.png" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://aevora.technology",
+    siteName: "AEVORA Technologies",
+    title: "AEVORA Technologies — Engineering the Next Digital Frontier",
+    description:
+      "The software & digital engineering subdivision of Ananta Infratech Solutions. 24+ IT services across software, cloud, AI, security and enterprise systems.",
+    images: [{ url: "/aevora-logo.png", width: 512, height: 512, alt: "AEVORA Technologies" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AEVORA Technologies — Engineering the Next Digital Frontier",
+    description:
+      "Software, cloud, AI & digital engineering. A subdivision of Ananta Infratech Solutions.",
+    images: ["/aevora-logo.png"],
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "AEVORA Technologies",
+  description:
+    "Software & digital engineering subdivision of Ananta Infratech Solutions.",
+  url: "https://aevora.technology",
+  logo: "https://aevora.technology/aevora-logo.png",
+  parentOrganization: {
+    "@type": "Organization",
+    name: "Ananta Infratech Solutions",
+    url: "https://anantanfratechsolutions.com/",
+  },
+  email: "support@anantanfratechsolutions.com",
+  telephone: "+91-7488348576",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Patna",
+    addressRegion: "Bihar",
+    addressCountry: "IN",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sora.variable} ${inter.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#050507] text-[#f5f5f7] antialiased">
+    <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
+      <body className="min-h-screen bg-[#080303] text-[#FFFFFF] antialiased">
         <ScrollProgress />
         <BackgroundFX />
         {children}

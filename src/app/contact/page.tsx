@@ -31,7 +31,7 @@ export default async function ContactPage({
         <section className="py-16">
           <div className="mx-auto grid max-w-[1260px] gap-12 px-6 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
-              <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">Direct Channels</p>
+              <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ED102C]">Direct Channels</p>
               <h2 className="font-heading text-3xl font-extrabold text-white">Tell us what you&apos;re building.</h2>
               <p className="mt-4 text-sm leading-relaxed text-zinc-400">
                 No sales theatre. You&apos;ll speak directly with a technical lead who can scope architecture, timeline and budget honestly.
@@ -40,25 +40,25 @@ export default async function ContactPage({
               <ul className="mt-8 divide-y divide-white/10 text-sm">
                 <li className="py-4">
                   <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Email (Enquiries &amp; Support)</span>
-                  <a href="mailto:support@anantainfratechsolutions.com" className="text-white hover:text-[#ff062b]">
+                  <a href="mailto:support@anantainfratechsolutions.com" className="text-white hover:text-[#ED102C]">
                     support@anantainfratechsolutions.com
                   </a>
                 </li>
                 <li className="py-4">
                   <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Mobile &amp; Phone</span>
                   <div className="mt-1 flex flex-wrap gap-4">
-                    <a href="tel:+917488348576" className="text-white hover:text-[#ff062b]">
+                    <a href="tel:+917488348576" className="text-white hover:text-[#ED102C]">
                       +91 7488348576
                     </a>
                     <span className="text-zinc-600">|</span>
-                    <a href="tel:06122331998" className="text-white hover:text-[#ff062b]">
+                    <a href="tel:06122331998" className="text-white hover:text-[#ED102C]">
                       0612-2331998
                     </a>
                   </div>
                 </li>
                 <li className="py-4">
                   <span className="font-mono-code block text-[10px] uppercase tracking-wider text-zinc-500">Parent Company Website</span>
-                  <a href="https://anantainfratechsolutions.com/" target="_blank" rel="noopener noreferrer" className="text-white hover:text-[#ff062b]">
+                  <a href="https://anantainfratechsolutions.com/" target="_blank" rel="noopener noreferrer" className="text-white hover:text-[#ED102C]">
                     https://anantainfratechsolutions.com/ ↗
                   </a>
                 </li>

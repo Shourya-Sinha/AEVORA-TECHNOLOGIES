@@ -77,12 +77,12 @@ export default async function TechnologiesPage() {
           <div className="mx-auto grid max-w-[1320px] gap-5 px-6 sm:grid-cols-2 lg:grid-cols-4">
             {STACK_GROUPS.map((g) => (
               <GlassCard key={g.name} illustration={g.illust} className="rounded-2xl p-6">
-                <span className="font-mono-code text-[10px] tracking-widest text-[#ff062b]">{g.tag}</span>
+                <span className="font-mono-code text-[10px] tracking-widest text-[#ED102C]">{g.tag}</span>
                 <h2 className="font-heading mt-2 text-lg font-bold text-white">{g.name}</h2>
                 <ul className="mt-4 space-y-2 border-t border-white/10 pt-4">
                   {g.items.map((item) => (
                     <li key={item} className="flex items-center gap-2 text-xs text-zinc-300">
-                      <span className="h-1.5 w-1.5 rounded-sm bg-[#ff062b]" />
+                      <span className="h-1.5 w-1.5 rounded-sm bg-[#ED102C]" />
                       {item}
                     </li>
                   ))}

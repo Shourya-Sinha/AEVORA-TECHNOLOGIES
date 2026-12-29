@@ -70,23 +70,23 @@ export default async function PricingPage() {
                 illustration={plan.illust}
                 glow={plan.featured}
                 className={`flex flex-col rounded-2xl p-7 ${
-                  plan.featured ? "border-[#ff062b] shadow-[0_0_60px_-20px_rgba(255,6,43,0.5)]" : ""
+                  plan.featured ? "border-[#ED102C] shadow-[0_0_60px_-20px_rgba(237,16,44,0.5)]" : ""
                 }`}
               >
                 {plan.featured && (
-                  <span className="font-mono-code mb-3 inline-block w-fit rounded-full bg-[#ff062b] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                  <span className="font-mono-code mb-3 inline-block w-fit rounded-full bg-[#ED102C] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
                     Most Popular
                   </span>
                 )}
                 <h2 className="font-heading text-xl font-bold text-white">{plan.name}</h2>
-                <p className="mt-3 font-heading text-3xl font-extrabold text-[#ff062b]">{plan.price}</p>
+                <p className="mt-3 font-heading text-3xl font-extrabold text-[#ED102C]">{plan.price}</p>
                 <p className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">{plan.period}</p>
                 <p className="mt-4 text-xs leading-relaxed text-zinc-400">{plan.desc}</p>
 
                 <ul className="mt-6 flex-1 space-y-2.5 border-t border-white/10 pt-5">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-xs text-zinc-200">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff062b]" />
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ED102C]" />
                       {f}
                     </li>
                   ))}
@@ -97,7 +97,7 @@ export default async function PricingPage() {
                   className={`mt-7 rounded-full px-5 py-2.5 text-center text-xs font-semibold transition ${
                     plan.featured
                       ? "btn-crimson"
-                      : "border border-white/15 bg-white/5 text-white hover:border-[#ff062b] hover:bg-[#ff062b]/10"
+                      : "border border-white/15 bg-white/5 text-white hover:border-[#ED102C] hover:bg-[#ED102C]/10"
                   }`}
                 >
                   Request Quote

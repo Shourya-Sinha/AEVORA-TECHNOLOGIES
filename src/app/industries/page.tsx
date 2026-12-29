@@ -26,13 +26,13 @@ export default async function IndustriesPage() {
           <div className="mx-auto grid max-w-[1260px] gap-5 px-6 sm:grid-cols-2 lg:grid-cols-4">
             {content.industries.map((ind, i) => (
               <GlassCard key={ind.id} illustration={IND_ILLUST[i % IND_ILLUST.length]} className="flex flex-col rounded-2xl p-6">
-                <span className="font-mono-code mb-3 text-xs text-[#ff062b]">0{i + 1}</span>
+                <span className="font-mono-code mb-3 text-xs text-[#ED102C]">0{i + 1}</span>
                 <h3 className="font-heading mb-2 text-lg font-bold text-white">{ind.title}</h3>
                 <p className="mb-4 flex-1 text-xs leading-relaxed text-zinc-400">{ind.description}</p>
                 <ul className="space-y-1.5 border-t border-white/10 pt-3">
                   {ind.solutions.map((sol, idx) => (
                     <li key={idx} className="flex items-center gap-2 text-xs text-zinc-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#ff062b]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#ED102C]" />
                       {sol}
                     </li>
                   ))}

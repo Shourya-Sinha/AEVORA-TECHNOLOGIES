@@ -106,7 +106,7 @@ export default async function DataSecurityPage() {
             {BLOCKS.map((item) => (
               <article key={item.h} className="card-glass rounded-2xl p-6">
                 <h2 className="font-heading mb-2.5 flex items-center gap-2.5 text-lg font-bold text-white">
-                  <span className="font-mono-code text-xs font-extrabold text-[#ff062b]">
+                  <span className="font-mono-code text-xs font-extrabold text-[#ED102C]">
                     {String(BLOCKS.indexOf(item) + 1).padStart(2, "0")}
                   </span>
                   {item.h}
@@ -116,7 +116,7 @@ export default async function DataSecurityPage() {
                   <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                     {item.list.map((l) => (
                       <li key={l} className="flex items-start gap-2 text-sm text-zinc-300">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-sm bg-[#ff062b]" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-sm bg-[#ED102C]" />
                         <span className="leading-relaxed">{l}</span>
                       </li>
                     ))}

@@ -50,18 +50,18 @@ export default async function IsoCompliancePage() {
             {/* Implementation status banner */}
             <GlassCard glow className="mb-12 rounded-2xl p-7">
               <div className="flex flex-wrap items-start gap-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff062b]/15 text-[#ff062b]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ED102C]/15 text-[#ED102C]">
                   <Clock className="h-6 w-6" />
                 </div>
                 <div className="flex-1">
                   <h2 className="font-heading text-xl font-bold text-white">Implementation Status</h2>
                   <ul className="mt-3 grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
                     <li className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-[#ff062b]" />
+                      <span className="h-2 w-2 rounded-full bg-[#ED102C]" />
                       <strong className="text-white">ISO 9001:2026</strong> — implementation in progress
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-[#ff062b]" />
+                      <span className="h-2 w-2 rounded-full bg-[#ED102C]" />
                       <strong className="text-white">ISO/IEC 27001:2022</strong> (incl. Amendment 1:2024) — implementation in progress
                     </li>
                   </ul>
@@ -83,7 +83,7 @@ export default async function IsoCompliancePage() {
                   <GlassCard key={d.href} illustration={d.illust} className="rounded-2xl p-6">
                     <Link href={d.href} className="flex flex-col">
                       <div className="mb-4 flex items-center justify-between">
-                        <Icon className="h-6 w-6 text-[#ff062b]" />
+                        <Icon className="h-6 w-6 text-[#ED102C]" />
                         <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
                       </div>
                       <h3 className="font-heading text-sm font-bold text-white">
@@ -107,7 +107,7 @@ export default async function IsoCompliancePage() {
                   <GlassCard key={d.href} illustration={d.illust} className="rounded-2xl p-6">
                     <Link href={d.href} className="flex flex-col">
                       <div className="mb-4 flex items-center justify-between">
-                        <Icon className="h-6 w-6 text-[#ff062b]" />
+                        <Icon className="h-6 w-6 text-[#ED102C]" />
                         <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
                       </div>
                       <h3 className="font-heading text-sm font-bold text-white">
@@ -131,7 +131,7 @@ export default async function IsoCompliancePage() {
                   <GlassCard key={d.href} illustration={d.illust} className="rounded-2xl p-6">
                     <Link href={d.href} className="flex flex-col">
                       <div className="mb-4 flex items-center justify-between">
-                        <Icon className="h-6 w-6 text-[#ff062b]" />
+                        <Icon className="h-6 w-6 text-[#ED102C]" />
                         <span className="font-mono-code text-[10px] text-zinc-500">{d.code}</span>
                       </div>
                       <h3 className="font-heading text-sm font-bold text-white">
@@ -149,7 +149,7 @@ export default async function IsoCompliancePage() {
             {/* Internal documents note */}
             <GlassCard illustration="globe" className="mt-12 rounded-2xl p-7">
               <div className="flex items-start gap-3">
-                <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff062b]" />
+                <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ED102C]" />
                 <div>
                   <h2 className="font-heading text-lg font-bold text-white">Internal-Only Documents</h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
@@ -163,7 +163,7 @@ export default async function IsoCompliancePage() {
                         key={doc.id}
                         className="flex items-center justify-between rounded-lg border border-white/10 bg-[#08080b]/50 px-3 py-2 text-xs"
                       >
-                        <span className="font-mono-code text-[#ff062b]">{doc.id}</span>
+                        <span className="font-mono-code text-[#ED102C]">{doc.id}</span>
                         <span className="text-zinc-300">{doc.name}</span>
                       </div>
                     ))}

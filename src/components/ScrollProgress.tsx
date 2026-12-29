@@ -19,7 +19,7 @@ export default function ScrollProgress() {
   return (
     <div className="pointer-events-none fixed left-0 right-0 top-0 z-[60] h-[2px] bg-transparent" aria-hidden="true">
       <div
-        className="h-full bg-gradient-to-r from-[#ff062b] via-[#ff4764] to-[#ffffff] shadow-[0_0_14px_rgba(255,6,43,0.9)] transition-[width] duration-100 ease-out"
+        className="h-full bg-gradient-to-r from-[#ED102C] via-[#ff4764] to-[#ffffff] shadow-[0_0_14px_rgba(237,16,44,0.9)] transition-[width] duration-100 ease-out"
         style={{ width: `${pct}%` }}
       />
     </div>

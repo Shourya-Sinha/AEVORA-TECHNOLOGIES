@@ -18,7 +18,7 @@ export default function PolicyBody({ blocks }: { blocks: PolicyBlock[] }) {
       {blocks.map((b, idx) => (
         <article key={idx} className="card-glass rounded-2xl p-6 sm:p-7">
           <h2 className="font-heading mb-2.5 flex items-center gap-2.5 text-lg font-bold text-white">
-            <span className="font-mono-code text-xs font-extrabold text-[#ff062b]">
+            <span className="font-mono-code text-xs font-extrabold text-[#ED102C]">
               {String(idx + 1).padStart(2, "0")}
             </span>
             {b.h}
@@ -28,7 +28,7 @@ export default function PolicyBody({ blocks }: { blocks: PolicyBlock[] }) {
             <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {b.list.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm text-zinc-300">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ff062b]" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ED102C]" />
                   <span className="leading-relaxed">{item}</span>
                 </li>
               ))}

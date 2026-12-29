@@ -27,7 +27,7 @@ export default function WorkExplorer({ projects }: { projects: ProjectItem[] }) 
             onClick={() => setCat(c)}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
               cat === c
-                ? "bg-[#ff062b] text-white shadow-[0_6px_20px_-6px_rgba(255,6,43,0.7)]"
+                ? "bg-[#ED102C] text-white shadow-[0_6px_20px_-6px_rgba(237,16,44,0.7)]"
                 : "border border-white/10 bg-[#111116] text-zinc-400 hover:border-white/25 hover:text-white"
             }`}
           >
@@ -48,7 +48,7 @@ export default function WorkExplorer({ projects }: { projects: ProjectItem[] }) 
                     : "linear-gradient(135deg, #0d0d12 0%, #660013 58%, #140004 100%)",
               }}
             >
-              <span className="font-mono-code rounded-md bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white">
+              <span className="font-mono-code rounded-md bg-[#ED102C]/90 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white">
                 {p.badge}
               </span>
               <span className="font-heading text-xl font-extrabold text-white">{p.metric}</span>

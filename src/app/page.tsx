@@ -37,8 +37,8 @@ export default async function HomePage() {
         <section className="relative pt-36 pb-14 lg:pt-40">
           <div className="mx-auto grid max-w-[1260px] items-center gap-14 px-6 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
-              <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#ff062b]/40 bg-[#ff062b]/10 px-4 py-1.5 text-xs font-medium text-rose-100">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff062b] shadow-[0_0_10px_#ff062b]" />
+              <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#ED102C]/40 bg-[#ED102C]/10 px-4 py-1.5 text-xs font-medium text-rose-100">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ED102C] shadow-[0_0_10px_#ED102C]" />
                 {content.hero.badge}
               </span>
 
@@ -62,7 +62,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-[#ff062b] hover:bg-[#ff062b]/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-[#ED102C] hover:bg-[#ED102C]/10"
                 >
                   {content.hero.secondaryCta}
                 </Link>
@@ -71,7 +71,7 @@ export default async function HomePage() {
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-zinc-400">
                 {content.hero.points.map((pt, i) => (
                   <li key={i} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#ff062b]" />
+                    <Check className="h-4 w-4 text-[#ED102C]" />
                     <span>{pt}</span>
                   </li>
                 ))}
@@ -93,7 +93,7 @@ export default async function HomePage() {
               {[...marqueeItems, ...marqueeItems].map((item, i) => (
                 <span key={i} className="flex items-center gap-8 text-zinc-200">
                   {item}
-                  <span className="text-[#ff062b]">/</span>
+                  <span className="text-[#ED102C]">/</span>
                 </span>
               ))}
             </div>
@@ -105,7 +105,7 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-[1260px] gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4">
             {content.stats.map((st, idx) => (
               <GlassCard key={idx} glow className="rounded-2xl px-5 py-7 text-center">
-                <p className="font-heading text-3xl font-extrabold text-[#ff062b] sm:text-4xl">{st.value}</p>
+                <p className="font-heading text-3xl font-extrabold text-[#ED102C] sm:text-4xl">{st.value}</p>
                 <p className="mt-1.5 text-sm text-zinc-400">{st.label}</p>
               </GlassCard>
             ))}
@@ -116,7 +116,7 @@ export default async function HomePage() {
         <section className="py-20">
           <div className="mx-auto grid max-w-[1260px] items-center gap-12 px-6 lg:grid-cols-[1fr_0.9fr]">
             <div>
-              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ff062b]">
+              <p className="font-mono-code mb-3 text-xs uppercase tracking-[0.16em] text-[#ED102C]">
                 {content.about.eyebrow}
               </p>
               <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -142,7 +142,7 @@ export default async function HomePage() {
                       className="card-glass flex items-center gap-2 rounded-xl p-3.5"
                       style={{ animation: `floatSlow ${5 + i}s ease-in-out infinite` }}
                     >
-                      <Icon className="h-5 w-5 shrink-0 text-[#ff062b]" />
+                      <Icon className="h-5 w-5 shrink-0 text-[#ED102C]" />
                       <span className="text-xs font-semibold text-white">{f.label}</span>
                     </div>
                   );
@@ -152,13 +152,13 @@ export default async function HomePage() {
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-[#ff062b] hover:bg-[#ff062b]/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-[#ED102C] hover:bg-[#ED102C]/10"
                 >
                   More about AEVORA <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/process"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#ff062b]/35 bg-[#ff062b]/10 px-6 py-3 text-sm font-semibold text-[#ff4764] transition hover:bg-[#ff062b]/20"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#ED102C]/35 bg-[#ED102C]/10 px-6 py-3 text-sm font-semibold text-[#ff4764] transition hover:bg-[#ED102C]/20"
                 >
                   See Our Process
                 </Link>
@@ -167,9 +167,9 @@ export default async function HomePage() {
 
             {/* 3D Data-Network Globe */}
             <div className="relative flex min-h-[380px] items-center justify-center">
-              <div className="absolute inset-0 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#ff062b]/8 via-transparent to-[#ff062b]/5" />
+              <div className="absolute inset-0 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#ED102C]/8 via-transparent to-[#ED102C]/5" />
               <DataGlobe size={320} />
-              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded-xl border border-white/10 bg-[#050507]/80 px-4 py-2.5 backdrop-blur-md">
+              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded-xl border border-white/10 bg-[#080303]/80 px-4 py-2.5 backdrop-blur-md">
                 <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
                   {content.brand.location} · Live Data Nodes
                 </span>
@@ -184,7 +184,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-[1260px] px-6">
             <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
               <div>
-                <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">
+                <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ED102C]">
                   Services · {content.services.length}+ capabilities
                 </p>
                 <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -218,8 +218,8 @@ export default async function HomePage() {
                 return (
                   <GlassCard key={s.id} illustration={illust as never} className="flex flex-col rounded-2xl p-5">
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="font-mono-code text-xs text-[#ff062b]">{s.number}</span>
-                      <span className="font-mono-code rounded-full border border-white/10 bg-[#050507]/40 px-2.5 py-0.5 text-[10px] uppercase text-zinc-400">
+                      <span className="font-mono-code text-xs text-[#ED102C]">{s.number}</span>
+                      <span className="font-mono-code rounded-full border border-white/10 bg-[#080303]/40 px-2.5 py-0.5 text-[10px] uppercase text-zinc-400">
                         {s.category}
                       </span>
                     </div>
@@ -246,14 +246,14 @@ export default async function HomePage() {
           <div className="mx-auto max-w-[1260px] px-6">
             <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
               <div>
-                <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">Selected Work</p>
+                <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ED102C]">Selected Work</p>
                 <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                   Platforms engineered to perform
                 </h2>
               </div>
               <Link
                 href="/work"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white hover:border-[#ff062b]"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white hover:border-[#ED102C]"
               >
                 All case studies <ArrowRight className="h-4 w-4" />
               </Link>
@@ -281,10 +281,10 @@ export default async function HomePage() {
                     >
                       {/* floating 3D layer accent */}
                       <div
-                        className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#ff062b]/30"
+                        className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#ED102C]/30"
                         style={{ animation: `floatSlow ${5 + idx}s ease-in-out infinite` }}
                       />
-                      <span className="font-mono-code relative rounded bg-[#ff062b]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
+                      <span className="font-mono-code relative rounded bg-[#ED102C]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
                         {p.badge}
                       </span>
                       <span className="font-heading relative text-lg font-extrabold text-white">{p.metric}</span>
@@ -304,7 +304,7 @@ export default async function HomePage() {
         {/* TESTIMONIALS */}
         <section className="border-y border-white/10 bg-white/[0.015] py-20">
           <div className="mx-auto max-w-[1260px] px-6">
-            <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ff062b]">Client perspective</p>
+            <p className="font-mono-code mb-2 text-xs uppercase tracking-[0.16em] text-[#ED102C]">Client perspective</p>
             <h2 className="font-heading mb-10 text-3xl font-extrabold tracking-tight text-white">
               Why teams stay with AEVORA
             </h2>
@@ -325,14 +325,14 @@ export default async function HomePage() {
         {/* CTA */}
         <section className="py-20">
           <div className="mx-auto max-w-4xl px-6">
-            <div className="relative overflow-hidden rounded-3xl border border-[#ff062b]/40 bg-gradient-to-br from-[#ff062b]/15 via-[#140005]/60 to-[#0a0a0d] px-8 py-14 text-center shadow-[0_0_80px_-30px_rgba(255,6,43,0.45)]">
+            <div className="relative overflow-hidden rounded-3xl border border-[#ED102C]/40 bg-gradient-to-br from-[#ED102C]/15 via-[#140005]/60 to-[#0a0a0d] px-8 py-14 text-center shadow-[0_0_80px_-30px_rgba(237,16,44,0.45)]">
               {/* 3D accent orbit */}
               <div
-                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-dashed border-[#ff062b]/30"
+                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-dashed border-[#ED102C]/30"
                 style={{ animation: "floatSlow 8s ease-in-out infinite" }}
               />
               <div
-                className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full border border-[#ff062b]/20"
+                className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full border border-[#ED102C]/20"
                 style={{ animation: "floatSlow 7s ease-in-out infinite -2s" }}
               />
               <div className="relative">
@@ -352,7 +352,7 @@ export default async function HomePage() {
                   </Link>
                   <Link
                     href="/services"
-                    className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white hover:border-[#ff062b]"
+                    className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white hover:border-[#ED102C]"
                   >
                     Browse {content.services.length}+ services
                   </Link>

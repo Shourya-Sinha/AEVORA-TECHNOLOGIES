@@ -17,9 +17,9 @@ export type IllustrationKind =
   | "code"
   | "globe";
 
-const STROKE = "rgba(255,6,43,0.85)";
+const STROKE = "rgba(237,16,44,0.85)";
 const STROKE_SOFT = "rgba(255,255,255,0.18)";
-const FILL = "rgba(255,6,43,0.10)";
+const FILL = "rgba(237,16,44,0.10)";
 
 export default function Illustration({
   kind,
@@ -39,12 +39,12 @@ export default function Illustration({
   const defs = (
     <defs>
       <linearGradient id={`g-${kind}`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#ff062b" stopOpacity="0.9" />
+        <stop offset="0%" stopColor="#ED102C" stopOpacity="0.9" />
         <stop offset="100%" stopColor="#ff3352" stopOpacity="0.25" />
       </linearGradient>
       <radialGradient id={`r-${kind}`} cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0%" stopColor="#ff062b" stopOpacity="0.35" />
-        <stop offset="100%" stopColor="#ff062b" stopOpacity="0" />
+        <stop offset="0%" stopColor="#ED102C" stopOpacity="0.35" />
+        <stop offset="100%" stopColor="#ED102C" stopOpacity="0" />
       </radialGradient>
     </defs>
   );
