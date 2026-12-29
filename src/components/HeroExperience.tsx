@@ -1,22 +1,21 @@
 "use client";
 
-import React, { useRef, useMemo, Suspense, lazy } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, Edges } from "@react-three/drei";
-import * as THREE from "three";
+import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-const HeroScene = lazy(() => import("@/components/HeroSceneFull"));
-
-type Vec = [number, number, number];
-
-function mid(a: Vec, b: Vec): Vec {
-  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-}
-function rotZ(a: Vec, b: Vec): number {
-  return Math.atan2(b[1] - a[1], b[0] - a[0]);
-}
+// Client-only 3D scene — never SSR'd, eliminating any R3F hydration risk.
+const HeroScene = dynamic(() => import("@/components/HeroSceneFull"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center">
+      <span className="font-mono-code text-xs uppercase tracking-[0.3em] text-[#807777]">
+        Loading environment
+      </span>
+    </div>
+  ),
+});
 
 /** Full-viewport cinematic hero: 3D environment behind, huge typography overlaid. */
 export default function HeroExperience({
@@ -38,34 +37,54 @@ export default function HeroExperience({
   secondaryCta: string;
   points: string[];
 }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = setTimeout(() => setVisible(true), reduce ? 0 : 250);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-24">
       {/* Full-screen 3D environment */}
       <div className="absolute inset-0 -z-0">
-        <Suspense
-          fallback={
-            <div className="flex h-full w-full items-center justify-center">
-              <span className="font-mono-code text-xs uppercase tracking-[0.3em] text-[#807777]">
-                Loading environment
-              </span>
-            </div>
-          }
-        >
-          <HeroScene />
-        </Suspense>
+        <HeroScene />
       </div>
 
-      {/* Vignette + bottom gradient for text legibility */}
+      {/* Cinematic atmospheric layers for depth + legibility */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(8,3,3,0.55) 0%, rgba(8,3,3,0) 35%, rgba(8,3,3,0) 55%, rgba(8,3,3,0.92) 100%)",
+            "radial-gradient(ellipse 70% 50% at 50% 60%, rgba(237,16,44,0.18), transparent 60%), " +
+            "linear-gradient(to bottom, rgba(8,3,3,0.6) 0%, rgba(8,3,3,0) 30%, rgba(8,3,3,0) 50%, rgba(8,3,3,0.94) 100%)",
         }}
       />
 
+      {/* Side vertical rails + corner geometry */}
+      <div className="pointer-events-none absolute inset-0">
+        <span className="a-corner tl" />
+        <span className="a-corner tr" />
+        <span className="a-corner bl" />
+        <span className="a-corner br" />
+        <div className="absolute left-6 top-1/2 hidden -translate-y-1/2 lg:block">
+          <div className="flex flex-col items-center gap-3">
+            <span className="index-rail rotate-180 [writing-mode:vertical-rl] text-[#807777]">
+              AEVORA · DIGITAL ENGINE
+            </span>
+            <span className="arch-line" style={{ width: "1px", height: "120px", transform: "rotate(90deg)" }} />
+          </div>
+        </div>
+        <div className="absolute right-6 top-1/2 hidden -translate-y-1/2 lg:block">
+          <div className="flex flex-col items-center gap-3">
+            <span className="index-rail text-[#FF3048]">SYS.001 — ONLINE</span>
+            <span className="arch-line" style={{ width: "1px", height: "120px", transform: "rotate(90deg)" }} />
+          </div>
+        </div>
+      </div>
+
       {/* Integrated typography */}
-      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6">
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6 lg:px-10">
         <div className="mb-5 flex items-center gap-3">
           <span className="index-rail text-[#FF3048]">/ 00 — ENGINE</span>
           <span className="arch-line" />
@@ -73,10 +92,10 @@ export default function HeroExperience({
 
         <p className="index-rail mb-4 text-[#B9B0B0]">{badge}</p>
 
-        <h1 className="type-display max-w-5xl">
-          <span className="mask-line"><span>{titleStart}</span></span>
-          <span className="mask-line text-red">{titleHighlight}</span>
-          <span className="mask-line">{titleEnd}</span>
+        <h1 className={`type-display max-w-5xl ${visible ? "is-visible" : ""}`}>
+          <span className="mask-line"><span style={{ transitionDelay: "0.05s" }}>{titleStart}</span></span>
+          <span className="mask-line text-red"><span style={{ transitionDelay: "0.15s" }}>{titleHighlight}</span></span>
+          <span className="mask-line"><span style={{ transitionDelay: "0.25s" }}>{titleEnd}</span></span>
         </h1>
 
         <p className="mt-6 max-w-xl text-sm leading-relaxed text-[#B9B0B0] sm:text-base">
