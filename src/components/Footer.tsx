@@ -61,7 +61,13 @@ export default function Footer({ brand }: { brand: BrandInfo }) {
           <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#ff062b]">ISO &amp; Trust Docs</span>
           <Link href="/iso-compliance" className="hover:text-white">ISO Compliance Hub</Link>
           <Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+          <Link href="/quality-policy" className="hover:text-white">Quality Policy</Link>
+          <Link href="/information-security-policy" className="hover:text-white">Info Security</Link>
           <Link href="/data-security" className="hover:text-white">Data Security</Link>
+          <Link href="/data-retention-policy" className="hover:text-white">Data Retention</Link>
+          <Link href="/business-continuity" className="hover:text-white">Business Continuity</Link>
+          <Link href="/acceptable-use-policy" className="hover:text-white">Acceptable Use</Link>
+          <Link href="/supplier-security-policy" className="hover:text-white">Supplier Security</Link>
           <Link href="/code-security" className="hover:text-white">Code Security</Link>
           <Link href="/development-sop" className="hover:text-white">Development SOP</Link>
           <Link href="/internal-audit" className="hover:text-white">Internal Audit</Link>
