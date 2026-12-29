@@ -57,7 +57,17 @@ export default function Footer({ brand }: { brand: BrandInfo }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-500">
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-xs text-zinc-400">
+          <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#ff062b]">ISO &amp; Trust Docs</span>
+          <Link href="/iso-compliance" className="hover:text-white">ISO Compliance Hub</Link>
+          <Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+          <Link href="/data-security" className="hover:text-white">Data Security</Link>
+          <Link href="/code-security" className="hover:text-white">Code Security</Link>
+          <Link href="/development-sop" className="hover:text-white">Development SOP</Link>
+          <Link href="/internal-audit" className="hover:text-white">Internal Audit</Link>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-500">
           <span>
             © {year} {brand.name} {brand.tagline}. A subdivision of {brand.parentCompany}.
           </span>
