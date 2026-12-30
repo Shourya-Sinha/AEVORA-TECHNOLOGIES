@@ -53,15 +53,22 @@ function rnd(min: number, max: number) {
 }
 
 function buildChars(word: string, interval: number): Char[] {
+  // Keep the initial server and browser render identical. Math.random() here
+  // causes a hydration mismatch because this component is rendered twice.
+  const seeded = (seed: number) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
   return word.split("").map((ch, i) => {
-    const angle = rnd(0, Math.PI * 2);
-    const distance = rnd(450, 1100);
+    const angle = seeded(i + 1) * Math.PI * 2;
+    const distance = 450 + seeded(i + 11) * 650;
     return {
       ch,
       x: `${Math.cos(angle) * distance}px`,
       y: `${Math.sin(angle) * distance}px`,
-      z: `${rnd(-700, 700)}px`,
-      r: `${rnd(-270, 270)}deg`,
+      z: `${-700 + seeded(i + 21) * 1400}px`,
+      r: `${-270 + seeded(i + 31) * 540}deg`,
       delay: `${i * interval}ms`,
     };
   });
@@ -160,17 +167,22 @@ export default function Preloader() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
+      // Reduced motion must remove movement, not remove the whole preloader.
+      // Show the complete brand lockup long enough to be read, then exit.
       setPrimaryOn(true);
       setSecondaryOn(true);
-      setScannerOn(true);
+      setScannerOn(false);
       setSloganOn(true);
       setEnergyOn(true);
       setHudOn(true);
       setPercent(100);
       setStatus("SYSTEM READY");
-      setExiting(true);
-      const t = setTimeout(() => setHidden(true), 0);
-      return () => clearTimeout(t);
+      const exitTimer = window.setTimeout(() => setExiting(true), 2600);
+      const hideTimer = window.setTimeout(() => setHidden(true), 3800);
+      return () => {
+        window.clearTimeout(exitTimer);
+        window.clearTimeout(hideTimer);
+      };
     }
 
     // AEVORA assembly
