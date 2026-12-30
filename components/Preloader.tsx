@@ -1,240 +1,132 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
-/**
- * Cinematic AEVORA TECHNOLOGIES preloader — full sequence:
- *
- *   1. The big A logo appears and does a CINEMATIC ZOOM: zoom in
- *      (grows big) then zoom out (big -> small), settling as the mark.
- *   2. Letters fly in ONE BY ONE from around the screen and assemble
- *      the full company name: AEVORA TECHNOLOGIES (AEVORA first, then
- *      TECHNOLOGIES).
- *   3. The company slogan reveals underneath.
- *   4. A cinematic loading line fills 1% -> 100% with a glowing head
- *      and a live percentage counter.
- *   5. When everything is complete, a cinematic transition reveals the
- *      website.
- *
- * The animation plays on every full page load. It does NOT replay on
- * client-side navigation because the root layout (which renders the
- * preloader) persists across route changes and does not remount.
- *
- * BULLETPROOF: hides via three independent mechanisms so it can never
- * stick: CSS preloaderSafety safety-net fade, JS setTimeout, and a
- * window `load` listener (+ instant hide under reduced-motion).
- */
 const WORD1 = "AEVORA";
 const WORD2 = "TECHNOLOGIES";
 const SLOGAN = "Engineering digital systems built for scale.";
-
-// 8 flight directions for the letters.
 const DIRS = [
-  { ux: 0, uy: -1 },
-  { ux: 0, uy: 1 },
-  { ux: -1, uy: 0 },
-  { ux: 1, uy: 0 },
-  { ux: -1, uy: -1 },
-  { ux: 1, uy: -1 },
-  { ux: -1, uy: 1 },
-  { ux: 1, uy: 1 },
+  { x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 },
+  { x: -1, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: 1, y: 1 },
 ];
-const DISTS = [78, 62, 88, 70, 66, 82, 74, 60, 86, 72, 68, 80, 64, 84, 76, 60, 72, 88];
-
+type Letter = { ch: string; x: string; y: string; r: string; delay: number };
 type Phase = "zoom" | "assemble" | "slogan" | "loading" | "done";
 
 export default function Preloader() {
   const [phase, setPhase] = useState<Phase>("zoom");
   const [pct, setPct] = useState(0);
   const [hidden, setHidden] = useState(false);
-  const timers = useRef<number[]>([]);
 
-  // Precompute per-letter flight params. AEVORA first, then TECHNOLOGIES
-  // (offset so the second line starts after the first line lands).
   const letters = useMemo(() => {
-    const w1 = WORD1.split("").map((ch, i) => {
-      const dir = DIRS[i % DIRS.length];
-      const dist = DISTS[i % DISTS.length];
-      const rot = (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 4);
-      return { ch, dx: `${(dir.ux * dist).toFixed(0)}vw`, dy: `${(dir.uy * dist).toFixed(0)}vh`, rot: `${rot}deg`, delay: i * 0.09 };
-    });
-    const line1End = (WORD1.length - 1) * 0.09 + 0.2;
-    const w2 = WORD2.split("").map((ch, i) => {
-      const idx = WORD1.length + 2 + i;
-      const dir = DIRS[idx % DIRS.length];
-      const dist = DISTS[idx % DISTS.length];
-      const rot = (idx % 2 === 0 ? 1 : -1) * (12 + (idx % 5) * 4);
-      return { ch, dx: `${(dir.ux * dist).toFixed(0)}vw`, dy: `${(dir.uy * dist).toFixed(0)}vh`, rot: `${rot}deg`, delay: line1End + i * 0.07 };
-    });
-    return { w1, w2 };
+    const make = (word: string, offset: number, step: number): Letter[] =>
+      [...word].map((ch, i) => {
+        const n = i + offset;
+        const dir = DIRS[n % DIRS.length];
+        const distance = 62 + ((n * 13) % 28);
+        return {
+          ch,
+          x: `${dir.x * distance}vw`,
+          y: `${dir.y * distance}vh`,
+          r: `${(n % 2 ? -1 : 1) * (12 + (n % 5) * 4)}deg`,
+          delay: i * step,
+        };
+      });
+    return {
+      first: make(WORD1, 0, 0.085),
+      second: make(WORD2, 8, 0.055).map((letter, i) => ({
+        ...letter,
+        delay: 0.55 + i * 0.055,
+      })),
+    };
   }, []);
 
   useEffect(() => {
-    const clearAll = () => {
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-    };
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setPhase("done");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
       setPct(100);
-      const t = setTimeout(() => setHidden(true), 0);
-      return () => clearTimeout(t);
+      setPhase("done");
+      const finish = window.setTimeout(() => setHidden(true), 250);
+      return () => window.clearTimeout(finish);
     }
 
-    // STEP 1: A zoom (CSS). Move to letters as the zoom finishes.
-    const assembleAt = 1150;
-    timers.current.push(window.setTimeout(() => setPhase("assemble"), assembleAt));
+    // One monotonic timeline drives every stage. Progress completion, the
+    // "done" phase and the exit are all derived from the same elapsed clock.
+    const start = performance.now();
+    const assembleAt = 1050;
+    const sloganAt = 2850;
+    const loadingAt = 3650;
+    const loadingDuration = 2300;
+    const exitAt = loadingAt + loadingDuration + 550;
+    let raf = 0;
+    let finished = false;
 
-    // STEP 2: letters assemble. Slogan once the last letter lands.
-    const lastDelay = letters.w2[letters.w2.length - 1].delay;
-    const sloganAt = assembleAt + lastDelay * 1000 + 450;
-    timers.current.push(window.setTimeout(() => setPhase("slogan"), sloganAt));
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      if (elapsed >= assembleAt && elapsed < sloganAt) setPhase("assemble");
+      else if (elapsed >= sloganAt && elapsed < loadingAt) setPhase("slogan");
+      else if (elapsed >= loadingAt && elapsed < exitAt) setPhase("loading");
+      else if (elapsed >= exitAt) setPhase("done");
 
-    // STEP 3: slogan shows -> STEP 4: cinematic loading 1% -> 100%.
-    const loadingAt = sloganAt + 700;
-    timers.current.push(window.setTimeout(() => setPhase("loading"), loadingAt));
+      const progress = Math.max(0, Math.min(1, (elapsed - loadingAt) / loadingDuration));
+      setPct(Math.round(progress * 100));
 
-    // Drive the percentage 1 -> 100 across the loading window.
-    let p = 0;
-    const loadTick = () => {
-      p += Math.random() * 6 + 2.5;
-      if (p >= 100) {
-        p = 100;
-        setPct(100);
+      if (elapsed >= exitAt + 650) {
+        finished = true;
+        setHidden(true);
         return;
       }
-      setPct(Math.round(p));
-      timers.current.push(window.setTimeout(loadTick, 70 + Math.random() * 60));
+      raf = window.requestAnimationFrame(tick);
     };
-    timers.current.push(window.setTimeout(loadTick, loadingAt + 200));
 
-    // STEP 5: all complete -> hold -> cinematic transition out.
-    const doneAt = loadingAt + 2100;
-    timers.current.push(window.setTimeout(() => setPhase("done"), doneAt));
-    timers.current.push(
-      window.setTimeout(() => setHidden(true), doneAt + 650)
-    );
-
-    // Hard-stop fallback.
-    timers.current.push(window.setTimeout(() => setHidden(true), 7000));
-
-    // Hide when the window finishes loading.
-    const onLoad = () => setHidden(true);
-    if (document.readyState === "complete") {
-      timers.current.push(window.setTimeout(onLoad, 1800));
-    } else {
-      window.addEventListener("load", onLoad);
-    }
-
+    raf = window.requestAnimationFrame(tick);
     return () => {
-      clearAll();
-      window.removeEventListener("load", onLoad);
+      if (!finished) window.cancelAnimationFrame(raf);
     };
   }, []);
 
-  const charsOn = phase !== "zoom";
+  const assembled = phase !== "zoom";
   const showSlogan = phase === "slogan" || phase === "loading" || phase === "done";
   const showLoading = phase === "loading" || phase === "done";
-  const isDone = phase === "done";
-  const loadingLineWidth = `${pct}%`;
+  const renderWord = (items: Letter[], extraClass = "") => items.map((letter, i) => (
+    <span
+      key={`${extraClass}-${i}`}
+      className={`char ${assembled ? "show" : ""}`}
+      style={{
+        "--x": letter.x,
+        "--y": letter.y,
+        "--z": "0px",
+        "--r": letter.r,
+        "--delay": `${letter.delay}s`,
+      } as React.CSSProperties}
+    >
+      {letter.ch}
+    </span>
+  ));
 
   return (
-    <div
-      className={`preloader ${isDone ? "is-exiting" : ""} ${hidden ? "is-hidden" : ""}`}
-      aria-hidden={hidden}
-      role="status"
-      aria-label="Loading AEVORA Technologies"
-    >
-      {/* Ambient red illumination */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="preloader-ambient" />
-      </div>
-
-      {/* Precision HUD: orbital rings, scan field and telemetry marks */}
-      <div className="preloader-tech-field" aria-hidden="true">
-        <div className="preloader-tech-grid" />
-        <div className="preloader-orbit preloader-orbit-outer" />
-        <div className="preloader-orbit preloader-orbit-middle" />
-        <div className="preloader-orbit preloader-orbit-inner" />
-        <div className="preloader-crosshair preloader-crosshair-left" />
-        <div className="preloader-crosshair preloader-crosshair-right" />
-        <span className="preloader-coordinate preloader-coordinate-left">AEV / 001</span>
-        <span className="preloader-coordinate preloader-coordinate-right">SYS / ONLINE</span>
-        <div className="preloader-scan-beam" />
-      </div>
-
-      {/* Cinematic red illumination spread during transition */}
-      <div className="preloader-flash" aria-hidden="true" />
-
-      <div className={`preloader-stack ${isDone ? "is-leaving" : ""}`}>
-        {/* STEP 1 — big A with cinematic zoom in -> zoom out (big -> small) */}
-        <div className="preloader-a" style={{ animation: "preAZoom 1.1s cubic-bezier(0.65, 0, 0.35, 1) both" }}>
-          <img src="/aevora-mark.png" alt="AEVORA" className="preloader-a-img" draggable={false} />
-        </div>
-
-        {/* STEP 2 — letters assemble the full company name */}
-        <div className="preloader-word">
-          <div className="preloader-line1">
-            {letters.w1.map((l, i) => (
-              <span
-                key={i}
-                className={`preloader-char ${charsOn ? "is-on" : ""}`}
-                style={
-                  {
-                    "--dx": l.dx,
-                    "--dy": l.dy,
-                    "--rot": l.rot,
-                    animationDelay: `${l.delay}s`,
-                  } as React.CSSProperties
-                }
-              >
-                {l.ch}
-              </span>
-            ))}
-          </div>
-          <div className="preloader-line2">
-            {letters.w2.map((l, i) => (
-              <span
-                key={i}
-                className={`preloader-char ${charsOn ? "is-on" : ""}`}
-                style={
-                  {
-                    "--dx": l.dx,
-                    "--dy": l.dy,
-                    "--rot": l.rot,
-                    animationDelay: `${l.delay}s`,
-                  } as React.CSSProperties
-                }
-              >
-                {l.ch}
-              </span>
-            ))}
-          </div>
-
-          {/* STEP 3 — slogan */}
-          <div className={`preloader-slogan ${showSlogan ? "is-on" : ""}`}>
-            {SLOGAN}
-          </div>
-
-          {/* A continuous energy trace connects the complete wordmark. */}
-          <div className={`preloader-energy-trace ${showSlogan ? "is-on" : ""}`} aria-hidden="true">
-            <span />
-          </div>
-
-          {/* STEP 4 — cinematic loading line 1% -> 100% */}
-          <div className={`preloader-loading ${showLoading ? "is-on" : ""}`}>
-            <div className="preloader-loading-bar">
-              <div className="preloader-loading-fill" style={{ width: loadingLineWidth }} />
-              <span className="preloader-loading-head" style={{ left: loadingLineWidth }} />
-            </div>
-            <div className="preloader-loading-pct">
-              {pct}%
-            </div>
+    <div className={`preloader ${phase === "done" ? "exit" : ""} ${hidden ? "is-hidden" : ""}`} aria-hidden={hidden} role="status" aria-label="Loading AEVORA Technologies">
+      <div className="grid" aria-hidden="true" />
+      <div className="atmosphere" aria-hidden="true" />
+      <div className="vignette" aria-hidden="true" />
+      <div className="stage">
+        <div className="core" aria-hidden="true" />
+        <div className="orbit one" aria-hidden="true" />
+        <div className="orbit two" aria-hidden="true" />
+        <div className="orbit three" aria-hidden="true" />
+        <div className="emblem" aria-hidden="true">A</div>
+        <div className="brand">
+          <div className="word primary">{renderWord(letters.first, "primary")}</div>
+          <div className="word secondary">{renderWord(letters.second, "secondary")}</div>
+          <div className={`slogan ${showSlogan ? "show" : ""}`}>{SLOGAN}</div>
+          <div className={`energy ${showSlogan ? "show" : ""}`} aria-hidden="true" />
+          <div className={`hud ${showLoading ? "show" : ""}`}>
+            <div className="hud-status">SYSTEM INITIALIZATION</div>
+            <div className="hud-percent">{pct}%</div>
+            <div className="track"><div className="fill" style={{ width: `${pct}%` }} /></div>
           </div>
         </div>
       </div>
+      <div className="system-caption">AEVORA TECHNOLOGIES · DIGITAL SYSTEMS ONLINE</div>
     </div>
   );
 }
