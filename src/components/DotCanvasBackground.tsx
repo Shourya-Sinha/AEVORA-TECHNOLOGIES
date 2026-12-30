@@ -3,26 +3,22 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * Full-viewport dot-canvas background with a cursor-reactive field — visible
- * across the WHOLE site.
+ * Whole-site background: a field of WHITE particles with a cursor-reactive
+ * "drops wave" effect.
  *
- * Renders a grid of clearly-visible dots across the entire viewport. When the
- * cursor moves, dots near the pointer brighten, grow, and link to their
- * neighbours with glowing crimson lines — a responsive digital-field effect
- * layered behind all content.
+ * - A grid of soft white particles drifts gently across the full viewport.
+ * - When the cursor moves, a "drop" ripple spawns at the pointer and
+ *   expands outward like a raindrop on water — an expanding white wave
+ *   ring. Multiple drops chain as the cursor moves.
+ * - Particles near a ripple are pushed outward by the wave and brighten, so
+ *   the field visibly ripples with the cursor.
  *
- * Designed to be unmistakably present (not a faint decoration):
- *   - Dots have a solid base opacity and a gentle idle pulse so they are
- *     always visibly "there".
- *   - The cursor effect is bold: a wide influence radius, full brightening,
- *     larger dots, and thick glowing links.
- *
- * Performance & safety:
- *   - Single canvas, drawn on a single requestAnimationFrame loop.
- *   - Honours prefers-reduced-motion (static dots, no cursor reaction, no
- *     animation loop).
- *   - Touch devices: reacts to touch position.
- *   - Brand palette only (crimson / white / near-black). No blue/cyan/purple.
+ * Safety:
+ *   - Single canvas, one requestAnimationFrame loop.
+ *   - Ripples are capped; particles return to their base positions.
+ *   - Honours prefers-reduced-motion (static white particles, no waves).
+ *   - Touch devices spawn drops on touch.
+ *   - White particles only (as requested); faint brand-red glow on waves.
  */
 export default function DotCanvasBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -40,15 +36,21 @@ export default function DotCanvasBackground() {
     let w = 0;
     let h = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const GAP = 44; // px between dots
+    const GAP = 40; // px between particles
     let cols = 0;
     let rows = 0;
 
-    type Dot = { x: number; y: number; base: number; pulse: number };
-    let dots: Dot[] = [];
+    type Particle = {
+      x: number; y: number; baseX: number; baseY: number;
+      r: number; phase: number; vx: number; vy: number;
+    };
+    let particles: Particle[] = [];
+
+    type Ripple = { x: number; y: number; r: number; maxR: number; alpha: number };
+    let ripples: Ripple[] = [];
 
     const pointer = { x: -9999, y: -9999, active: false };
-    const REACT = 220; // px radius of cursor influence (bold)
+    const lastSpawn = { x: -9999, y: -9999, t: 0 };
 
     function resize() {
       w = window.innerWidth;
@@ -61,23 +63,47 @@ export default function DotCanvasBackground() {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       cols = Math.ceil(w / GAP) + 1;
       rows = Math.ceil(h / GAP) + 1;
-      dots = [];
+      particles = [];
       for (let r = 0; r < rows; r++) {
-        for (let c2 = 0; c2 < cols; c2++) {
-          dots.push({
-            x: c2 * GAP,
-            y: r * GAP,
-            base: 0.55 + Math.random() * 0.25, // clearly visible base
-            pulse: Math.random() * Math.PI * 2,
+        for (let col = 0; col < cols; col++) {
+          const x = col * GAP;
+          const y = r * GAP;
+          particles.push({
+            x, y, baseX: x, baseY: y,
+            r: 1.1 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            vx: (Math.random() - 0.5) * 0.12,
+            vy: (Math.random() - 0.5) * 0.12,
           });
         }
       }
+    }
+
+    function spawnRipple(x: number, y: number) {
+      ripples.push({
+        x, y,
+        r: 2,
+        maxR: 130 + Math.random() * 50,
+        alpha: 0.75,
+      });
+      if (ripples.length > 40) ripples.shift();
     }
 
     function onMove(e: MouseEvent) {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.active = true;
+      const dx = e.clientX - lastSpawn.x;
+      const dy = e.clientY - lastSpawn.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const now = performance.now();
+      // Spawn a drop ripple as the cursor travels (distance- or time-gated).
+      if (dist > 16 || now - lastSpawn.t > 70) {
+        spawnRipple(e.clientX, e.clientY);
+        lastSpawn.x = e.clientX;
+        lastSpawn.y = e.clientY;
+        lastSpawn.t = now;
+      }
     }
     function onLeave() {
       pointer.active = false;
@@ -86,74 +112,98 @@ export default function DotCanvasBackground() {
     }
     function onTouch(e: TouchEvent) {
       if (e.touches.length) {
-        pointer.x = e.touches[0].clientX;
-        pointer.y = e.touches[0].clientY;
+        const t = e.touches[0];
+        pointer.x = t.clientX;
+        pointer.y = t.clientY;
         pointer.active = true;
+        spawnRipple(t.clientX, t.clientY);
       }
     }
 
     let raf = 0;
-    let t0 = performance.now();
+    const t0 = performance.now();
     function draw(now: number) {
       const t = (now - t0) / 1000;
       c.clearRect(0, 0, w, h);
 
-      // Dots + links
-      c.lineWidth = 1;
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        let boost = 0;
-        if (pointer.active) {
-          const dx = d.x - pointer.x;
-          const dy = d.y - pointer.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < REACT) {
-            boost = (1 - dist / REACT) * 1.0; // full brightening
-          }
+      // ---- Ripples: expanding "drop" waves ----
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 3.2;
+        rp.alpha = Math.max(0, 0.75 * (1 - rp.r / rp.maxR));
+        if (rp.r >= rp.maxR || rp.alpha <= 0) {
+          ripples.splice(i, 1);
+          continue;
         }
-        // gentle idle pulse so dots are visibly alive even without the cursor
-        const pulse = 0.85 + 0.15 * Math.sin(t * 1.6 + d.pulse);
-        const a = Math.min(1, (d.base + boost) * pulse);
-        const r = 237;
-        const g = 16 + Math.round(boost * 60);
-        const b = 44 + Math.round(boost * 60);
-        c.fillStyle = `rgba(${r},${g},${b},${a})`;
-        const rad = 1.7 + boost * 3.2; // bolder when boosted
+        // outer wave ring
+        c.strokeStyle = `rgba(255,255,255,${rp.alpha * 0.55})`;
+        c.lineWidth = 1.4;
         c.beginPath();
-        c.arc(d.x, d.y, rad, 0, Math.PI * 2);
-        c.fill();
+        c.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        c.stroke();
+        // inner, softer ring
+        c.strokeStyle = `rgba(255,255,255,${rp.alpha * 0.22})`;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.arc(rp.x, rp.y, rp.r * 0.62, 0, Math.PI * 2);
+        c.stroke();
+        // faint brand-red glow at the leading edge
+        c.strokeStyle = `rgba(237,16,44,${rp.alpha * 0.12})`;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        c.stroke();
+      }
 
-        if (boost > 0.12) {
-          // link to right neighbour
-          const right = dots[i + 1];
-          if (right && Math.abs(right.x - d.x) < GAP + 2) {
-            c.strokeStyle = `rgba(255,48,72,${0.3 + boost * 0.65})`;
-            c.lineWidth = 1.2 + boost * 1.6;
-            c.beginPath();
-            c.moveTo(d.x, d.y);
-            c.lineTo(right.x, right.y);
-            c.stroke();
-          }
-          // link to bottom neighbour
-          const bottom = dots[i + cols];
-          if (bottom) {
-            c.strokeStyle = `rgba(255,48,72,${0.3 + boost * 0.65})`;
-            c.lineWidth = 1.2 + boost * 1.6;
-            c.beginPath();
-            c.moveTo(d.x, d.y);
-            c.lineTo(bottom.x, bottom.y);
-            c.stroke();
+      // ---- Particles: drift + react to waves + cursor ----
+      for (const p of particles) {
+        // gentle drift, spring back toward base position
+        p.x += p.vx;
+        p.y += p.vy;
+        if (Math.abs(p.x - p.baseX) > 1.5 || Math.abs(p.y - p.baseY) > 1.5) {
+          p.vx += (p.baseX - p.x) * 0.02;
+          p.vy += (p.baseY - p.y) * 0.02;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+        }
+
+        // cursor brightening
+        const cdx = p.x - pointer.x;
+        const cdy = p.y - pointer.y;
+        const cd = Math.sqrt(cdx * cdx + cdy * cdy);
+        let boost = 0;
+        if (pointer.active && cd < 150) boost = 1 - cd / 150;
+
+        // ripple displacement: push outward from each wave ring
+        let dispX = 0;
+        let dispY = 0;
+        for (const rp of ripples) {
+          const rdx = p.x - rp.x;
+          const rdy = p.y - rp.y;
+          const rd = Math.sqrt(rdx * rdx + rdy * rdy) || 0.0001;
+          if (rd < rp.r + 28 && rd > rp.r - 28) {
+            const force = (1 - Math.abs(rd - rp.r) / 28) * rp.alpha * 2.4;
+            dispX += (rdx / rd) * force;
+            dispY += (rdy / rd) * force;
           }
         }
+        p.x += dispX;
+        p.y += dispY;
+
+        const pulse = 0.7 + 0.3 * Math.sin(t * 1.4 + p.phase);
+        const a = Math.min(1, (0.5 + boost * 0.5) * pulse);
+        const rad = p.r * (1 + boost * 1.7);
+        c.fillStyle = `rgba(255,255,255,${a})`;
+        c.beginPath();
+        c.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        c.fill();
       }
-      // reset lineWidth for next frame (link drawing above may have changed it)
-      c.lineWidth = 1;
       raf = requestAnimationFrame(draw);
     }
 
     resize();
     if (reduce) {
-      // Static render, no animation loop, no cursor reaction.
+      // Static white particles, no waves, no animation loop.
       draw(performance.now());
       cancelAnimationFrame(raf);
     } else {
