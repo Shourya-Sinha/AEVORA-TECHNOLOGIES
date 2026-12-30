@@ -13,6 +13,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import DotCanvasBackground from "@/components/DotCanvasBackground";
 import Preloader from "@/components/Preloader";
+import CustomCursor from "@/components/CustomCursor";
 
 export const metadata: Metadata = {
   title: { default: "AEVORA Technologies | Digital Engineering", template: "%s · AEVORA Technologies" },
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} /></head>
     <body>
       <Preloader />
+      <CustomCursor />
       <div className="app-content">
         <DotCanvasBackground />
         <div className="app-page-content">{children}</div>
