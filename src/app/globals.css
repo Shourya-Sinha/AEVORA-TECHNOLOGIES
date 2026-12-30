@@ -268,13 +268,11 @@ button { font: inherit; }
   animation: preloaderEmergencyExit .7s ease 7s forwards;
 }
 .preloader-energy span {
-  transform: scaleX(1);
-  transform-origin: left center;
   animation: preloaderEnergyFallback 4.2s linear both;
 }
 @keyframes preloaderEnergyFallback {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from { width: 0; }
+  to { width: 100%; }
 }
 @keyframes preloaderEmergencyExit {
   to { opacity: 0; visibility: hidden; pointer-events: none; }
