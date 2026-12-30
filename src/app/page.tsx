@@ -49,6 +49,9 @@ export default async function HomePage() {
             <div className="art-label label-top"><span>01 / SYSTEMS</span><b>DESIGNED TO SCALE</b></div>
             <div className="art-label label-bottom"><span>02 / ENGINEERING</span><b>BUILT WITH INTENT</b></div>
             <div className="art-coordinate">25°36' N<br />85°08' E</div>
+            <div className="art-status"><span /> SYSTEM ONLINE <b>AEV / 01</b></div>
+            <div className="art-data"><span>AI CORE <b>98.4%</b></span><span>SECURE <b>ACTIVE</b></span><span>CLOUD <b>CONNECTED</b></span></div>
+            <div className="art-scanline" aria-hidden="true" />
           </div>
           <a className="scroll-cue" href="#intro"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
           <div className="hero-index">A / 001</div>
