@@ -103,7 +103,7 @@ export default function DotCanvasBackground() {
       }
       if (!isStatic && running) raf = requestAnimationFrame(t => render(t));
     };
-    const start = () => { if (running || reduced.matches || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(t => render(t)); };
+    const start = () => { if (running || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(t => render(t)); };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -113,17 +113,17 @@ export default function DotCanvasBackground() {
     };
     const leave = () => { pointer.active = false; pointer.x = -2000; pointer.y = -2000; };
     const visibility = () => document.hidden ? stop() : start();
-    const motion = (e: MediaQueryListEvent) => { stop(); if (e.matches) render(0, true); else start(); };
-    resize(); if (reduced.matches) render(0, true); else start();
+    const motion = (_e: MediaQueryListEvent) => { stop(); start(); };
+    resize(); start();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("blur", leave);
-    document.addEventListener("pointerleave", leave);
+    window.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", visibility);
     reduced.addEventListener("change", motion);
     return () => {
       stop(); window.removeEventListener("resize", resize); window.removeEventListener("pointermove", move);
-      window.removeEventListener("blur", leave); document.removeEventListener("pointerleave", leave);
+      window.removeEventListener("blur", leave); window.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", visibility); reduced.removeEventListener("change", motion);
     };
   }, []);
