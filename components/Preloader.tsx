@@ -54,7 +54,7 @@ export default function Preloader() {
     const start = performance.now();
     const assembleAt = 1050;
     const sloganAt = 2850;
-    const loadingAt = 3650;
+    const loadingAt = 4000;
     const loadingDuration = 2300;
     const exitAt = loadingAt + loadingDuration + 550;
     let raf = 0;
