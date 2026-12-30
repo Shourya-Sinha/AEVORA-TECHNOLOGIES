@@ -1290,3 +1290,8 @@ body { background: transparent; }
   .preloader .grid, .preloader .atmosphere { animation: none !important; }
   .preloader .char { transition: none !important; }
 }
+
+
+/* The React timeline owns the letter reveal; disable the old hard-coded fallback clocks. */
+.preloader .word.primary .char,
+.preloader .word.secondary .char { animation: none; }
