@@ -96,13 +96,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#080303] text-[#FFFFFF] antialiased">
+      <body className="min-h-screen bg-transparent text-[#FFFFFF] antialiased">
         <Preloader />
         <CustomCursor />
         <ScrollProgress />
         <BackgroundFX />
         <DotCanvasBackground />
-        {children}
+        <div className="relative z-10 min-h-screen">{children}</div>
       </body>
     </html>
   );
