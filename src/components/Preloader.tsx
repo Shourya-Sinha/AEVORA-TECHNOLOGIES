@@ -304,7 +304,6 @@ export default function Preloader() {
 
         <div className={`slogan ${sloganOn ? "show" : ""}`}>{SLOGAN}</div>
         <div className={`energy ${energyOn ? "show" : ""}`} />
-      </div>
 
       <div className={`hud ${hudOn ? "show" : ""}`}>
         <div className="hud-status">{status}</div>
@@ -312,6 +311,8 @@ export default function Preloader() {
         <div className="track">
           <div className="fill" style={{ width: `${percent}%` }} />
         </div>
+      </div>
+
       </div>
 
       <div className="system-caption">ANANTA INFRATECH SOLUTIONS</div>
