@@ -87,7 +87,7 @@ export default function Preloader() {
   const timers = useRef<number[]>([]);
 
   const primary = useMemo(() => buildChars(PRIMARY, 130), []);
-  const secondary = useMemo(() => buildChars(SECONDARY, 65), []);
+  const secondary = useMemo(() => buildChars(SECONDARY, 95), []);
 
   /* ---------- Particle field (verbatim from reference) ---------- */
   useEffect(() => {
@@ -173,8 +173,8 @@ export default function Preloader() {
       setHudOn(true);
       setPercent(100);
       setStatus("SYSTEM READY");
-      const exitTimer = window.setTimeout(() => setExiting(true), 2600);
-      const hideTimer = window.setTimeout(() => setHidden(true), 3800);
+      const exitTimer = window.setTimeout(() => setExiting(true), 5600);
+      const hideTimer = window.setTimeout(() => setHidden(true), 6400);
       return () => {
         window.clearTimeout(exitTimer);
         window.clearTimeout(hideTimer);
@@ -190,7 +190,7 @@ export default function Preloader() {
       window.setTimeout(() => {
         setSecondaryOn(true);
         setScannerOn(true);
-      }, 3100)
+      }, 2700)
     );
     // Slogan
     timers.current.push(
@@ -228,17 +228,17 @@ export default function Preloader() {
                       cancelAnimationFrame(rafRef.current);
                   }, 1200)
                 );
-              }, 1100)
+              }, 300)
             );
           }
-        }, 65);
+        }, 24);
         timers.current.push(loadInterval as unknown as number);
-      }, 1800)
+      }, 4500)
     );
 
     // Safety nets (do not alter the design, only guarantee no stick).
-    timers.current.push(window.setTimeout(() => setExiting(true), 10500));
-    timers.current.push(window.setTimeout(() => setHidden(true), 11500));
+    timers.current.push(window.setTimeout(() => setExiting(true), 8500));
+    timers.current.push(window.setTimeout(() => setHidden(true), 9300));
 
     // The full cinematic sequence must always play to completion before the
     // site is revealed. The window `load` event fires within the first
@@ -324,16 +324,10 @@ export default function Preloader() {
       </div>
 
       <div className={`hud ${hudOn ? "show" : ""}`}>
-        <div className="hud-top">
-          <span id="status">{status}</span>
-          <span id="percent">{String(percent).padStart(2, "0")}%</span>
-        </div>
+        <div className="hud-status">{status}</div>
+        <div className="hud-percent" aria-live="polite">{percent}%</div>
         <div className="track">
           <div className="fill" style={{ width: `${percent}%` }} />
-        </div>
-        <div className="hud-bottom">
-          <span>AEVORA SYSTEMS</span>
-          <span>SECURE DIGITAL ENVIRONMENT</span>
         </div>
       </div>
 
