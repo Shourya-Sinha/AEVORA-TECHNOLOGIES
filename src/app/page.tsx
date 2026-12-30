@@ -1,171 +1,125 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, MoveUpRight, ShieldCheck, Workflow, Cpu, Cloud, Code2, Layers3 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import HeroExperience from "@/components/HeroExperience";
-import Reveal from "@/components/Reveal";
-import ServicesExperience from "@/components/ServicesExperience";
-import TechArchitecture from "@/components/TechArchitecture";
-import PortfolioRail from "@/components/PortfolioRail";
-import ContactScene from "@/components/ContactScene";
 import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+const categoryIcons: Record<string, React.ReactNode> = {
+  Software: <Code2 />, Mobile: <Cpu />, Enterprise: <Layers3 />, "AI & Data": <Workflow />,
+  Cloud: <Cloud />, Security: <ShieldCheck />, "Design & Growth": <MoveUpRight />,
+};
+
 export default async function HomePage() {
   const { content } = await getSiteContent();
-  const featuredServices = content.services.slice(0, 12);
-  const featuredWork = content.projects.slice(0, 4);
-
-  const marquee = [
-    "Custom Software",
-    "Web & SaaS Platforms",
-    "Mobile Apps",
-    "ERP & CRM",
-    "AI & LLM Automation",
-    "Cloud & DevOps",
-    "Cybersecurity & VAPT",
-    "Data & BI Analytics",
-    "UI / UX Design",
-    "Managed IT & AMC",
-  ];
+  const services = content.services || [];
+  const featured = services.slice(0, 8);
+  const brand = content.brand;
 
   return (
-    <div className="min-h-screen">
-      <Navbar brandName={content.brand.name} tagline={content.brand.tagline} />
-
+    <div className="site-shell">
+      <Navbar brandName={brand.name} tagline={brand.tagline} />
       <main>
-        {/* HERO — full-screen cinematic 3D environment */}
-        <HeroExperience
-          badge={content.hero.badge}
-          titleStart={content.hero.titleStart}
-          titleHighlight={content.hero.titleHighlight}
-          titleEnd={content.hero.titleEnd}
-          subtitle={content.hero.subtitle}
-          primaryCta={content.hero.primaryCta}
-          secondaryCta={content.hero.secondaryCta}
-          points={content.hero.points}
-        />
-
-        {/* ARCHITECTURAL INDEX MARQUEE */}
-        <div className="relative border-y border-white/10 py-5">
-          <div className="flex w-max animate-marquee gap-10 whitespace-nowrap font-heading text-sm font-semibold">
-            {[...marquee, ...marquee].map((item, i) => (
-              <span key={i} className="flex items-center gap-10 text-zinc-200">
-                {item}
-                <span className="text-[#ED102C]">/</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* STATS — oversized typographic, no cards */}
-        <section className="py-24">
-          <div className="mx-auto max-w-[1320px] px-6">
-            <Reveal variant="clip" className="sec-num -ml-2 mb-8">
-              00
-            </Reveal>
-            <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {content.stats.map((st, idx) => (
-                <Reveal key={idx} variant="up" delay={idx * 90}>
-                  <p className="type-display text-5xl text-[#ED102C] sm:text-6xl lg:text-7xl">
-                    {st.value}
-                  </p>
-                  <p className="mt-2 max-w-[180px] text-xs leading-relaxed text-[#807777]">
-                    {st.label}
-                  </p>
-                </Reveal>
-              ))}
+        <section className="landing-hero">
+          <div className="hero-grid" aria-hidden="true" />
+          <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
+          <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
+          <div className="hero-copy">
+            <div className="eyebrow"><span className="live-dot" /> DIGITAL ENGINEERING / INDIA <span className="eyebrow-line" /></div>
+            <h1>We engineer<br />what comes <span>next.</span></h1>
+            <p className="hero-lead">{content.hero.subtitle}</p>
+            <div className="hero-actions">
+              <Link href="/contact" className="button-primary">Start a project <ArrowUpRight size={17} /></Link>
+              <Link href="/services" className="button-quiet">Explore our capabilities <ArrowRight size={16} /></Link>
             </div>
+            <div className="hero-proof">
+              <span>{services.length}+ SERVICES</span><i />
+              <span>SOFTWARE · AI · CLOUD · SECURITY</span><i />
+              <span>ANANTA GROUP</span>
+            </div>
+          </div>
+          <div className="hero-art" aria-label="AEVORA digital engineering visual">
+            <div className="art-ring ring-outer" />
+            <div className="art-ring ring-mid" />
+            <div className="art-ring ring-inner" />
+            <div className="art-core"><img src="/aevora-mark.png" alt="" /></div>
+            <div className="art-cross art-cross-a" /><div className="art-cross art-cross-b" />
+            <div className="art-label label-top"><span>01 / SYSTEMS</span><b>DESIGNED TO SCALE</b></div>
+            <div className="art-label label-bottom"><span>02 / ENGINEERING</span><b>BUILT WITH INTENT</b></div>
+            <div className="art-coordinate">25°36' N<br />85°08' E</div>
+            <div className="art-status"><span /> SYSTEM ONLINE <b>AEV / 01</b></div>
+            <div className="art-data"><span>AI CORE <b>98.4%</b></span><span>SECURE <b>ACTIVE</b></span><span>CLOUD <b>CONNECTED</b></span></div>
+            <div className="art-scanline" aria-hidden="true" />
+          </div>
+          <a className="scroll-cue" href="#intro"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
+          <div className="hero-index">A / 001</div>
+        </section>
+
+        <section className="ticker" aria-label="Capabilities">
+          <div className="ticker-track">{[0,1].map(n => <span key={n}>SOFTWARE ENGINEERING <b>✳</b> ARTIFICIAL INTELLIGENCE <b>✳</b> CLOUD INFRASTRUCTURE <b>✳</b> CYBERSECURITY <b>✳</b> DIGITAL PRODUCTS <b>✳</b></span>)}</div>
+        </section>
+
+        <section className="intro-section section-wrap" id="intro">
+          <div className="section-kicker"><span>01</span> / THE AEVORA APPROACH</div>
+          <div className="intro-layout">
+            <h2>Technology should move your business <em>forward.</em></h2>
+            <div className="intro-text">
+              <p>{content.about.paragraph2}</p>
+              <p>{content.about.paragraph1}</p>
+              <Link href="/about" className="text-link">Discover AEVORA <ArrowUpRight size={16} /></Link>
+            </div>
+          </div>
+          <div className="metric-row">
+            {(content.stats || []).map((stat, i) => <div className="metric" key={i}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
           </div>
         </section>
 
-        {/* ABOUT — full-width editorial, oversized typography + layered geometry */}
-        <section className="relative py-24">
-          <div className="mx-auto max-w-[1320px] px-6">
-            <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
-              <Reveal variant="up">
-                <span className="index-rail block text-[#FF3048]">/ WHO — AEVORA</span>
-                <h2 className="type-display mt-4 max-w-4xl text-3xl leading-[0.98] sm:text-4xl lg:text-5xl">
-                  {content.about.heading}
-                </h2>
-                <div className="mt-8 space-y-5 text-sm leading-relaxed text-[#B9B0B0] sm:text-base">
-                  <p>{content.about.paragraph1}</p>
-                  <p>{content.about.paragraph2}</p>
-                </div>
-                <div className="mt-10 flex flex-wrap gap-3">
-                  <Link
-                    href="/about"
-                    className="magnetic a-btn text-sm"
-                  >
-                    More about AEVORA <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href="/process"
-                    className="magnetic inline-flex items-center gap-2 border-b border-[rgba(237,16,44,0.4)] pb-1 text-sm font-semibold text-white transition hover:border-[#ED102C]"
-                  >
-                    Our process <ArrowUpRight className="h-4 w-4 text-[#FF3048]" />
-                  </Link>
-                </div>
-              </Reveal>
-
-              {/* Layered geometric composition of highlights */}
-              <div className="relative flex flex-col gap-4">
-                {content.about.highlights.map((h, i) => (
-                  <Reveal
-                    key={h.tag}
-                    variant="right"
-                    delay={i * 90}
-                    className="group relative border-l-2 border-[#ED102C] pl-5 transition-colors hover:bg-[#ED102C]/5"
-                  >
-                    <span className="index-rail block text-[#807777]">{h.tag}</span>
-                    <h3 className="type-display mt-1 text-lg">{h.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#B9B0B0]">{h.desc}</p>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
+        <section className="services-section section-wrap" id="services">
+          <div className="section-heading">
+            <div><div className="section-kicker"><span>02</span> / WHAT WE DO</div><h2>One partner.<br /><em>Many possibilities.</em></h2></div>
+            <div className="section-heading-aside"><p>From the first architecture sketch to the systems that run your business every day, we build digital capabilities around real operational needs.</p><Link href="/services" className="button-outline">All {services.length}+ services <ArrowUpRight size={16} /></Link></div>
+          </div>
+          <div className="service-grid">
+            {featured.map((service, i) => <Link href="/services" className="service-tile" key={service.id}>
+              <div className="tile-top"><span>{service.number || String(i+1).padStart(2,"0")}</span><span className="tile-icon">{categoryIcons[service.category] || <Layers3 />}</span></div>
+              <div><span className="tile-category">{service.category}</span><h3>{service.title}</h3><p>{service.description}</p></div>
+              <div className="tile-bottom"><span>EXPLORE SERVICE</span><ArrowUpRight size={17} /></div>
+            </Link>)}
           </div>
         </section>
 
-        {/* SERVICES — interactive typography-driven */}
-        <ServicesExperience services={featuredServices} total={content.services.length} />
+        <section className="manifesto-section">
+          <div className="manifesto-inner">
+            <div className="section-kicker"><span>03</span> / BUILT ON ENGINEERING DISCIPLINE</div>
+            <h2>Digital ambition.<br /><em>Infrastructure-grade</em> thinking.</h2>
+            <p>AEVORA Technologies is the software, cloud and AI division of {brand.parentCompany}. We bring the discipline of building things that last into every line of code, every platform and every partnership.</p>
+            <Link href="/process" className="button-primary">How we work <ArrowUpRight size={17} /></Link>
+          </div>
+          <div className="manifesto-mark" aria-hidden="true">A</div>
+        </section>
 
-        {/* TECHNOLOGY — connected architecture visualization */}
-        <TechArchitecture />
-
-        {/* PORTFOLIO — cinematic horizontal rail */}
-        <PortfolioRail projects={featuredWork} />
-
-        {/* TESTIMONIALS — typographic narrative */}
-        <section className="relative py-24">
-          <div className="mx-auto max-w-[1320px] px-6">
-            <Reveal variant="clip">
-              <span className="index-rail block text-[#FF3048]">/ VOICES</span>
-            </Reveal>
-            <h2 className="type-display mt-4 mb-14 max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
-              Why teams <span className="type-red">stay</span> with AEVORA
-            </h2>
-            <div className="grid gap-px overflow-hidden border border-white/10 sm:grid-cols-3">
-              {content.testimonials.map((t, i) => (
-                <Reveal key={t.id} variant="up" delay={i * 100} className="bg-[#0c0303] p-7">
-                  <p className="text-base leading-relaxed text-[#B9B0B0]">&ldquo;{t.quote}&rdquo;</p>
-                  <footer className="mt-6 border-t border-white/10 pt-3">
-                    <strong className="block font-heading text-sm font-bold text-white">{t.role}</strong>
-                    <span className="text-xs text-[#807777]">{t.company}</span>
-                  </footer>
-                </Reveal>
-              ))}
-            </div>
+        <section className="principles-section section-wrap">
+          <div className="section-kicker"><span>04</span> / OUR PRINCIPLES</div>
+          <div className="principle-grid">
+            {(content.about.highlights || []).map((item, i) => <article className="principle" key={item.tag}>
+              <span>{item.tag}</span><h3>{item.title}</h3><p>{item.desc}</p>
+            </article>)}
           </div>
         </section>
 
-        {/* CONTACT — immersive final scene with integrated form */}
-        <ContactScene brand={content.brand} />
+        <section className="closing-section">
+          <div className="closing-content">
+            <div className="section-kicker"><span>05</span> / YOUR NEXT CHAPTER</div>
+            <h2>Have a challenge<br />worth <em>solving?</em></h2>
+            <p>Let's turn the complex into something clear, useful and built to last.</p>
+            <Link href="/contact" className="button-primary">Talk to our team <ArrowUpRight size={17} /></Link>
+          </div>
+          <div className="closing-aside"><span>AEVORA TECHNOLOGIES</span><strong>BUILD<br />WHAT'S<br /><i>NEXT.</i></strong><small>A DIVISION OF ANANTA INFRATECH SOLUTIONS</small></div>
+        </section>
       </main>
-
-      <Footer brand={content.brand} />
+      <Footer brand={brand} />
     </div>
   );
 }

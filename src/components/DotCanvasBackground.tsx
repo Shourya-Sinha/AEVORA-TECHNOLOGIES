@@ -1,234 +1,131 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
-/**
- * Whole-site background: a field of WHITE particles with a cursor-reactive
- * "drops wave" effect.
- *
- * - A grid of soft white particles drifts gently across the full viewport.
- * - When the cursor moves, a "drop" ripple spawns at the pointer and
- *   expands outward like a raindrop on water — an expanding white wave
- *   ring. Multiple drops chain as the cursor moves.
- * - Particles near a ripple are pushed outward by the wave and brighten, so
- *   the field visibly ripples with the cursor.
- *
- * Safety:
- *   - Single canvas, one requestAnimationFrame loop.
- *   - Ripples are capped; particles return to their base positions.
- *   - Honours prefers-reduced-motion (static white particles, no waves).
- *   - Touch devices spawn drops on touch.
- *   - White particles only (as requested); faint brand-red glow on waves.
- */
+type Particle = { x: number; y: number; ox: number; oy: number; vx: number; vy: number; phase: number; size: number };
+
 export default function DotCanvasBackground() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const cv = canvas;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const c = ctx;
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let w = 0;
-    let h = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const GAP = 40; // px between particles
-    let cols = 0;
-    let rows = 0;
-
-    type Particle = {
-      x: number; y: number; baseX: number; baseY: number;
-      r: number; phase: number; vx: number; vy: number;
-    };
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d", { alpha: true });
+    if (!canvas || !ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let w = 0, h = 0, dpr = 1, raf = 0, running = false, last = 0, time = 0;
     let particles: Particle[] = [];
-
-    type Ripple = { x: number; y: number; r: number; maxR: number; alpha: number };
-    let ripples: Ripple[] = [];
-
-    const pointer = { x: -9999, y: -9999, active: false };
-    const lastSpawn = { x: -9999, y: -9999, t: 0 };
-
-    function resize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.floor(w * dpr);
-      cv.height = Math.floor(h * dpr);
-      cv.style.width = `${w}px`;
-      cv.style.height = `${h}px`;
-      c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.ceil(w / GAP) + 1;
-      rows = Math.ceil(h / GAP) + 1;
+    const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
+    const spacing = () => window.innerWidth < 640 ? 46 : 56;
+    const build = () => {
       particles = [];
-      for (let r = 0; r < rows; r++) {
-        for (let col = 0; col < cols; col++) {
-          const x = col * GAP;
-          const y = r * GAP;
-          particles.push({
-            x, y, baseX: x, baseY: y,
-            r: 1.1 + Math.random() * 1.4,
-            phase: Math.random() * Math.PI * 2,
-            vx: (Math.random() - 0.5) * 0.12,
-            vy: (Math.random() - 0.5) * 0.12,
-          });
-        }
+      const gap = spacing();
+      for (let y = -gap; y < h + gap; y += gap) for (let x = -gap; x < w + gap; x += gap) {
+        const ox = x + (Math.random() - .5) * gap * .5;
+        const oy = y + (Math.random() - .5) * gap * .5;
+        particles.push({ x: ox, y: oy, ox, oy, vx: 0, vy: 0, phase: Math.random() * 6.28, size: 1.15 + Math.random() * 1.05 });
       }
-    }
+    };
+    const resize = () => {
+      w = window.innerWidth; h = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + "px"; canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); build();
+      if (reduced.matches) render(0, true);
+    };
+    const render = (now: number, isStatic = false) => {
+      const dt = Math.min((now - (last || now)) / 16.67, 2); last = now; time += dt * .016;
+      ctx.clearRect(0, 0, w, h);
 
-    function spawnRipple(x: number, y: number) {
-      ripples.push({
-        x, y,
-        r: 2,
-        maxR: 130 + Math.random() * 50,
-        alpha: 0.75,
-      });
-      if (ripples.length > 40) ripples.shift();
-    }
-
-    function onMove(e: MouseEvent) {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.active = true;
-      const dx = e.clientX - lastSpawn.x;
-      const dy = e.clientY - lastSpawn.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      const now = performance.now();
-      // Spawn a drop ripple as the cursor travels (distance- or time-gated).
-      if (dist > 16 || now - lastSpawn.t > 70) {
-        spawnRipple(e.clientX, e.clientY);
-        lastSpawn.x = e.clientX;
-        lastSpawn.y = e.clientY;
-        lastSpawn.t = now;
-      }
-    }
-    function onLeave() {
-      pointer.active = false;
-      pointer.x = -9999;
-      pointer.y = -9999;
-    }
-    function onTouch(e: TouchEvent) {
-      if (e.touches.length) {
-        const t = e.touches[0];
-        pointer.x = t.clientX;
-        pointer.y = t.clientY;
-        pointer.active = true;
-        spawnRipple(t.clientX, t.clientY);
-      }
-    }
-
-    let raf = 0;
-    const t0 = performance.now();
-    function draw(now: number) {
-      const t = (now - t0) / 1000;
-      c.clearRect(0, 0, w, h);
-
-      // ---- Ripples: expanding "drop" waves ----
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        rp.r += 3.2;
-        rp.alpha = Math.max(0, 0.75 * (1 - rp.r / rp.maxR));
-        if (rp.r >= rp.maxR || rp.alpha <= 0) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        // outer wave ring
-        c.strokeStyle = `rgba(255,255,255,${rp.alpha * 0.55})`;
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        c.stroke();
-        // inner, softer ring
-        c.strokeStyle = `rgba(255,255,255,${rp.alpha * 0.22})`;
-        c.lineWidth = 1;
-        c.beginPath();
-        c.arc(rp.x, rp.y, rp.r * 0.62, 0, Math.PI * 2);
-        c.stroke();
-        // faint brand-red glow at the leading edge
-        c.strokeStyle = `rgba(237,16,44,${rp.alpha * 0.12})`;
-        c.lineWidth = 2.2;
-        c.beginPath();
-        c.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        c.stroke();
-      }
-
-      // ---- Particles: drift + react to waves + cursor ----
+      // Each point is softly tethered to its home position, but bends around the live pointer.
       for (const p of particles) {
-        // gentle drift, spring back toward base position
-        p.x += p.vx;
-        p.y += p.vy;
-        if (Math.abs(p.x - p.baseX) > 1.5 || Math.abs(p.y - p.baseY) > 1.5) {
-          p.vx += (p.baseX - p.x) * 0.02;
-          p.vy += (p.baseY - p.y) * 0.02;
-          p.vx *= 0.96;
-          p.vy *= 0.96;
-        }
+        const dx = p.x - pointer.x, dy = p.y - pointer.y, dist = Math.hypot(dx, dy) || 1;
+        const force = pointer.active && !isStatic ? Math.max(0, 1 - dist / 230) : 0;
+        p.vx += (p.ox - p.x) * .0011 * dt + Math.cos(time * .55 + p.phase) * .008 * dt + (dx / dist) * force * .22 * dt;
+        p.vy += (p.oy - p.y) * .0011 * dt + Math.sin(time * .48 + p.phase) * .008 * dt + (dy / dist) * force * .22 * dt;
+        p.vx *= Math.pow(.94, dt); p.vy *= Math.pow(.94, dt); p.x += p.vx * dt; p.y += p.vy * dt;
+      }
 
-        // cursor brightening
-        const cdx = p.x - pointer.x;
-        const cdy = p.y - pointer.y;
-        const cd = Math.sqrt(cdx * cdx + cdy * cdy);
-        let boost = 0;
-        if (pointer.active && cd < 150) boost = 1 - cd / 150;
-
-        // ripple displacement: push outward from each wave ring
-        let dispX = 0;
-        let dispY = 0;
-        for (const rp of ripples) {
-          const rdx = p.x - rp.x;
-          const rdy = p.y - rp.y;
-          const rd = Math.sqrt(rdx * rdx + rdy * rdy) || 0.0001;
-          if (rd < rp.r + 28 && rd > rp.r - 28) {
-            const force = (1 - Math.abs(rd - rp.r) / 28) * rp.alpha * 2.4;
-            dispX += (rdx / rd) * force;
-            dispY += (rdy / rd) * force;
+      // Build a visible network only in the active cursor field.
+      if (pointer.active && !isStatic) {
+        ctx.lineWidth = 1;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i], da = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+          if (da > 245) continue;
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j], db = Math.hypot(b.x - pointer.x, b.y - pointer.y);
+            if (db > 245) continue;
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 94) {
+              const field = Math.max(0, 1 - Math.max(da, db) / 245);
+              const alpha = (1 - d / 94) * field * .52;
+              ctx.strokeStyle = `rgba(255,42,66,${alpha})`;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
           }
         }
-        p.x += dispX;
-        p.y += dispY;
-
-        const pulse = 0.7 + 0.3 * Math.sin(t * 1.4 + p.phase);
-        const a = Math.min(1, (0.5 + boost * 0.5) * pulse);
-        const rad = p.r * (1 + boost * 1.7);
-        c.fillStyle = `rgba(255,255,255,${a})`;
-        c.beginPath();
-        c.arc(p.x, p.y, rad, 0, Math.PI * 2);
-        c.fill();
       }
-      raf = requestAnimationFrame(draw);
-    }
 
-    resize();
-    if (reduce) {
-      // Static white particles, no waves, no animation loop.
-      draw(performance.now());
-      cancelAnimationFrame(raf);
-    } else {
-      raf = requestAnimationFrame(draw);
-      window.addEventListener("mousemove", onMove, { passive: true });
-      window.addEventListener("mouseout", onLeave);
-      window.addEventListener("touchmove", onTouch, { passive: true });
-      window.addEventListener("resize", resize);
-    }
+      // The pointer itself has a soft red energy field, concentric scan rings and a moving core.
+      if (pointer.active && !isStatic) {
+        const pulse = (Math.sin(time * 2.2) + 1) * .5;
+        const halo = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 245);
+        halo.addColorStop(0, "rgba(237,16,44,0.19)");
+        halo.addColorStop(.34, "rgba(237,16,44,0.075)");
+        halo.addColorStop(1, "rgba(237,16,44,0)");
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 245, 0, Math.PI * 2); ctx.fill();
 
+        ctx.strokeStyle = `rgba(255,48,72,${.38 + pulse * .2})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 20 + pulse * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,48,72,0.16)";
+        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 34 + pulse * 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,48,72,0.28)";
+        ctx.beginPath();
+        ctx.moveTo(pointer.x - 43, pointer.y); ctx.lineTo(pointer.x - 27, pointer.y);
+        ctx.moveTo(pointer.x + 27, pointer.y); ctx.lineTo(pointer.x + 43, pointer.y);
+        ctx.moveTo(pointer.x, pointer.y - 43); ctx.lineTo(pointer.x, pointer.y - 27);
+        ctx.moveTo(pointer.x, pointer.y + 27); ctx.lineTo(pointer.x, pointer.y + 43);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,80,96,0.9)";
+        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      for (const p of particles) {
+        const near = pointer.active ? Math.max(0, 1 - Math.hypot(p.x - pointer.x, p.y - pointer.y) / 230) : 0;
+        const alpha = .56 + Math.sin(time * .8 + p.phase) * .09 + near * .36;
+        const radius = p.size + near * 1.8;
+        ctx.beginPath();
+        ctx.fillStyle = near > .08 ? `rgba(255,48,72,${Math.min(alpha, .95)})` : `rgba(239,232,235,${alpha * .85})`;
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
+        if (near > .38) {
+          ctx.beginPath(); ctx.fillStyle = `rgba(237,16,44,${near * .13})`;
+          ctx.arc(p.x, p.y, radius * 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (!isStatic && running) raf = requestAnimationFrame(t => render(t));
+    };
+    const start = () => { if (running || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(t => render(t)); };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      pointer.px = pointer.x; pointer.py = pointer.y;
+      pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+      pointer.speed = Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py);
+    };
+    const leave = () => { pointer.active = false; pointer.x = -2000; pointer.y = -2000; };
+    const visibility = () => document.hidden ? stop() : start();
+    const motion = (_e: MediaQueryListEvent) => { stop(); start(); };
+    resize(); start();
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("blur", leave);
+    window.addEventListener("pointerleave", leave);
+    document.addEventListener("visibilitychange", visibility);
+    reduced.addEventListener("change", motion);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseout", onLeave);
-      window.removeEventListener("touchmove", onTouch);
-      window.removeEventListener("resize", resize);
+      stop(); window.removeEventListener("resize", resize); window.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", leave); window.removeEventListener("pointerleave", leave);
+      document.removeEventListener("visibilitychange", visibility); reduced.removeEventListener("change", motion);
     };
   }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="fixed inset-0 z-[-1] h-full w-full pointer-events-none"
-      style={{ opacity: 1 }}
-    />
-  );
+  return <canvas ref={ref} aria-hidden="true" className="global-particle-canvas" />;
 }
