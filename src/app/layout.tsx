@@ -12,6 +12,7 @@ import "@fontsource/inter/700.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import DotCanvasBackground from "@/components/DotCanvasBackground";
+import Preloader from "@/components/Preloader";
 
 export const metadata: Metadata = {
   title: { default: "AEVORA Technologies | Digital Engineering", template: "%s · AEVORA Technologies" },
@@ -33,5 +34,5 @@ const organization = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} /></head>
-    <body><DotCanvasBackground /><div className="app-content">{children}</div></body></html>;
+    <body><Preloader /><DotCanvasBackground /><div className="app-content">{children}</div></body></html>;
 }
