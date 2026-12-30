@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, MoveUpRight, ShieldCheck, Workflow, Cpu, Cloud, Code2, Layers3 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import DotCanvasBackground from "@/components/DotCanvasBackground";
 import { getSiteContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +20,6 @@ export default async function HomePage() {
 
   return (
     <div className="site-shell">
-      <DotCanvasBackground />
       <Navbar brandName={brand.name} tagline={brand.tagline} />
       <main>
         <section className="landing-hero">
