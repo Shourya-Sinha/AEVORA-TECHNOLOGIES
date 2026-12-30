@@ -222,11 +222,16 @@ export default function Preloader() {
                   new CustomEvent("aevora:preloader-complete")
                 );
                 setExiting(true);
+                // Explicitly unmount the visual overlay after its short fade.
+                // This guarantees the real page is visible after 100%.
                 timers.current.push(
                   window.setTimeout(() => {
-                    if (rafRef.current != null)
+                    setHidden(true);
+                    if (rafRef.current != null) {
                       cancelAnimationFrame(rafRef.current);
-                  }, 1200)
+                      rafRef.current = null;
+                    }
+                  }, 700)
                 );
               }, 300)
             );
