@@ -37,7 +37,7 @@ export default function BackgroundFX() {
   }, []);
 
   return (
-    <div ref={ref} className="fixed inset-0 -z-10 overflow-hidden bg-[#0a0408]" aria-hidden="true">
+    <div ref={ref} className="fixed inset-0 z-0 overflow-hidden bg-[#0a0408]" aria-hidden="true">
       {/* Full-screen saturated base color wash — colorful across the whole screen */}
       <div
         className="absolute inset-0"
