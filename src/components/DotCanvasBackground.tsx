@@ -3,17 +3,25 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * Full-viewport dot-canvas background with a cursor-reactive field.
+ * Full-viewport dot-canvas background with a cursor-reactive field — visible
+ * across the WHOLE site.
  *
- * Renders a grid of subtle dots across the whole site. When the cursor moves,
- * dots near the pointer light up and link to their neighbours with glowing
- * crimson lines — a responsive digital-field effect layered behind all content.
+ * Renders a grid of clearly-visible dots across the entire viewport. When the
+ * cursor moves, dots near the pointer brighten, grow, and link to their
+ * neighbours with glowing crimson lines — a responsive digital-field effect
+ * layered behind all content.
+ *
+ * Designed to be unmistakably present (not a faint decoration):
+ *   - Dots have a solid base opacity and a gentle idle pulse so they are
+ *     always visibly "there".
+ *   - The cursor effect is bold: a wide influence radius, full brightening,
+ *     larger dots, and thick glowing links.
  *
  * Performance & safety:
- *   - Single canvas, drawn on a throttled requestAnimationFrame loop.
- *   - Dots + links are recomputed only when the cursor moves or on resize.
- *   - Honours prefers-reduced-motion (static dots, no cursor reaction).
- *   - Touch devices: reacts to touch position; no pointer needed.
+ *   - Single canvas, drawn on a single requestAnimationFrame loop.
+ *   - Honours prefers-reduced-motion (static dots, no cursor reaction, no
+ *     animation loop).
+ *   - Touch devices: reacts to touch position.
  *   - Brand palette only (crimson / white / near-black). No blue/cyan/purple.
  */
 export default function DotCanvasBackground() {
@@ -22,10 +30,9 @@ export default function DotCanvasBackground() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const cv = canvas;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    // Capture in consts so TS keeps the non-null narrowing inside closures.
-    const cv = canvas;
     const c = ctx;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,15 +40,15 @@ export default function DotCanvasBackground() {
     let w = 0;
     let h = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const GAP = 46; // px between dots
+    const GAP = 44; // px between dots
     let cols = 0;
     let rows = 0;
 
-    type Dot = { x: number; y: number; base: number };
+    type Dot = { x: number; y: number; base: number; pulse: number };
     let dots: Dot[] = [];
 
     const pointer = { x: -9999, y: -9999, active: false };
-    const REACT = 170; // px radius of cursor influence
+    const REACT = 200; // px radius of cursor influence (bold)
 
     function resize() {
       w = window.innerWidth;
@@ -56,11 +63,12 @@ export default function DotCanvasBackground() {
       rows = Math.ceil(h / GAP) + 1;
       dots = [];
       for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
+        for (let c2 = 0; c2 < cols; c2++) {
           dots.push({
-            x: c * GAP,
+            x: c2 * GAP,
             y: r * GAP,
-            base: 0.18 + Math.random() * 0.12,
+            base: 0.42 + Math.random() * 0.18, // clearly visible base
+            pulse: Math.random() * Math.PI * 2,
           });
         }
       }
@@ -85,7 +93,9 @@ export default function DotCanvasBackground() {
     }
 
     let raf = 0;
-    function draw() {
+    let t0 = performance.now();
+    function draw(now: number) {
+      const t = (now - t0) / 1000;
       c.clearRect(0, 0, w, h);
 
       // Dots + links
@@ -98,16 +108,17 @@ export default function DotCanvasBackground() {
           const dy = d.y - pointer.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < REACT) {
-            boost = (1 - dist / REACT) * 0.85;
+            boost = (1 - dist / REACT) * 1.0; // full brightening
           }
         }
-        const a = Math.min(1, d.base + boost);
-        // brighter crimson when boosted, muted white-red when idle
+        // gentle idle pulse so dots are visibly alive even without the cursor
+        const pulse = 0.85 + 0.15 * Math.sin(t * 1.6 + d.pulse);
+        const a = Math.min(1, (d.base + boost) * pulse);
         const r = 237;
-        const g = 16 + Math.round(boost * 40);
-        const b = 44 + Math.round(boost * 40);
+        const g = 16 + Math.round(boost * 60);
+        const b = 44 + Math.round(boost * 60);
         c.fillStyle = `rgba(${r},${g},${b},${a})`;
-        const rad = 1 + boost * 2.2;
+        const rad = 1.4 + boost * 2.8; // bolder when boosted
         c.beginPath();
         c.arc(d.x, d.y, rad, 0, Math.PI * 2);
         c.fill();
@@ -116,7 +127,8 @@ export default function DotCanvasBackground() {
           // link to right neighbour
           const right = dots[i + 1];
           if (right && Math.abs(right.x - d.x) < GAP + 2) {
-            c.strokeStyle = `rgba(255,48,72,${0.12 + boost * 0.5})`;
+            c.strokeStyle = `rgba(255,48,72,${0.25 + boost * 0.6})`;
+            c.lineWidth = 1 + boost * 1.4;
             c.beginPath();
             c.moveTo(d.x, d.y);
             c.lineTo(right.x, right.y);
@@ -125,7 +137,8 @@ export default function DotCanvasBackground() {
           // link to bottom neighbour
           const bottom = dots[i + cols];
           if (bottom) {
-            c.strokeStyle = `rgba(255,48,72,${0.12 + boost * 0.5})`;
+            c.strokeStyle = `rgba(255,48,72,${0.25 + boost * 0.6})`;
+            c.lineWidth = 1 + boost * 1.4;
             c.beginPath();
             c.moveTo(d.x, d.y);
             c.lineTo(bottom.x, bottom.y);
@@ -133,16 +146,18 @@ export default function DotCanvasBackground() {
           }
         }
       }
+      // reset lineWidth for next frame (link drawing above may have changed it)
+      c.lineWidth = 1;
       raf = requestAnimationFrame(draw);
     }
 
     resize();
     if (reduce) {
       // Static render, no animation loop, no cursor reaction.
-      draw();
+      draw(performance.now());
       cancelAnimationFrame(raf);
     } else {
-      draw();
+      raf = requestAnimationFrame(draw);
       window.addEventListener("mousemove", onMove, { passive: true });
       window.addEventListener("mouseout", onLeave);
       window.addEventListener("touchmove", onTouch, { passive: true });
@@ -163,7 +178,7 @@ export default function DotCanvasBackground() {
       ref={canvasRef}
       aria-hidden="true"
       className="fixed inset-0 -z-[1] h-full w-full pointer-events-none"
-      style={{ opacity: 0.9 }}
+      style={{ opacity: 1 }}
     />
   );
 }
