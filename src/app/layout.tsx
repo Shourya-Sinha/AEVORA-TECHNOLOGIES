@@ -18,6 +18,7 @@ import "@fontsource/orbitron/700.css";
 import "@fontsource/orbitron/800.css";
 import "@fontsource/jetbrains-mono/500.css";
 import BackgroundFX from "@/components/BackgroundFX";
+import DotCanvasBackground from "@/components/DotCanvasBackground";
 import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
 import Preloader from "@/components/Preloader";
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CustomCursor />
         <ScrollProgress />
         <BackgroundFX />
+        <DotCanvasBackground />
         {children}
       </body>
     </html>
