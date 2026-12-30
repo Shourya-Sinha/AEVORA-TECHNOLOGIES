@@ -1198,9 +1198,9 @@ body {
 .fill {
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #9c1025, #ff263f, white);
-  box-shadow: 0 0 12px var(--preload-red);
-  transition: width .08s linear;
+  background: linear-gradient(90deg, #A90016 0%, #ED102C 55%, #FF3048 100%);
+  box-shadow: 0 0 14px rgba(237,16,44,0.85), 0 0 28px rgba(255,48,72,0.45);
+  transition: width .06s linear;
 }
 .system-caption {
   position: absolute;

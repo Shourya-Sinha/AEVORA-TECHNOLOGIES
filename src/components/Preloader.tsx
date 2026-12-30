@@ -91,6 +91,10 @@ export default function Preloader() {
   const counterStartedRef = useRef(false);
   const counterIntervalRef = useRef<number | null>(null);
   const counterValueRef = useRef(0);
+  // Direct DOM refs so the counter updates the visible text + fill bar
+  // even if React's re-render cycle is delayed/blocked in the browser.
+  const percentRef = useRef<HTMLDivElement | null>(null);
+  const fillRef = useRef<HTMLDivElement | null>(null);
 
   const primary = useMemo(() => buildChars(PRIMARY, 130), []);
   const secondary = useMemo(() => buildChars(SECONDARY, 95), []);
@@ -222,21 +226,36 @@ export default function Preloader() {
     counterStartedRef.current = true;
 
     const mountTime = Date.now();
-    const id = window.setInterval(() => {
-      const elapsed = Date.now() - mountTime;
-      if (elapsed < 6600) return; // wait for the brand + energy-line sequence
+    let value = 0;
+    let raf = 0;
+    let lastStatus = "";
 
-      let value = counterValueRef.current + 1;
+    const tick = () => {
+      const elapsed = Date.now() - mountTime;
+      if (elapsed < 6600) {
+        // wait for the brand + energy-line sequence
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+
+      value = Math.min(100, value + 1);
       counterValueRef.current = value;
+
+      // Update the DOM DIRECTLY so the number + fill bar advance even if
+      // React's re-render cycle is delayed or blocked in the browser.
+      if (percentRef.current) percentRef.current.textContent = `${value}%`;
+      if (fillRef.current) fillRef.current.style.width = `${value}%`;
+
+      // Also drive React state (keeps status text + fill consistent).
+      const stage = STAGES.find((st) => value <= st[0]);
+      if (stage && stage[1] !== lastStatus) {
+        lastStatus = stage[1];
+        setStatus(stage[1]);
+      }
       setPercent(value);
-      const stage = STAGES.find((s) => value <= s[0]);
-      if (stage) setStatus(stage[1]);
 
       if (value >= 100) {
-        if (counterIntervalRef.current != null) {
-          window.clearInterval(counterIntervalRef.current);
-          counterIntervalRef.current = null;
-        }
+        if (raf) cancelAnimationFrame(raf);
         window.setTimeout(() => {
           window.dispatchEvent(
             new CustomEvent("aevora:preloader-complete")
@@ -252,9 +271,11 @@ export default function Preloader() {
             }
           }, 700);
         }, 300);
+        return;
       }
-    }, 24);
-    counterIntervalRef.current = id;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
   }, []);
 
   return (
@@ -328,9 +349,9 @@ export default function Preloader() {
 
       <div className={`hud ${hudOn ? "show" : ""}`}>
         <div className="hud-status">{status}</div>
-        <div className="hud-percent" aria-live="polite">{percent}%</div>
+        <div className="hud-percent" ref={percentRef} aria-live="polite">{percent}%</div>
         <div className="track">
-          <div className="fill" style={{ width: `${percent}%` }} />
+          <div className="fill" ref={fillRef} style={{ width: `${percent}%` }} />
         </div>
       </div>
 
