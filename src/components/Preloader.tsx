@@ -161,26 +161,6 @@ export default function Preloader() {
       timers.current = [];
     };
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      // Reduced motion must remove movement, not remove the whole preloader.
-      // Show the complete brand lockup long enough to be read, then exit.
-      setPrimaryOn(true);
-      setSecondaryOn(true);
-      setScannerOn(false);
-      setSloganOn(true);
-      setEnergyOn(true);
-      setHudOn(true);
-      setPercent(100);
-      setStatus("SYSTEM READY");
-      const exitTimer = window.setTimeout(() => setExiting(true), 5600);
-      const hideTimer = window.setTimeout(() => setHidden(true), 6400);
-      return () => {
-        window.clearTimeout(exitTimer);
-        window.clearTimeout(hideTimer);
-      };
-    }
-
     // AEVORA assembly
     timers.current.push(
       window.setTimeout(() => setPrimaryOn(true), 1700)
@@ -202,10 +182,10 @@ export default function Preloader() {
     );
     // HUD
     timers.current.push(
-      window.setTimeout(() => setHudOn(true), 4400)
+      window.setTimeout(() => setHudOn(true), 6250)
     );
 
-    // Fast 0 -> 100 sequence starts after the slogan appears.
+    // Start the counter only after the slogan and the full energy-line sweep finish.
     timers.current.push(
       window.setTimeout(() => {
         let value = 0;
@@ -238,12 +218,12 @@ export default function Preloader() {
           }
         }, 24);
         timers.current.push(loadInterval as unknown as number);
-      }, 4500)
+      }, 6600)
     );
 
     // Safety nets (do not alter the design, only guarantee no stick).
-    timers.current.push(window.setTimeout(() => setExiting(true), 8500));
-    timers.current.push(window.setTimeout(() => setHidden(true), 9300));
+    timers.current.push(window.setTimeout(() => setExiting(true), 12000));
+    timers.current.push(window.setTimeout(() => setHidden(true), 12800));
 
     // The full cinematic sequence must always play to completion before the
     // site is revealed. The window `load` event fires before the letters assemble, so
