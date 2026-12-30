@@ -183,7 +183,7 @@ export default function Preloader() {
 
     // AEVORA assembly
     timers.current.push(
-      window.setTimeout(() => setPrimaryOn(true), 1900)
+      window.setTimeout(() => setPrimaryOn(true), 1700)
     );
     // TECHNOLOGIES assembly + scanner
     timers.current.push(
@@ -194,18 +194,18 @@ export default function Preloader() {
     );
     // Slogan
     timers.current.push(
-      window.setTimeout(() => setSloganOn(true), 4500)
+      window.setTimeout(() => setSloganOn(true), 4100)
     );
     // Energy connection
     timers.current.push(
-      window.setTimeout(() => setEnergyOn(true), 4900)
+      window.setTimeout(() => setEnergyOn(true), 4350)
     );
     // HUD
     timers.current.push(
-      window.setTimeout(() => setHudOn(true), 1500)
+      window.setTimeout(() => setHudOn(true), 4400)
     );
 
-    // Loading 0 -> 100 (reference starts loadProgress at 1800ms)
+    // Fast 0 -> 100 sequence starts after the slogan appears.
     timers.current.push(
       window.setTimeout(() => {
         let value = 0;
@@ -241,11 +241,9 @@ export default function Preloader() {
     timers.current.push(window.setTimeout(() => setHidden(true), 9300));
 
     // The full cinematic sequence must always play to completion before the
-    // site is revealed. The window `load` event fires within the first
-    // 1-2s (fonts/JS) — BEFORE the letters assemble at 1900ms/3100ms — so
+    // site is revealed. The window `load` event fires before the letters assemble, so
     // hiding on `load` would cut the sequence short and show only the A
-    // emblem. Sticking is already prevented by the explicit safety nets
-    // above (10500ms exit, 11500ms hidden) and the CSS 12s preloaderSafety.
+    // emblem. Sticking is prevented by the explicit safety timers and CSS fallback.
     // Do NOT reintroduce an onLoad/readyState early-hide.
 
     return () => {
