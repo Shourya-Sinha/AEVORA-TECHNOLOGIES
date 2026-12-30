@@ -48,7 +48,7 @@ export default function DotCanvasBackground() {
     let dots: Dot[] = [];
 
     const pointer = { x: -9999, y: -9999, active: false };
-    const REACT = 200; // px radius of cursor influence (bold)
+    const REACT = 220; // px radius of cursor influence (bold)
 
     function resize() {
       w = window.innerWidth;
@@ -67,7 +67,7 @@ export default function DotCanvasBackground() {
           dots.push({
             x: c2 * GAP,
             y: r * GAP,
-            base: 0.42 + Math.random() * 0.18, // clearly visible base
+            base: 0.55 + Math.random() * 0.25, // clearly visible base
             pulse: Math.random() * Math.PI * 2,
           });
         }
@@ -118,7 +118,7 @@ export default function DotCanvasBackground() {
         const g = 16 + Math.round(boost * 60);
         const b = 44 + Math.round(boost * 60);
         c.fillStyle = `rgba(${r},${g},${b},${a})`;
-        const rad = 1.4 + boost * 2.8; // bolder when boosted
+        const rad = 1.7 + boost * 3.2; // bolder when boosted
         c.beginPath();
         c.arc(d.x, d.y, rad, 0, Math.PI * 2);
         c.fill();
@@ -127,8 +127,8 @@ export default function DotCanvasBackground() {
           // link to right neighbour
           const right = dots[i + 1];
           if (right && Math.abs(right.x - d.x) < GAP + 2) {
-            c.strokeStyle = `rgba(255,48,72,${0.25 + boost * 0.6})`;
-            c.lineWidth = 1 + boost * 1.4;
+            c.strokeStyle = `rgba(255,48,72,${0.3 + boost * 0.65})`;
+            c.lineWidth = 1.2 + boost * 1.6;
             c.beginPath();
             c.moveTo(d.x, d.y);
             c.lineTo(right.x, right.y);
@@ -137,8 +137,8 @@ export default function DotCanvasBackground() {
           // link to bottom neighbour
           const bottom = dots[i + cols];
           if (bottom) {
-            c.strokeStyle = `rgba(255,48,72,${0.25 + boost * 0.6})`;
-            c.lineWidth = 1 + boost * 1.4;
+            c.strokeStyle = `rgba(255,48,72,${0.3 + boost * 0.65})`;
+            c.lineWidth = 1.2 + boost * 1.6;
             c.beginPath();
             c.moveTo(d.x, d.y);
             c.lineTo(bottom.x, bottom.y);
@@ -177,7 +177,7 @@ export default function DotCanvasBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 -z-[1] h-full w-full pointer-events-none"
+      className="fixed inset-0 z-[-1] h-full w-full pointer-events-none"
       style={{ opacity: 1 }}
     />
   );

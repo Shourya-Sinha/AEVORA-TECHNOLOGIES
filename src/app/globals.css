@@ -797,8 +797,11 @@ body {
   isolation: isolate;
   background: radial-gradient(ellipse at center, #16090e 0%, #080609 45%, #020203 100%);
   transition: opacity 0.6s ease, visibility 0.6s ease;
-  /* Safety net: if JS never hydrates, the overlay still fades out after 12s. */
-  animation: preloaderSafety 9s ease 9s forwards;
+  /* Last-resort CSS safety net: only fades if JS never runs at all. The
+     delay is deliberately long (20s) so it can NEVER cut in before the JS
+     timeline + counter complete — even on slow dev hydration — while still
+     guaranteeing the overlay cannot stick if JS is fully disabled. */
+  animation: preloaderSafety 9s ease 20s forwards;
 }
 @keyframes preloaderSafety {
   0% { opacity: 1; visibility: visible; }
