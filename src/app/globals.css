@@ -17,8 +17,8 @@ body { margin: 0; min-height: 100vh; overflow-x: hidden; background: var(--ink);
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 ::selection { background: var(--red); color: white; }
-.app-content { position: relative; z-index: 2; isolation: isolate; min-height: 100vh; }
-.global-particle-canvas { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; opacity: .72; mix-blend-mode: screen; }
+.app-content { position: relative; z-index: 0; isolation: isolate; min-height: 100vh; }
+.global-particle-canvas { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 1; mix-blend-mode: screen; }
 .site-shell { position: relative; z-index: 1; min-height: 100vh; }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; border-bottom: 1px solid transparent; transition: background .3s,border-color .3s,backdrop-filter .3s; }
 .site-header.is-scrolled { background: rgba(8,9,11,.82); border-color: var(--line); backdrop-filter: blur(18px); }
@@ -147,8 +147,8 @@ button { font: inherit; }
 
 
 /* ── AEVORA cinematic system: preloader, particle field and high-tech hero ── */
-.global-particle-canvas { z-index: 3 !important; opacity: .72; mix-blend-mode: screen; }
-.app-content { z-index: 2; background: transparent; }
+.global-particle-canvas { z-index: 0 !important; opacity: 1; mix-blend-mode: screen; }
+.app-content { z-index: 0; background: transparent; }
 .site-shell { background: transparent; }
 .landing-hero {
   isolation: isolate;
@@ -218,7 +218,7 @@ button { font: inherit; }
 .preloader-energy { width:100%; height:2px; margin-top:48px; overflow:hidden; background:rgba(255,255,255,.12); box-shadow:0 0 22px rgba(237,16,44,.08); }
 .preloader-energy span { display:block; height:100%; background:linear-gradient(90deg,#8b071a,#ed102c,#ff7181); box-shadow:0 0 14px #ed102c; transition:width .08s linear; }
 .preloader-status { width:100%; display:flex; justify-content:space-between; gap:15px; margin-top:12px; color:#777174; font:9px var(--mono); letter-spacing:.12em; }
-.preloader-status b { color:#f4e8eb; font-weight:500; font-variant-numeric:tabular-nums; }
+.preloader-status b,.preloader-status output { color:#f4e8eb; font-weight:500; font-variant-numeric:tabular-nums; }
 .preloader-coordinate,.preloader-bottom { position:absolute; color:#777174; font:9px/1.8 var(--mono); letter-spacing:.12em; }
 .coordinate-left { top:34px; left:42px; }.coordinate-right { top:34px; right:42px; text-align:right; }
 .preloader-bottom { left:42px; right:42px; bottom:30px; display:flex; justify-content:space-between; gap:20px; }
@@ -281,7 +281,8 @@ body {
 }
 .global-particle-canvas {
   pointer-events: none;
-  contain: strict;
+  contain: none;
+  will-change: transform;
 }
 .preloader-energy span {
   display: block;
