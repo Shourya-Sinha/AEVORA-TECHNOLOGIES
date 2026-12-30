@@ -1146,14 +1146,27 @@ body {
 
 /* Centered 0-100 completion sequence */
 .hud {
+  position: relative;
+  z-index: 20;
+  display: block;
   width: min(76vw, 420px);
   margin-top: 20px;
   text-align: center;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(14px);
-  transition: opacity .35s ease, transform .35s ease;
+  transition: opacity .35s ease, transform .35s ease, visibility .35s ease;
+  /* Independent CSS reveal in case the React visibility timer is delayed. */
+  animation: hudReveal .45s ease 6.2s forwards;
 }
-.hud.show { opacity: 1; transform: translateY(0); }
+@keyframes hudReveal {
+  to { opacity: 1; visibility: visible; transform: translateY(0); }
+}
+.hud.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
 .hud-status {
   margin-bottom: 4px;
   color: var(--preload-red2);
