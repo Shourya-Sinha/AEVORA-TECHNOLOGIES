@@ -22,7 +22,7 @@ export default function Preloader() {
     const duration = reduced ? 900 : DURATION;
     const startedAt = performance.now();
     let frame = 0;
-    let exitTimer: ReturnType<typeof setTimeout> | undefined;
+    let exitTimer: number | undefined;
     let disposed = false;
 
     const tick = (now: number) => {
