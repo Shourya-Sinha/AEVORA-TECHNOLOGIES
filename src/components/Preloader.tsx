@@ -48,10 +48,6 @@ interface Char {
   delay: string;
 }
 
-function rnd(min: number, max: number) {
-  return Math.random() * (max - min) + min;
-}
-
 function buildChars(word: string, interval: number): Char[] {
   // Keep the initial server and browser render identical. Math.random() here
   // causes a hydration mismatch because this component is rendered twice.
