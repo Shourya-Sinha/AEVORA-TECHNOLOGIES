@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const BRAND = "AEVORA";
-const DURATION = 3200;
+const DURATION = 3600;
 
 export default function Preloader() {
   const [progress, setProgress] = useState(0);
@@ -11,23 +11,47 @@ export default function Preloader() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const started = Date.now();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 900 : DURATION;
+    const duration = reduced ? 700 : DURATION;
+    const started = performance.now();
+    let frame = 0;
+    let lastPaint = 0;
     let exitTimer: ReturnType<typeof setTimeout> | undefined;
+    let finished = false;
 
-    const tick = window.setInterval(() => {
-      const next = Math.min(100, Math.floor(((Date.now() - started) / duration) * 100));
-      setProgress(next);
-      if (next >= 100) {
-        window.clearInterval(tick);
-        setLeaving(true);
-        exitTimer = window.setTimeout(() => setHidden(true), reduced ? 80 : 650);
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(frame);
+      setProgress(100);
+      setLeaving(true);
+      exitTimer = window.setTimeout(() => setHidden(true), reduced ? 80 : 650);
+    };
+
+    const update = (now: number) => {
+      if (finished) return;
+      const elapsed = Math.max(0, now - started);
+      const next = Math.min(100, Math.floor((elapsed / duration) * 100));
+
+      // Limit React updates while keeping the progress visibly responsive.
+      if (now - lastPaint >= 40 || next === 100) {
+        lastPaint = now;
+        setProgress(next);
       }
-    }, 32);
+
+      if (next >= 100) finish();
+      else frame = requestAnimationFrame(update);
+    };
+
+    setProgress(1);
+    frame = requestAnimationFrame(update);
+
+    // A background-tab throttle or a stalled animation must never trap visitors.
+    const failsafe = window.setTimeout(finish, duration + 1800);
 
     return () => {
-      window.clearInterval(tick);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(failsafe);
       if (exitTimer) window.clearTimeout(exitTimer);
     };
   }, []);
