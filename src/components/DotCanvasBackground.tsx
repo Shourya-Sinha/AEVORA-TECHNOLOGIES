@@ -67,7 +67,7 @@ export default function DotCanvasBackground() {
           dots.push({
             x: c2 * GAP,
             y: r * GAP,
-            base: 0.55 + Math.random() * 0.25, // clearly visible base
+            base: 0.16 + Math.random() * 0.12, // restrained idle visibility
             pulse: Math.random() * Math.PI * 2,
           });
         }
@@ -118,7 +118,7 @@ export default function DotCanvasBackground() {
         const g = 16 + Math.round(boost * 60);
         const b = 44 + Math.round(boost * 60);
         c.fillStyle = `rgba(${r},${g},${b},${a})`;
-        const rad = 1.7 + boost * 3.2; // bolder when boosted
+        const rad = 1.05 + boost * 2.8; // expand clearly near the pointer
         c.beginPath();
         c.arc(d.x, d.y, rad, 0, Math.PI * 2);
         c.fill();
@@ -177,7 +177,7 @@ export default function DotCanvasBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[-1] h-full w-full pointer-events-none"
+      className="fixed inset-0 z-[1] h-full w-full pointer-events-none"
       style={{ opacity: 1 }}
     />
   );
