@@ -34,5 +34,12 @@ const organization = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} /></head>
-    <body><Preloader /><DotCanvasBackground /><div className="app-content">{children}</div></body></html>;
+    <body>
+      <Preloader />
+      <div className="app-content">
+        <DotCanvasBackground />
+        <div className="app-page-content">{children}</div>
+      </div>
+    </body>
+  </html>;
 }
