@@ -147,7 +147,7 @@ button { font: inherit; }
 
 
 /* ── AEVORA cinematic system: preloader, particle field and high-tech hero ── */
-.global-particle-canvas { z-index: 1 !important; opacity: 1; mix-blend-mode: screen; }
+.global-particle-canvas { z-index: 3 !important; opacity: .72; mix-blend-mode: screen; }
 .app-content { z-index: 2; background: transparent; }
 .site-shell { background: transparent; }
 .landing-hero {
@@ -233,3 +233,20 @@ button { font: inherit; }
   .preloader-word span { opacity:1; filter:none; transform:none; animation:none; }
   .preloader-symbol,.symbol-orbit,.art-ring,.art-core:before,.art-core:after { animation:none; }
 }
+
+
+/* A layered instrument-panel feel around the hero's central AEVORA mark. */
+.hero-art:before {
+  content:""; position:absolute; inset:8%; border-radius:50%; z-index:-1;
+  background:repeating-radial-gradient(circle,transparent 0 28px,rgba(255,255,255,.055) 29px,transparent 30px);
+  mask-image:radial-gradient(circle,black 30%,transparent 73%);
+}
+.hero-art:after {
+  content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; z-index:-1;
+  background:linear-gradient(transparent,rgba(237,16,44,.3),transparent);
+}
+.art-ring:before { content:""; position:absolute; inset:8px; border:1px solid rgba(255,255,255,.045); border-radius:50%; }
+.hero-art .art-cross { opacity:.65; }
+.hero-art .art-core { animation:coreFloat 6s ease-in-out infinite; }
+@keyframes coreFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+@media (prefers-reduced-motion:reduce) { .hero-art .art-core { animation:none; } }
