@@ -132,3 +132,15 @@ button { font: inherit; }
 .page-hero { position: relative; padding: 170px 8vw 85px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 80% 40%,rgba(237,16,44,.12),transparent 55%); }
 .page-hero h1 { color: white; font: 600 clamp(42px,7vw,82px)/1.05 var(--display); letter-spacing: -.06em; }
 .page-hero p { max-width: 680px; color: #aaa4a5; line-height: 1.8; }
+
+
+/* Shared primitives used by the retained service, industry and compliance routes. */
+.eyebrow-chip { border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+.hero-glow-text { text-shadow: 0 0 28px rgba(237,16,44,.22); }
+.a-corner { position: absolute; width: 16px; height: 16px; border-color: rgba(237,16,44,.6); border-style: solid; }
+.a-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.a-corner.br { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+.arch-line { pointer-events: none; background: linear-gradient(90deg,rgba(237,16,44,.18),transparent); }
+.reveal,.reveal-left,.reveal-right,.reveal-clip { opacity: 1; transform: none; clip-path: none; }
+.eyebrow-chip a:hover,.text-link:hover { color: var(--red-hot); }
+@keyframes flowH { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
