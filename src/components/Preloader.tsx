@@ -85,6 +85,12 @@ export default function Preloader() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
+  // Dedicated refs for the loading counter. Keeping the interval OUT of
+  // `timers` means the master timeline's clearAll() can never kill it.
+  const loadStartedRef = useRef(false);
+  const loadIntervalRef = useRef<number | null>(null);
+  const loadStartTimerRef = useRef<number | null>(null);
+  const loadFallbackRef = useRef<number | null>(null);
 
   const primary = useMemo(() => buildChars(PRIMARY, 130), []);
   const secondary = useMemo(() => buildChars(SECONDARY, 95), []);
@@ -185,41 +191,7 @@ export default function Preloader() {
       window.setTimeout(() => setHudOn(true), 6250)
     );
 
-    // Start the counter only after the slogan and the full energy-line sweep finish.
-    timers.current.push(
-      window.setTimeout(() => {
-        let value = 0;
-        const loadInterval = window.setInterval(() => {
-          value++;
-          setPercent(value);
-          const stage = STAGES.find((s) => value <= s[0]);
-          if (stage) setStatus(stage[1]);
-          if (value >= 100) {
-            window.clearInterval(loadInterval);
-            timers.current.push(
-              window.setTimeout(() => {
-                window.dispatchEvent(
-                  new CustomEvent("aevora:preloader-complete")
-                );
-                setExiting(true);
-                // Explicitly unmount the visual overlay after its short fade.
-                // This guarantees the real page is visible after 100%.
-                timers.current.push(
-                  window.setTimeout(() => {
-                    setHidden(true);
-                    if (rafRef.current != null) {
-                      cancelAnimationFrame(rafRef.current);
-                      rafRef.current = null;
-                    }
-                  }, 700)
-                );
-              }, 300)
-            );
-          }
-        }, 24);
-        timers.current.push(loadInterval as unknown as number);
-      }, 6600)
-    );
+    // The loading counter lives in its own effect below (StrictMode-safe).
 
     // Safety nets (do not alter the design, only guarantee no stick).
     timers.current.push(window.setTimeout(() => setExiting(true), 12000));
@@ -233,6 +205,72 @@ export default function Preloader() {
 
     return () => {
       clearAll();
+    };
+  }, []);
+
+  /* ---------- Loading counter 0 -> 100 (StrictMode-safe, never sticks) ---------- */
+  /* Housed in its OWN effect with dedicated refs so the master timeline's
+     clearAll() can never clear the interval. A startedRef guard + cleanup
+     reset makes it immune to React StrictMode's setup->cleanup->setup double
+     mount, and a fallback timer force-starts the counter if the primary start
+     timer is ever cleared, guaranteeing progress past 0% in every browser. */
+  useEffect(() => {
+    if (loadStartedRef.current) return;
+    loadStartedRef.current = true;
+
+    const startCounter = () => {
+      if (loadIntervalRef.current != null) return; // already running
+      let value = 0;
+      loadIntervalRef.current = window.setInterval(() => {
+        value++;
+        setPercent(value);
+        const stage = STAGES.find((s) => value <= s[0]);
+        if (stage) setStatus(stage[1]);
+        if (value >= 100) {
+          if (loadIntervalRef.current != null) {
+            window.clearInterval(loadIntervalRef.current);
+            loadIntervalRef.current = null;
+          }
+          window.setTimeout(() => {
+            window.dispatchEvent(
+              new CustomEvent("aevora:preloader-complete")
+            );
+            setExiting(true);
+            // Explicitly unmount the visual overlay after its short fade.
+            // This guarantees the real page is visible after 100%.
+            window.setTimeout(() => {
+              setHidden(true);
+              if (rafRef.current != null) {
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = null;
+              }
+            }, 700);
+          }, 300);
+        }
+      }, 24);
+    };
+
+    // Start after the brand + energy-line sequence, as designed.
+    loadStartTimerRef.current = window.setTimeout(startCounter, 6600);
+    // Fallback: if the primary start timer was cleared (StrictMode/edge
+    // case), force the counter to begin by 7200ms so it can never stay at 0%.
+    loadFallbackRef.current = window.setTimeout(startCounter, 7200);
+
+    return () => {
+      if (loadStartTimerRef.current != null) {
+        window.clearTimeout(loadStartTimerRef.current);
+        loadStartTimerRef.current = null;
+      }
+      if (loadFallbackRef.current != null) {
+        window.clearTimeout(loadFallbackRef.current);
+        loadFallbackRef.current = null;
+      }
+      if (loadIntervalRef.current != null) {
+        window.clearInterval(loadIntervalRef.current);
+        loadIntervalRef.current = null;
+      }
+      // Reset the guard so StrictMode's second mount can start the counter.
+      loadStartedRef.current = false;
     };
   }, []);
 
