@@ -14,14 +14,14 @@ export default function DotCanvasBackground() {
     let w = 0, h = 0, dpr = 1, raf = 0, running = false, last = 0, time = 0;
     let particles: Particle[] = [];
     const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
-    const spacing = () => window.innerWidth < 640 ? 54 : 66;
+    const spacing = () => window.innerWidth < 640 ? 46 : 56;
     const build = () => {
       particles = [];
       const gap = spacing();
       for (let y = -gap; y < h + gap; y += gap) for (let x = -gap; x < w + gap; x += gap) {
         const ox = x + (Math.random() - .5) * gap * .5;
         const oy = y + (Math.random() - .5) * gap * .5;
-        particles.push({ x: ox, y: oy, ox, oy, vx: 0, vy: 0, phase: Math.random() * 6.28, size: .9 + Math.random() * .8 });
+        particles.push({ x: ox, y: oy, ox, oy, vx: 0, vy: 0, phase: Math.random() * 6.28, size: 1.15 + Math.random() * 1.05 });
       }
     };
     const resize = () => {
@@ -46,7 +46,7 @@ export default function DotCanvasBackground() {
 
       // Build a visible network only in the active cursor field.
       if (pointer.active && !isStatic) {
-        ctx.lineWidth = .85;
+        ctx.lineWidth = 1;
         for (let i = 0; i < particles.length; i++) {
           const a = particles[i], da = Math.hypot(a.x - pointer.x, a.y - pointer.y);
           if (da > 245) continue;
@@ -91,7 +91,7 @@ export default function DotCanvasBackground() {
 
       for (const p of particles) {
         const near = pointer.active ? Math.max(0, 1 - Math.hypot(p.x - pointer.x, p.y - pointer.y) / 230) : 0;
-        const alpha = .38 + Math.sin(time * .8 + p.phase) * .07 + near * .48;
+        const alpha = .56 + Math.sin(time * .8 + p.phase) * .09 + near * .36;
         const radius = p.size + near * 1.8;
         ctx.beginPath();
         ctx.fillStyle = near > .08 ? `rgba(255,48,72,${Math.min(alpha, .95)})` : `rgba(239,232,235,${alpha * .85})`;
