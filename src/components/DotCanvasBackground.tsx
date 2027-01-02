@@ -152,11 +152,13 @@ export default function DotCanvasBackground() {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        // Brightness: base alpha scaled by `brightness` (0.65 elsewhere, 2.8 on homepage hero).
+        // Brightness: low base alpha scaled by `brightness` (0.35 elsewhere,
+        // 3.45 on homepage hero) — keeps other sections truly dim while
+        // the hero stays clearly visible.
         const cursorNear = pointer.active && !isStatic
           ? Math.max(0, 1 - cdist / 220) : 0;
         const glow = Math.max(waveGlow, cursorNear * 0.6);
-        const alpha = (0.32 + Math.sin(time * 0.8 + p.phase) * 0.05 + glow * 0.28) * brightness;
+        const alpha = (0.12 + Math.sin(time * 0.8 + p.phase) * 0.04 + glow * 0.24) * brightness;
         const radius = p.size + glow * 1.6;
 
         // Particle color: dim white normally, red-hot when energized by a wave/cursor.
