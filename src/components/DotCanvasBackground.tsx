@@ -13,7 +13,7 @@ export default function DotCanvasBackground() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let w = 0, h = 0, dpr = 1, raf = 0, running = false, last = 0, time = 0;
     let particles: Particle[] = [];
-    const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
+    const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0, waveX: -2000, waveY: -2000, waveAt: -10000 };
     const spacing = () => window.innerWidth < 640 ? 46 : 56;
     const build = () => {
       particles = [];
@@ -64,6 +64,18 @@ export default function DotCanvasBackground() {
         }
       }
 
+      // A travelling ripple expands from the latest meaningful pointer movement.
+      if (!isStatic && now - pointer.waveAt < 950) {
+        const age = Math.max(0, now - pointer.waveAt);
+        const radius = 12 + age * 0.34;
+        const opacity = Math.max(0, 1 - age / 950) * 0.58;
+        ctx.strokeStyle = `rgba(255,255,255,${opacity})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(pointer.waveX, pointer.waveY, radius, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = `rgba(255,48,72,${opacity * 0.8})`;
+        ctx.beginPath(); ctx.arc(pointer.waveX, pointer.waveY, Math.max(1, radius - 7), 0, Math.PI * 2); ctx.stroke();
+      }
+
       // The pointer itself has a soft red energy field, concentric scan rings and a moving core.
       if (pointer.active && !isStatic) {
         const pulse = (Math.sin(time * 2.2) + 1) * .5;
@@ -91,10 +103,10 @@ export default function DotCanvasBackground() {
 
       for (const p of particles) {
         const near = pointer.active ? Math.max(0, 1 - Math.hypot(p.x - pointer.x, p.y - pointer.y) / 230) : 0;
-        const alpha = .56 + Math.sin(time * .8 + p.phase) * .09 + near * .36;
+        const alpha = .76 + Math.sin(time * .8 + p.phase) * .10 + near * .18;
         const radius = p.size + near * 1.8;
         ctx.beginPath();
-        ctx.fillStyle = near > .08 ? `rgba(255,48,72,${Math.min(alpha, .95)})` : `rgba(239,232,235,${alpha * .85})`;
+        ctx.fillStyle = near > .08 ? `rgba(255,48,72,${Math.min(alpha, .95)})` : `rgba(255,255,255,${Math.min(alpha, .96)})`;
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
         if (near > .38) {
           ctx.beginPath(); ctx.fillStyle = `rgba(237,16,44,${near * .13})`;
@@ -110,6 +122,7 @@ export default function DotCanvasBackground() {
       pointer.px = pointer.x; pointer.py = pointer.y;
       pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
       pointer.speed = Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py);
+      if (pointer.speed > 2) { pointer.waveX = pointer.x; pointer.waveY = pointer.y; pointer.waveAt = performance.now(); }
     };
     const leave = () => { pointer.active = false; pointer.x = -2000; pointer.y = -2000; };
     const visibility = () => document.hidden ? stop() : start();
