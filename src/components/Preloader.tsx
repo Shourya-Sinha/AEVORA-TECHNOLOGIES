@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DURATION = 5200;
 
@@ -17,6 +17,11 @@ export default function Preloader() {
   const [leaving, setLeaving] = useState(false);
   const [hidden, setHidden] = useState(false);
 
+  // Refs drive the visuals directly so the bar + number advance even if
+  // React re-renders are stalled (the recurring 0% stall in real browsers).
+  const barRef = useRef<HTMLSpanElement>(null);
+  const outRef = useRef<HTMLOutputElement>(null);
+
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = reduced ? 900 : DURATION;
@@ -28,7 +33,13 @@ export default function Preloader() {
     const tick = (now: number) => {
       if (disposed) return;
       const value = Math.min(100, Math.round(((now - startedAt) / duration) * 100));
+
+      // Direct DOM updates — the source of truth for the visible bar + number.
+      if (barRef.current) barRef.current.style.width = `${value}%`;
+      if (outRef.current) outRef.current.textContent = `${value}%`;
+      // Still drive React state for the status label + aria-valuenow.
       setProgress(value);
+
       if (value >= 100) {
         setLeaving(true);
         exitTimer = window.setTimeout(() => {
@@ -67,11 +78,11 @@ export default function Preloader() {
         </div>
         <div className="preloader-tagline">TECHNOLOGIES <i /> ENGINEERING WHAT'S NEXT</div>
         <div className="preloader-energy" role="progressbar" aria-label="Loading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-          <span style={{ width: `${progress}%` }} />
+          <span ref={barRef} style={{ width: `${progress}%` }} />
         </div>
         <div className="preloader-status">
           <span>{getStatus(progress)}</span>
-          <output>{progress}%</output>
+          <output ref={outRef}>{progress}%</output>
         </div>
       </div>
       <div className="preloader-bottom"><span>ANANTA INFRATECH SOLUTIONS</span><span>DESIGN · ENGINEERING · TECHNOLOGY</span></div>
