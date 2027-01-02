@@ -57,18 +57,24 @@ export const PRELOADER_SCRIPT = `(function(){
   var exitTimer = 0;
   var done = false;
 
-  // --- Dim structured-grid particle field for the preloader background ---
+  // --- Dim structured-grid particle field with cursor-wave hover effect ---
+  // Mirrors the main-site interaction: cursor movement spawns expanding wave
+  // rings that push/brighten particles, plus a cursor energy core and a
+  // connecting network in the cursor field. Overall stays dim (preloader).
   var canvas = root.querySelector('.preloader-particle-canvas');
   var ctx = canvas ? canvas.getContext('2d') : null;
   var pts = [];
+  var pwaves = [];
+  var ptr = { x: -2000, y: -2000, active: false, speed: 0 };
   var pw = 0, ph = 0, pdpr = 1, ptime = 0, plast = 0;
+  var MAXW = 320;
   function pSpacing(){ return window.innerWidth < 640 ? 46 : 56; }
   function pBuild(){
     pts = [];
     var gap = pSpacing();
     for (var y = -gap; y < ph + gap; y += gap) {
       for (var x = -gap; x < pw + gap; x += gap) {
-        pts.push({ x: x, y: y, phase: Math.random() * 6.28, size: 1.0 + Math.random() * 0.5 });
+        pts.push({ x: x, y: y, ox: x, oy: y, vx: 0, vy: 0, phase: Math.random() * 6.28, size: 1.0 + Math.random() * 0.5 });
       }
     }
   }
@@ -85,18 +91,118 @@ export const PRELOADER_SCRIPT = `(function(){
     if (!ctx) return;
     var dt = Math.min((now - (plast || now)) / 16.67, 2); plast = now; ptime += dt * 0.016;
     ctx.clearRect(0, 0, pw, ph);
-    for (var i = 0; i < pts.length; i++) {
-      var p = pts[i];
-      var a = 0.20 + Math.sin(ptime * 0.6 + p.phase) * 0.06;
-      var r = p.size;
+
+    // Expanding wave rings (cursor hover effect).
+    for (var i = pwaves.length - 1; i >= 0; i--) {
+      var wv = pwaves[i];
+      var age = now - wv.born;
+      if (age > 1300) { pwaves.splice(i, 1); continue; }
+      var prog = age / 1300;
+      var rad = wv.r + prog * MAXW;
+      var op = Math.max(0, 1 - prog) * 0.3;
+      ctx.strokeStyle = 'rgba(255,48,72,' + op + ')';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(wv.x, wv.y, rad, 0, Math.PI * 2); ctx.stroke();
+      if (rad > 10) {
+        ctx.strokeStyle = 'rgba(237,16,44,' + (op * 0.5) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(wv.x, wv.y, Math.max(1, rad - 8), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // Particles: tethered, pushed by waves + cursor, dim overall.
+    for (var k = 0; k < pts.length; k++) {
+      var p = pts[k];
+      var pushX = 0, pushY = 0, glow = 0;
+      for (var wi = 0; wi < pwaves.length; wi++) {
+        var w2 = pwaves[wi];
+        var ddx = p.x - w2.x, ddy = p.y - w2.y;
+        var dd = Math.hypot(ddx, ddy) || 1;
+        var wprog = (now - w2.born) / 1300;
+        var front = w2.r + wprog * MAXW;
+        var band = 44;
+        var df = Math.abs(dd - front);
+        if (df < band) {
+          var st = (1 - df / band) * (1 - wprog) * 0.5;
+          pushX += (ddx / dd) * st;
+          pushY += (ddy / dd) * st;
+          glow = Math.max(glow, st);
+        }
+      }
+      var cdx = p.x - ptr.x, cdy = p.y - ptr.y;
+      var cdist = Math.hypot(cdx, cdy) || 1;
+      var cforce = ptr.active ? Math.max(0, 1 - cdist / 200) : 0;
+      p.vx += (p.ox - p.x) * 0.0011 * dt + pushX * dt + (cdx / cdist) * cforce * 0.18 * dt;
+      p.vy += (p.oy - p.y) * 0.0011 * dt + pushY * dt + (cdy / cdist) * cforce * 0.18 * dt;
+      p.vx *= Math.pow(0.93, dt); p.vy *= Math.pow(0.93, dt);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+
+      var cn = ptr.active ? Math.max(0, 1 - cdist / 200) : 0;
+      var g = Math.max(glow, cn * 0.6);
+      var a = 0.18 + Math.sin(ptime * 0.6 + p.phase) * 0.05 + g * 0.24;
+      var r = p.size + g * 1.5;
+      var energ = g > 0.14;
       ctx.beginPath();
-      ctx.fillStyle = 'rgba(255,255,255,' + Math.min(a, 0.26) + ')';
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = energ ? 'rgba(255,48,72,' + Math.min(a, 0.55) + ')' : 'rgba(255,255,255,' + Math.min(a, 0.22) + ')';
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+      if (g > 0.3) {
+        ctx.beginPath(); ctx.fillStyle = 'rgba(237,16,44,' + (g * 0.05) + ')';
+        ctx.arc(p.x, p.y, r * 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Connecting network + cursor energy core (cursor style from main site).
+    if (ptr.active) {
+      var fieldR = 200;
+      ctx.lineWidth = 1;
+      for (var a1 = 0; a1 < pts.length; a1++) {
+        var pa = pts[a1];
+        var da = Math.hypot(pa.x - ptr.x, pa.y - ptr.y);
+        if (da > fieldR) continue;
+        for (var b1 = a1 + 1; b1 < pts.length; b1++) {
+          var pb = pts[b1];
+          var db = Math.hypot(pb.x - ptr.x, pb.y - ptr.y);
+          if (db > fieldR) continue;
+          var dd2 = Math.hypot(pa.x - pb.x, pa.y - pb.y);
+          if (dd2 < 88) {
+            var fld = Math.max(0, 1 - Math.max(da, db) / fieldR);
+            ctx.strokeStyle = 'rgba(255,42,66,' + ((1 - dd2 / 88) * fld * 0.22) + ')';
+            ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+          }
+        }
+      }
+      var pulse = (Math.sin(ptime * 2.2) + 1) * 0.5;
+      var halo = ctx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 200);
+      halo.addColorStop(0, 'rgba(237,16,44,0.10)');
+      halo.addColorStop(0.34, 'rgba(237,16,44,0.04)');
+      halo.addColorStop(1, 'rgba(237,16,44,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 200, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,48,72,' + (0.34 + pulse * 0.2) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 16 + pulse * 3, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,48,72,0.14)';
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 28 + pulse * 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,80,96,0.85)';
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 2.2, 0, Math.PI * 2); ctx.fill();
     }
   }
+  function pMove(e){
+    if (e.pointerType === 'touch') return;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.active = true;
+    ptr.speed = Math.hypot(ptr.x - (ptr.px || ptr.x), ptr.y - (ptr.py || ptr.y));
+    ptr.px = ptr.x; ptr.py = ptr.y;
+    if (ptr.speed > 2) {
+      pwaves.push({ x: ptr.x, y: ptr.y, born: performance.now(), r: 10 });
+      if (pwaves.length > 6) pwaves.splice(0, pwaves.length - 6);
+    }
+  }
+  function pLeave(){ ptr.active = false; ptr.x = -2000; ptr.y = -2000; }
   pResize();
   window.addEventListener('resize', pResize, { passive: true });
+  window.addEventListener('pointermove', pMove, { passive: true });
+  window.addEventListener('blur', pLeave);
+  window.addEventListener('pointerleave', pLeave);
 
   function getStatus(p){
     if (p >= 100) return 'SYSTEM READY';
