@@ -43,7 +43,7 @@ export default function TechArchitecture() {
     LINKS.filter(([a, b]) => a === id || b === id).map(([a, b]) => (a === id ? b : a));
 
   return (
-    <section className="relative border-y border-white/10 bg-[#080303] py-24">
+    <section className="relative border-y border-white/10 bg-[#080303]/40 py-24">
       <div className="mx-auto max-w-[1320px] px-6">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>

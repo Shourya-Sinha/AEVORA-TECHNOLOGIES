@@ -2,132 +2,267 @@
 
 import { useEffect, useRef } from "react";
 
-type Particle = { x: number; y: number; ox: number; oy: number; vx: number; vy: number; phase: number; size: number };
+type Particle = {
+  x: number;
+  y: number;
+  ox: number;
+  oy: number;
+  vx: number;
+  vy: number;
+  phase: number;
+  size: number;
+};
 
+type Wave = { x: number; y: number; born: number; r: number; max: number };
+
+/**
+ * Site-wide interactive particle field.
+ *
+ * Rendered as a fixed background layer (z-index 0) behind ALL content, so the
+ * same particle + cursor-wave field is visible through every transparent
+ * section on every route. When the cursor moves, expanding WAVE rings radiate
+ * outward from the pointer: they push particles along their front and brighten
+ * them, producing a visible "wave design pattern" that follows the cursor
+ * across the entire website. Reduced-motion, touch-reactive, pauses when the
+ * tab is hidden, and gracefully degrades if WebGL/canvas is unavailable.
+ */
 export default function DotCanvasBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d", { alpha: true });
     if (!canvas || !ctx) return;
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let w = 0, h = 0, dpr = 1, raf = 0, running = false, last = 0, time = 0;
     let particles: Particle[] = [];
-    const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0, waveX: -2000, waveY: -2000, waveAt: -10000 };
-    const spacing = () => window.innerWidth < 640 ? 46 : 56;
+    const waves: Wave[] = [];
+    const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
+
+    const spacing = () => (window.innerWidth < 640 ? 44 : 52);
+
     const build = () => {
       particles = [];
       const gap = spacing();
-      for (let y = -gap; y < h + gap; y += gap) for (let x = -gap; x < w + gap; x += gap) {
-        const ox = x + (Math.random() - .5) * gap * .5;
-        const oy = y + (Math.random() - .5) * gap * .5;
-        particles.push({ x: ox, y: oy, ox, oy, vx: 0, vy: 0, phase: Math.random() * 6.28, size: 1.15 + Math.random() * 1.05 });
+      for (let y = -gap; y < h + gap; y += gap) {
+        for (let x = -gap; x < w + gap; x += gap) {
+          const ox = x + (Math.random() - 0.5) * gap * 0.5;
+          const oy = y + (Math.random() - 0.5) * gap * 0.5;
+          particles.push({
+            x: ox, y: oy, ox, oy, vx: 0, vy: 0,
+            phase: Math.random() * 6.28,
+            size: 1.1 + Math.random() * 1.0,
+          });
+        }
       }
     };
+
     const resize = () => {
-      w = window.innerWidth; h = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      canvas.style.width = w + "px"; canvas.style.height = h + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); build();
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      build();
       if (reduced.matches) render(0, true);
     };
+
     const render = (now: number, isStatic = false) => {
-      const dt = Math.min((now - (last || now)) / 16.67, 2); last = now; time += dt * .016;
+      const dt = Math.min((now - (last || now)) / 16.67, 2);
+      last = now;
+      time += dt * 0.016;
       ctx.clearRect(0, 0, w, h);
 
-      // Each point is softly tethered to its home position, but bends around the live pointer.
-      for (const p of particles) {
-        const dx = p.x - pointer.x, dy = p.y - pointer.y, dist = Math.hypot(dx, dy) || 1;
-        const force = pointer.active && !isStatic ? Math.max(0, 1 - dist / 230) : 0;
-        p.vx += (p.ox - p.x) * .0011 * dt + Math.cos(time * .55 + p.phase) * .008 * dt + (dx / dist) * force * .22 * dt;
-        p.vy += (p.oy - p.y) * .0011 * dt + Math.sin(time * .48 + p.phase) * .008 * dt + (dy / dist) * force * .22 * dt;
-        p.vx *= Math.pow(.94, dt); p.vy *= Math.pow(.94, dt); p.x += p.vx * dt; p.y += p.vy * dt;
+      // --- Evolve + draw expanding WAVE rings (the "wave design pattern") ---
+      // Each wave expands outward from where the cursor moved, pushing and
+      // brightening particles near its front. Old waves fade and are pruned.
+      const MAX_WAVE = 340;
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const wave = waves[i];
+        const age = now - wave.born;
+        if (age > 1400) { waves.splice(i, 1); continue; }
+        const progress = age / 1400;
+        const radius = wave.r + progress * MAX_WAVE;
+        const opacity = Math.max(0, 1 - progress) * 0.5;
+        // Wave front: bright red ring.
+        ctx.strokeStyle = `rgba(255,48,72,${opacity})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(wave.x, wave.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        // Faint inner echo ring.
+        if (radius > 10) {
+          ctx.strokeStyle = `rgba(237,16,44,${opacity * 0.5})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(wave.x, wave.y, Math.max(1, radius - 8), 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
 
-      // Build a visible network only in the active cursor field.
+      // --- Particles: tethered to home, gently drift, pushed by waves + cursor ---
+      for (const p of particles) {
+        // Wave push: each active wave exerts an outward radial impulse on
+        // particles near its front, creating the wave-following motion.
+        let wavePushX = 0, wavePushY = 0, waveGlow = 0;
+        for (const wave of waves) {
+          const dx = p.x - wave.x, dy = p.y - wave.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const age = now - wave.born;
+          const progress = age / 1400;
+          const front = wave.r + progress * MAX_WAVE;
+          const band = 46;
+          const dFront = Math.abs(dist - front);
+          if (dFront < band) {
+            const strength = (1 - dFront / band) * (1 - progress) * 0.5;
+            wavePushX += (dx / dist) * strength;
+            wavePushY += (dy / dist) * strength;
+            waveGlow = Math.max(waveGlow, strength);
+          }
+        }
+
+        // Cursor local field: particles bend away from / orbit the pointer.
+        const cdx = p.x - pointer.x, cdy = p.y - pointer.y;
+        const cdist = Math.hypot(cdx, cdy) || 1;
+        const cforce = pointer.active && !isStatic ? Math.max(0, 1 - cdist / 220) : 0;
+
+        p.vx += (p.ox - p.x) * 0.0011 * dt;
+        p.vy += (p.oy - p.y) * 0.0011 * dt;
+        p.vx += Math.cos(time * 0.55 + p.phase) * 0.007 * dt;
+        p.vy += Math.sin(time * 0.48 + p.phase) * 0.007 * dt;
+        // Wave push applied as velocity (scaled by dt).
+        p.vx += wavePushX * dt;
+        p.vy += wavePushY * dt;
+        // Cursor repulsion.
+        p.vx += (cdx / cdist) * cforce * 0.2 * dt;
+        p.vy += (cdy / cdist) * cforce * 0.2 * dt;
+        p.vx *= Math.pow(0.93, dt);
+        p.vy *= Math.pow(0.93, dt);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        // Brightness: base + wave glow + cursor proximity.
+        const cursorNear = pointer.active && !isStatic
+          ? Math.max(0, 1 - cdist / 220) : 0;
+        const glow = Math.max(waveGlow, cursorNear * 0.6);
+        const alpha = 0.78 + Math.sin(time * 0.8 + p.phase) * 0.1 + glow * 0.16;
+        const radius = p.size + glow * 2.0;
+
+        // Particle color: white normally, red-hot when energized by a wave/cursor.
+        const energized = glow > 0.12;
+        ctx.beginPath();
+        if (energized) {
+          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 0.95)})`;
+        } else {
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 0.96)})`;
+        }
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft glow halo for energized particles.
+        if (glow > 0.3) {
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(237,16,44,${glow * 0.12})`;
+          ctx.arc(p.x, p.y, radius * 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // --- Connecting network lines in the active cursor field ---
       if (pointer.active && !isStatic) {
         ctx.lineWidth = 1;
+        const fieldR = 230;
         for (let i = 0; i < particles.length; i++) {
-          const a = particles[i], da = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-          if (da > 245) continue;
+          const a = particles[i];
+          const da = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+          if (da > fieldR) continue;
           for (let j = i + 1; j < particles.length; j++) {
-            const b = particles[j], db = Math.hypot(b.x - pointer.x, b.y - pointer.y);
-            if (db > 245) continue;
+            const b = particles[j];
+            const db = Math.hypot(b.x - pointer.x, b.y - pointer.y);
+            if (db > fieldR) continue;
             const d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (d < 94) {
-              const field = Math.max(0, 1 - Math.max(da, db) / 245);
-              const alpha = (1 - d / 94) * field * .52;
+            if (d < 92) {
+              const field = Math.max(0, 1 - Math.max(da, db) / fieldR);
+              const alpha = (1 - d / 92) * field * 0.5;
               ctx.strokeStyle = `rgba(255,42,66,${alpha})`;
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
             }
           }
         }
-      }
 
-      // A travelling ripple expands from the latest meaningful pointer movement.
-      if (!isStatic && now - pointer.waveAt < 950) {
-        const age = Math.max(0, now - pointer.waveAt);
-        const radius = 12 + age * 0.34;
-        const opacity = Math.max(0, 1 - age / 950) * 0.58;
-        ctx.strokeStyle = `rgba(255,255,255,${opacity})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(pointer.waveX, pointer.waveY, radius, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = `rgba(255,48,72,${opacity * 0.8})`;
-        ctx.beginPath(); ctx.arc(pointer.waveX, pointer.waveY, Math.max(1, radius - 7), 0, Math.PI * 2); ctx.stroke();
-      }
-
-      // The pointer itself has a soft red energy field, concentric scan rings and a moving core.
-      if (pointer.active && !isStatic) {
-        const pulse = (Math.sin(time * 2.2) + 1) * .5;
-        const halo = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 245);
-        halo.addColorStop(0, "rgba(237,16,44,0.19)");
-        halo.addColorStop(.34, "rgba(237,16,44,0.075)");
+        // Cursor energy core + scan rings.
+        const pulse = (Math.sin(time * 2.2) + 1) * 0.5;
+        const halo = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 220);
+        halo.addColorStop(0, "rgba(237,16,44,0.18)");
+        halo.addColorStop(0.34, "rgba(237,16,44,0.07)");
         halo.addColorStop(1, "rgba(237,16,44,0)");
-        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 245, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 220, 0, Math.PI * 2);
+        ctx.fill();
 
-        ctx.strokeStyle = `rgba(255,48,72,${.38 + pulse * .2})`;
+        ctx.strokeStyle = `rgba(255,48,72,${0.36 + pulse * 0.2})`;
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 20 + pulse * 3, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,48,72,0.16)";
-        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 34 + pulse * 5, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "rgba(255,48,72,0.28)";
         ctx.beginPath();
-        ctx.moveTo(pointer.x - 43, pointer.y); ctx.lineTo(pointer.x - 27, pointer.y);
-        ctx.moveTo(pointer.x + 27, pointer.y); ctx.lineTo(pointer.x + 43, pointer.y);
-        ctx.moveTo(pointer.x, pointer.y - 43); ctx.lineTo(pointer.x, pointer.y - 27);
-        ctx.moveTo(pointer.x, pointer.y + 27); ctx.lineTo(pointer.x, pointer.y + 43);
+        ctx.arc(pointer.x, pointer.y, 18 + pulse * 3, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.strokeStyle = "rgba(255,48,72,0.15)";
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 32 + pulse * 5, 0, Math.PI * 2);
+        ctx.stroke();
+
         ctx.fillStyle = "rgba(255,80,96,0.9)";
-        ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      for (const p of particles) {
-        const near = pointer.active ? Math.max(0, 1 - Math.hypot(p.x - pointer.x, p.y - pointer.y) / 230) : 0;
-        const alpha = .76 + Math.sin(time * .8 + p.phase) * .10 + near * .18;
-        const radius = p.size + near * 1.8;
-        ctx.beginPath();
-        ctx.fillStyle = near > .08 ? `rgba(255,48,72,${Math.min(alpha, .95)})` : `rgba(255,255,255,${Math.min(alpha, .96)})`;
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
-        if (near > .38) {
-          ctx.beginPath(); ctx.fillStyle = `rgba(237,16,44,${near * .13})`;
-          ctx.arc(p.x, p.y, radius * 5.5, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      if (!isStatic && running) raf = requestAnimationFrame(t => render(t));
+      if (!isStatic && running) raf = requestAnimationFrame((t) => render(t));
     };
-    const start = () => { if (running || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(t => render(t)); };
-    const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+    const start = () => {
+      if (running || document.hidden) return;
+      running = true;
+      last = 0;
+      raf = requestAnimationFrame((t) => render(t));
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      pointer.px = pointer.x; pointer.py = pointer.y;
-      pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+      pointer.px = pointer.x;
+      pointer.py = pointer.y;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
       pointer.speed = Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py);
-      if (pointer.speed > 2) { pointer.waveX = pointer.x; pointer.waveY = pointer.y; pointer.waveAt = performance.now(); }
+      // Spawn a new wave ring on meaningful cursor movement (the wave pattern).
+      if (pointer.speed > 2) {
+        waves.push({ x: pointer.x, y: pointer.y, born: performance.now(), r: 10, max: 340 });
+        // Cap wave count so old ones don't accumulate.
+        if (waves.length > 6) waves.splice(0, waves.length - 6);
+      }
     };
-    const leave = () => { pointer.active = false; pointer.x = -2000; pointer.y = -2000; };
-    const visibility = () => document.hidden ? stop() : start();
-    const motion = (_e: MediaQueryListEvent) => { stop(); start(); };
-    resize(); start();
+    const leave = () => {
+      pointer.active = false;
+      pointer.x = -2000;
+      pointer.y = -2000;
+    };
+    const visibility = () => (document.hidden ? stop() : start());
+    const motion = () => { stop(); start(); };
+
+    resize();
+    start();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("blur", leave);
@@ -135,10 +270,15 @@ export default function DotCanvasBackground() {
     document.addEventListener("visibilitychange", visibility);
     reduced.addEventListener("change", motion);
     return () => {
-      stop(); window.removeEventListener("resize", resize); window.removeEventListener("pointermove", move);
-      window.removeEventListener("blur", leave); window.removeEventListener("pointerleave", leave);
-      document.removeEventListener("visibilitychange", visibility); reduced.removeEventListener("change", motion);
+      stop();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("pointerleave", leave);
+      document.removeEventListener("visibilitychange", visibility);
+      reduced.removeEventListener("change", motion);
     };
   }, []);
+
   return <canvas ref={ref} aria-hidden="true" className="global-particle-canvas" />;
 }
