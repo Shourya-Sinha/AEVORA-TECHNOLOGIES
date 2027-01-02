@@ -12,8 +12,8 @@ import "@fontsource/inter/700.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import DotCanvasBackground from "@/components/DotCanvasBackground";
-import Preloader from "@/components/Preloader";
 import CustomCursor from "@/components/CustomCursor";
+import { PRELOADER_HTML, PRELOADER_SCRIPT } from "@/lib/preloaderInline";
 
 export const metadata: Metadata = {
   title: { default: "AEVORA Technologies | Digital Engineering", template: "%s · AEVORA Technologies" },
@@ -28,15 +28,24 @@ const organization = {
   "@context": "https://schema.org", "@type": "Organization", name: "AEVORA Technologies",
   description: "Software, cloud and AI division of Ananta Infratech Solutions.",
   url: "https://aevora.technology", logo: "https://aevora.technology/aevora-logo.png",
-  parentOrganization: { "@type": "Organization", name: "Ananta Infratech Solutions", url: "https://anantainfratechsolutions.com/" },
-  email: "support@anantainfratechsolutions.com", telephone: "+91-7488348576",
+  parentOrganization: { "@type": "Organization", name: "Ananta Infratech Solutions", url: "https://anantanfratechsolutions.com/" },
+  email: "support@anantanfratechsolutions.com", telephone: "+91-7488348576",
   address: { "@type": "PostalAddress", addressLocality: "Patna", addressRegion: "Bihar", addressCountry: "IN" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} /></head>
     <body>
-      <Preloader />
+      {/*
+        The preloader is rendered as raw HTML with an inline driver script
+        (NOT a React component). The script runs the moment the HTML is parsed
+        — before React hydrates — so the 0→100 progress bar + number advance
+        with zero dependency on React re-render or hydration timing. This
+        eliminates the recurring "stuck at 0%" stall in real browsers.
+        React never owns this DOM, so hydration cannot patch or reset it.
+      */}
+      <div id="aevora-preloader" dangerouslySetInnerHTML={{ __html: PRELOADER_HTML }} />
+      <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
       <CustomCursor />
       <div className="app-content">
         <DotCanvasBackground />
