@@ -141,9 +141,45 @@ button { font: inherit; }
 /* Shared primitives used by the retained service, industry and compliance routes. */
 .eyebrow-chip { border: 1px solid var(--line); background: rgba(255,255,255,.025); }
 .hero-glow-text { text-shadow: 0 0 28px rgba(237,16,44,.22); }
-.a-corner { position: absolute; width: 16px; height: 16px; border-color: rgba(237,16,44,.6); border-style: solid; }
+
+/* AEVORA angular glass card (a-panel) — architectural sharp-corner panel. */
+.a-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(237,16,44,.18);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), border-color .25s, box-shadow .25s;
+  will-change: transform;
+}
+.a-panel:hover { border-color: rgba(237,16,44,.45); box-shadow: 0 18px 50px -28px rgba(237,16,44,.45); }
+.card-glow { box-shadow: 0 0 0 1px rgba(237,16,44,.25), 0 24px 60px -30px rgba(237,16,44,.5); }
+
+/* Red illuminated top edge */
+.a-edge {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--red) 30%, var(--red-hot) 70%, transparent);
+  box-shadow: 0 0 14px rgba(237,16,44,.6);
+  z-index: 5;
+}
+
+/* Corner accents */
+.a-corner { position: absolute; width: 16px; height: 16px; border-color: rgba(237,16,44,.6); border-style: solid; z-index: 5; }
 .a-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
 .a-corner.br { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+
+/* Illustrative glow backdrop (right half of card) */
+.glass-illustration {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Floating content layer above the illustration */
+.tilt-inner {
+  position: relative;
+  z-index: 10;
+}
 .arch-line { pointer-events: none; background: linear-gradient(90deg,rgba(237,16,44,.18),transparent); }
 .reveal,.reveal-left,.reveal-right,.reveal-clip { opacity: 1; transform: none; clip-path: none; }
 .eyebrow-chip a:hover,.text-link:hover { color: var(--red-hot); }
