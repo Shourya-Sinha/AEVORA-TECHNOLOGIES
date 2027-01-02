@@ -40,6 +40,11 @@ export default function DotCanvasBackground() {
     const waves: Wave[] = [];
     const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
 
+    // Brightness multiplier: 0.9 (10% dim) by default for all other pages/
+    // sections; boosted to 1.2 (20% more light) when the homepage hero
+    // (.landing-hero) is in view.
+    let brightness = 0.9;
+
     const spacing = () => (window.innerWidth < 640 ? 44 : 52);
 
     const build = () => {
@@ -148,19 +153,20 @@ export default function DotCanvasBackground() {
         p.y += p.vy * dt;
 
         // Brightness: dim ambient base, slightly brighter only near waves/cursor.
+        // Scaled by `brightness` (0.9 elsewhere, 1.2 on homepage hero in view).
         const cursorNear = pointer.active && !isStatic
           ? Math.max(0, 1 - cdist / 220) : 0;
         const glow = Math.max(waveGlow, cursorNear * 0.6);
-        const alpha = 0.32 + Math.sin(time * 0.8 + p.phase) * 0.05 + glow * 0.28;
+        const alpha = (0.32 + Math.sin(time * 0.8 + p.phase) * 0.05 + glow * 0.28) * brightness;
         const radius = p.size + glow * 1.6;
 
         // Particle color: dim white normally, red-hot when energized by a wave/cursor.
         const energized = glow > 0.14;
         ctx.beginPath();
         if (energized) {
-          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 0.8)})`;
+          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 0.8 * brightness)})`;
         } else {
-          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 0.42)})`;
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 0.42 * brightness)})`;
         }
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fill();
@@ -263,6 +269,18 @@ export default function DotCanvasBackground() {
     const visibility = () => (document.hidden ? stop() : start());
     const motion = () => { stop(); start(); };
 
+    // Toggle brightness based on whether the homepage hero is in view.
+    const hero = document.querySelector(".landing-hero");
+    const heroObs = hero
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) brightness = e.isIntersecting ? 1.2 : 0.9;
+          },
+          { threshold: 0.05 }
+        )
+      : null;
+    if (heroObs && hero) heroObs.observe(hero);
+
     resize();
     start();
     window.addEventListener("resize", resize, { passive: true });
@@ -273,6 +291,7 @@ export default function DotCanvasBackground() {
     reduced.addEventListener("change", motion);
     return () => {
       stop();
+      if (heroObs) heroObs.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("blur", leave);
