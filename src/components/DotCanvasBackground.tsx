@@ -40,10 +40,10 @@ export default function DotCanvasBackground() {
     const waves: Wave[] = [];
     const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
 
-    // Brightness multiplier: 0.9 (10% dim) by default for all other pages/
-    // sections; boosted to 1.2 (20% more light) when the homepage hero
-    // (.landing-hero) is in view.
-    let brightness = 0.9;
+    // Brightness multiplier: clearly dim (0.65) for all other pages/sections;
+    // clearly bright (1.45) only when the homepage hero (.landing-hero) is in
+    // view — a strong, distinct separation between hero and the rest.
+    let brightness = 0.65;
 
     const spacing = () => (window.innerWidth < 640 ? 44 : 52);
 
@@ -274,7 +274,7 @@ export default function DotCanvasBackground() {
     const heroObs = hero
       ? new IntersectionObserver(
           (entries) => {
-            for (const e of entries) brightness = e.isIntersecting ? 1.2 : 0.9;
+            for (const e of entries) brightness = e.isIntersecting ? 1.45 : 0.65;
           },
           { threshold: 0.05 }
         )
