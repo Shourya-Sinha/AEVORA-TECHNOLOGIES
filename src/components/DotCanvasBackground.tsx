@@ -40,9 +40,9 @@ export default function DotCanvasBackground() {
     const waves: Wave[] = [];
     const pointer = { x: -2000, y: -2000, px: -2000, py: -2000, active: false, speed: 0 };
 
-    // Brightness multiplier: clearly dim (0.65) for all other pages/sections;
-    // clearly bright (1.45) only when the homepage hero (.landing-hero) is in
-    // view — a strong, distinct separation between hero and the rest.
+    // Brightness multiplier: dim (0.65) for all other pages/sections;
+    // bright (2.8) only when the homepage hero (.landing-hero) is in view —
+    // a strong, distinct separation between hero and the rest.
     let brightness = 0.65;
 
     const spacing = () => (window.innerWidth < 640 ? 44 : 52);
@@ -152,8 +152,7 @@ export default function DotCanvasBackground() {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        // Brightness: dim ambient base, slightly brighter only near waves/cursor.
-        // Scaled by `brightness` (0.9 elsewhere, 1.2 on homepage hero in view).
+        // Brightness: base alpha scaled by `brightness` (0.65 elsewhere, 2.8 on homepage hero).
         const cursorNear = pointer.active && !isStatic
           ? Math.max(0, 1 - cdist / 220) : 0;
         const glow = Math.max(waveGlow, cursorNear * 0.6);
@@ -164,9 +163,9 @@ export default function DotCanvasBackground() {
         const energized = glow > 0.14;
         ctx.beginPath();
         if (energized) {
-          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 0.8 * brightness)})`;
+          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 1.0)})`;
         } else {
-          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 0.42 * brightness)})`;
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 1.0)})`;
         }
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fill();
@@ -274,7 +273,7 @@ export default function DotCanvasBackground() {
     const heroObs = hero
       ? new IntersectionObserver(
           (entries) => {
-            for (const e of entries) brightness = e.isIntersecting ? 1.45 : 0.65;
+            for (const e of entries) brightness = e.isIntersecting ? 2.8 : 0.65;
           },
           { threshold: 0.05 }
         )
