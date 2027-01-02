@@ -45,14 +45,16 @@ export default function DotCanvasBackground() {
     const build = () => {
       particles = [];
       const gap = spacing();
+      // Strict structured grid: particles placed on a precise horizontal +
+      // vertical lattice forming a square structure (no random scatter).
       for (let y = -gap; y < h + gap; y += gap) {
         for (let x = -gap; x < w + gap; x += gap) {
-          const ox = x + (Math.random() - 0.5) * gap * 0.5;
-          const oy = y + (Math.random() - 0.5) * gap * 0.5;
+          const ox = x;
+          const oy = y;
           particles.push({
             x: ox, y: oy, ox, oy, vx: 0, vy: 0,
             phase: Math.random() * 6.28,
-            size: 1.1 + Math.random() * 1.0,
+            size: 1.0 + Math.random() * 0.6,
           });
         }
       }
@@ -87,10 +89,10 @@ export default function DotCanvasBackground() {
         if (age > 1400) { waves.splice(i, 1); continue; }
         const progress = age / 1400;
         const radius = wave.r + progress * MAX_WAVE;
-        const opacity = Math.max(0, 1 - progress) * 0.5;
-        // Wave front: bright red ring.
+        const opacity = Math.max(0, 1 - progress) * 0.32;
+        // Wave front: dim red ring.
         ctx.strokeStyle = `rgba(255,48,72,${opacity})`;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(wave.x, wave.y, radius, 0, Math.PI * 2);
         ctx.stroke();
@@ -145,28 +147,28 @@ export default function DotCanvasBackground() {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
-        // Brightness: base + wave glow + cursor proximity.
+        // Brightness: dim ambient base, slightly brighter only near waves/cursor.
         const cursorNear = pointer.active && !isStatic
           ? Math.max(0, 1 - cdist / 220) : 0;
         const glow = Math.max(waveGlow, cursorNear * 0.6);
-        const alpha = 0.78 + Math.sin(time * 0.8 + p.phase) * 0.1 + glow * 0.16;
-        const radius = p.size + glow * 2.0;
+        const alpha = 0.32 + Math.sin(time * 0.8 + p.phase) * 0.05 + glow * 0.28;
+        const radius = p.size + glow * 1.6;
 
-        // Particle color: white normally, red-hot when energized by a wave/cursor.
-        const energized = glow > 0.12;
+        // Particle color: dim white normally, red-hot when energized by a wave/cursor.
+        const energized = glow > 0.14;
         ctx.beginPath();
         if (energized) {
-          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 0.95)})`;
+          ctx.fillStyle = `rgba(255,48,72,${Math.min(alpha, 0.8)})`;
         } else {
-          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 0.96)})`;
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(alpha, 0.42)})`;
         }
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Soft glow halo for energized particles.
+        // Soft glow halo for energized particles (dimmed).
         if (glow > 0.3) {
           ctx.beginPath();
-          ctx.fillStyle = `rgba(237,16,44,${glow * 0.12})`;
+          ctx.fillStyle = `rgba(237,16,44,${glow * 0.06})`;
           ctx.arc(p.x, p.y, radius * 5.5, 0, Math.PI * 2);
           ctx.fill();
         }
@@ -187,7 +189,7 @@ export default function DotCanvasBackground() {
             const d = Math.hypot(a.x - b.x, a.y - b.y);
             if (d < 92) {
               const field = Math.max(0, 1 - Math.max(da, db) / fieldR);
-              const alpha = (1 - d / 92) * field * 0.5;
+              const alpha = (1 - d / 92) * field * 0.25;
               ctx.strokeStyle = `rgba(255,42,66,${alpha})`;
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
@@ -200,8 +202,8 @@ export default function DotCanvasBackground() {
         // Cursor energy core + scan rings.
         const pulse = (Math.sin(time * 2.2) + 1) * 0.5;
         const halo = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 220);
-        halo.addColorStop(0, "rgba(237,16,44,0.18)");
-        halo.addColorStop(0.34, "rgba(237,16,44,0.07)");
+        halo.addColorStop(0, "rgba(237,16,44,0.10)");
+        halo.addColorStop(0.34, "rgba(237,16,44,0.04)");
         halo.addColorStop(1, "rgba(237,16,44,0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
